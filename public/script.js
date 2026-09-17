@@ -14,7 +14,6 @@ const aramaGirdisi = document.getElementById('arama-girdisi');
 const mevcutKategoriBasligi = document.getElementById('mevcut-kategori-basligi');
 
 const karistirButonu = document.getElementById('karistir-butonu');
-const rastgeleSiralaButonu = document.getElementById('rastgele-sirala-butonu');
 const karekodButonu = document.getElementById('karekod-butonu');
 const karekodModali = document.getElementById('karekod-modali');
 const modalKapatButonu = document.getElementById('modal-kapat');
@@ -124,7 +123,6 @@ function rastgeleOneriyiEkranaBas() {
     <div class="rastgele-kart-govde">
       <span class="rastgele-rozeti">🎲 Günün Sürpriz Önerisi</span>
       <h3 class="rastgele-kart-baslik">${urun.name}</h3>
-      <p class="rastgele-kart-aciklama">${urun.description}</p>
       <div class="rastgele-kart-fiyat">${urun.price} TL</div>
     </div>
   `;
@@ -153,7 +151,6 @@ function menuyuEkranaBas(urunler) {
       </div>
       <div class="menu-karti-govde">
         <h3 class="menu-karti-baslik">${urun.name}</h3>
-        <p class="menu-karti-aciklama">${urun.description}</p>
         <div class="menu-karti-altlik">
           <span class="fiyat">${urun.price} TL</span>
         </div>
@@ -169,15 +166,14 @@ function menuyuFiltreleVeEkranaBas() {
 
   let filtrelenenler = menuVerisi.items.filter(urun => {
     const kategoriEslesti = aktifKategori === 'all' || urun.category === aktifKategori;
-    const aramaEslesti = urun.name.toLowerCase().includes(arananMetin) || 
-                          urun.description.toLowerCase().includes(arananMetin);
+    const aramaEslesti = urun.name.toLowerCase().includes(arananMetin);
     return kategoriEslesti && aramaEslesti;
   });
 
   // Başlığı güncelle
   if (mevcutKategoriBasligi) {
     if (aktifKategori === 'all') {
-      mevcutKategoriBasligi.textContent = 'Tüm Menü (Rastgele Sıralı)';
+      mevcutKategoriBasligi.textContent = 'Tüm Menü';
     } else {
       const kategoriNesnesi = menuVerisi.categories ? menuVerisi.categories.find(k => k.id === aktifKategori) : null;
       mevcutKategoriBasligi.textContent = `${kategoriNesnesi ? kategoriNesnesi.name : aktifKategori} Kategorisi`;
@@ -196,15 +192,6 @@ function olayDinleyicileriniKur() {
     });
   }
 
-  // Tüm Menüyü Rastgele Sırala
-  if (rastgeleSiralaButonu) {
-    rastgeleSiralaButonu.addEventListener('click', () => {
-      if (menuVerisi && menuVerisi.items) {
-        diziyiKaristir(menuVerisi.items);
-        menuyuFiltreleVeEkranaBas();
-      }
-    });
-  }
 
   // Arama Girişi
   if (aramaGirdisi) {
