@@ -1,128 +1,161 @@
-let menuData = null;
-let currentItems = [];
-let activeCategory = 'all';
+let menuVerisi = null;
+let mevcutUrunler = [];
+let aktifKategori = 'all';
 
 // DOM Elemanları
-const restaurantName = document.getElementById('restaurant-name');
-const restaurantSlogan = document.getElementById('restaurant-slogan');
-const restaurantAddress = document.getElementById('restaurant-address');
-const restaurantPhone = document.getElementById('restaurant-phone');
-const categoriesList = document.getElementById('categories-list');
-const menuGrid = document.getElementById('menu-grid');
-const randomCard = document.getElementById('random-card');
-const searchInput = document.getElementById('search-input');
-const currentCategoryTitle = document.getElementById('current-category-title');
+const restoranAdi = document.getElementById('restoran-adi');
+const restoranSlogani = document.getElementById('restoran-slogani');
+const restoranAdresi = document.getElementById('restoran-adresi');
+const restoranTelefonu = document.getElementById('restoran-telefonu');
+const kategorilerListesi = document.getElementById('kategoriler-listesi');
+const menuIzgarasi = document.getElementById('menu-izgarasi');
+const rastgeleKart = document.getElementById('rastgele-kart');
+const aramaGirdisi = document.getElementById('arama-girdisi');
+const mevcutKategoriBasligi = document.getElementById('mevcut-kategori-basligi');
 
-const shuffleBtn = document.getElementById('shuffle-btn');
-const randomSortBtn = document.getElementById('random-sort-btn');
-const qrBtn = document.getElementById('qr-btn');
-const qrModal = document.getElementById('qr-modal');
-const closeModal = document.getElementById('close-modal');
-const qrImg = document.getElementById('qr-img');
-const qrUrlDisplay = document.getElementById('qr-url-display');
+const karistirButonu = document.getElementById('karistir-butonu');
+const rastgeleSiralaButonu = document.getElementById('rastgele-sirala-butonu');
+const karekodButonu = document.getElementById('karekod-butonu');
+const karekodModali = document.getElementById('karekod-modali');
+const modalKapatButonu = document.getElementById('modal-kapat');
+const karekodGorseli = document.getElementById('karekod-gorseli');
+const karekodUrlGostergesi = document.getElementById('karekod-url-gostergesi');
 
 // Sayfa yüklendiğinde çalışacak ana fonksiyon
 document.addEventListener('DOMContentLoaded', () => {
-  fetchMenuData();
-  setupEventListeners();
+  menuVerisiniCek();
+  olayDinleyicileriniKur();
 });
 
 // JSON verilerini çek
-async function fetchMenuData() {
+async function menuVerisiniCek() {
   try {
-    const response = await fetch('/api/menu');
-    if (!response.ok) {
-      // Fallback local fetch
-      const fallbackResponse = await fetch('data/menu.json');
-      menuData = await fallbackResponse.json();
+    const yanıt = await fetch('/api/menu');
+    if (!yanıt.ok) {
+      // Yedek yerel veri çekme
+      const yedekYanıt = await fetch('data/menu.json');
+      menuVerisi = await yedekYanıt.json();
     } else {
-      menuData = await response.json();
+      menuVerisi = await yanıt.json();
     }
-    initSite();
-  } catch (error) {
-    console.error('Menü verisi yüklenirken hata oluştu:', error);
-    menuGrid.innerHTML = `<p style="color: red;">Menü verisi yüklenemedi. Lütfen sayfayı yenileyin.</p>`;
+    siteyiBaslat();
+  } catch (hata) {
+    console.error('Menü verisi yüklenirken hata oluştu:', hata);
+    if (menuIzgarasi) {
+      menuIzgarasi.innerHTML = `<p style="color: red;">Menü verisi yüklenemedi. Lütfen sayfayı yenileyin.</p>`;
+    }
   }
 }
 
 // Siteye verileri aktar
-function initSite() {
+function siteyiBaslat() {
+  if (!menuVerisi) return;
+
   // Restoran bilgileri
-  restaurantName.textContent = menuData.restaurant.name;
-  restaurantSlogan.textContent = menuData.restaurant.slogan;
-  restaurantAddress.textContent = menuData.restaurant.address;
-  restaurantPhone.textContent = menuData.restaurant.phone;
+  if (restoranAdi && menuVerisi.restaurant.name) restoranAdi.textContent = menuVerisi.restaurant.name;
+  if (restoranSlogani && menuVerisi.restaurant.slogan) restoranSlogani.textContent = menuVerisi.restaurant.slogan;
+  if (restoranAdresi && menuVerisi.restaurant.address) restoranAdresi.textContent = menuVerisi.restaurant.address;
+  if (restoranTelefonu && menuVerisi.restaurant.phone) restoranTelefonu.textContent = menuVerisi.restaurant.phone;
 
   // Kategorileri render et
-  renderCategories(menuData.categories);
+  if (kategorilerListesi && menuVerisi.categories) {
+    kategorileriEkranaBas(menuVerisi.categories);
+  }
 
   // Başlangıçta ürünleri rastgele karıştırarak başla
-  currentItems = [...menuData.items];
-  shuffleArray(currentItems);
+  if (menuVerisi.items) {
+    mevcutUrunler = [...menuVerisi.items];
+    diziyiKaristir(mevcutUrunler);
+  }
 
-  // Rastgele Günün Önerisini Seç
-  renderRandomHighlight();
+  // Rastgele Günün Önerisini Seç (Eğer HTML'de kart varsa)
+  if (rastgeleKart) {
+    rastgeleOneriyiEkranaBas();
+  }
 
   // Menüyü Ekrana Bas
-  renderMenu(currentItems);
+  if (menuIzgarasi) {
+    menuyuEkranaBas(mevcutUrunler);
+  }
 }
 
-// Fisher-Yates Shuffle Algoritması (Diziyi rastgele karıştırır)
-function shuffleArray(array) {
-  for (let i = array.length - 1; i > 0; i--) {
+// Fisher-Yates Karıştırma Algoritması (Diziyi rastgele karıştırır)
+function diziyiKaristir(dizi) {
+  for (let i = dizi.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [array[i], array[j]] = [array[j], array[i]];
+    [dizi[i], dizi[j]] = [dizi[j], dizi[i]];
   }
-  return array;
+  return dizi;
 }
 
 // Kategorileri Ekrana Çizme
-function renderCategories(categories) {
-  const catButtonsHTML = categories.map(cat => `
-    <button class="cat-btn" data-cat="${cat.id}">
-      ${cat.icon} ${cat.name}
+function kategorileriEkranaBas(kategoriler) {
+  if (!kategorilerListesi) return;
+
+  const kategoriButonlariHTML = kategoriler.map(kategori => `
+    <button class="cat-btn" data-cat="${kategori.id}">
+      ${kategori.icon} ${kategori.name}
     </button>
   `).join('');
   
-  categoriesList.innerHTML = `<button class="cat-btn active" data-cat="all">✨ Tümü</button>` + catButtonsHTML;
+  kategorilerListesi.innerHTML = `<button class="cat-btn aktif" data-cat="all">✨ Tümü</button>` + kategoriButonlariHTML;
 
   // Kategori tıklama olayları
-  document.querySelectorAll('.cat-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-      const targetBtn = e.currentTarget;
-      targetBtn.classList.add('active');
+  document.querySelectorAll('.cat-btn').forEach(buton => {
+    buton.addEventListener('click', (olay) => {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('aktif'));
+      const hedefButon = olay.currentTarget;
+      hedefButon.classList.add('aktif');
       
-      activeCategory = targetBtn.getAttribute('data-cat');
-      filterAndRenderMenu();
+      aktifKategori = hedefButon.getAttribute('data-cat');
+      menuyuFiltreleVeEkranaBas();
     });
   });
 }
 
+// Rastgele Öneri Kartını Oluşturma
+function rastgeleOneriyiEkranaBas() {
+  if (!rastgeleKart || !menuVerisi || !menuVerisi.items || !menuVerisi.items.length) return;
+  const rastgeleIndeks = Math.floor(Math.random() * menuVerisi.items.length);
+  const urun = menuVerisi.items[rastgeleIndeks];
+
+  rastgeleKart.innerHTML = `
+    <img src="${urun.image}" alt="${urun.name}" class="rastgele-kart-gorsel" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80'">
+    <div class="rastgele-kart-govde">
+      <span class="rastgele-rozeti">🎲 Günün Sürpriz Önerisi</span>
+      <h3 class="rastgele-kart-baslik">${urun.name}</h3>
+      <p class="rastgele-kart-aciklama">${urun.description}</p>
+      <div class="rastgele-kart-fiyat">${urun.price} TL</div>
+    </div>
+  `;
+}
+
 // Menü Ürünlerini Ekrana Basma
-function renderMenu(items) {
-  if (items.length === 0) {
-    menuGrid.innerHTML = `
-      <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
+function menuyuEkranaBas(urunler) {
+  if (!menuIzgarasi) return;
+
+  if (!urunler || urunler.length === 0) {
+    menuIzgarasi.innerHTML = `
+      <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--metin-soluk);">
         Aramanıza veya seçilen kategoriye uygun ürün bulunamadı. 😔
       </div>
     `;
     return;
   }
 
-  menuGrid.innerHTML = items.map(item => `
-    <div class="menu-card">
-      <div class="menu-card-img-wrap">
-        <img src="${item.image}" alt="${item.name}" class="menu-card-img" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80'">
-        <div class="menu-tags">
-          ${(item.tags || []).map(tag => `<span class="tag">${tag}</span>`).join('')}
+  menuIzgarasi.innerHTML = urunler.map(urun => `
+    <div class="menu-karti">
+      <div class="menu-karti-gorsel-sarici">
+        <img src="${urun.image}" alt="${urun.name}" class="menu-karti-gorsel" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80'">
+        <div class="menu-etiketleri">
+          ${(urun.tags || []).map(etiket => `<span class="etiket">${etiket}</span>`).join('')}
         </div>
       </div>
-      <div class="menu-card-body">
-        <h3 class="menu-card-title">${item.name}</h3>
-        <p class="menu-card-desc">${item.description}</p>
-        <div class="menu-card-footer">
-          <span class="price">${item.price} TL</span>
+      <div class="menu-karti-govde">
+        <h3 class="menu-karti-baslik">${urun.name}</h3>
+        <p class="menu-karti-aciklama">${urun.description}</p>
+        <div class="menu-karti-altlik">
+          <span class="fiyat">${urun.price} TL</span>
         </div>
       </div>
     </div>
@@ -130,55 +163,73 @@ function renderMenu(items) {
 }
 
 // Filtreleme ve Arama Mantığı
-function filterAndRenderMenu() {
-  const searchTerm = searchInput.value.toLowerCase().trim();
+function menuyuFiltreleVeEkranaBas() {
+  if (!menuVerisi || !menuVerisi.items) return;
+  const arananMetin = aramaGirdisi ? aramaGirdisi.value.toLowerCase().trim() : '';
 
-  let filtered = menuData.items.filter(item => {
-    const matchesCategory = activeCategory === 'all' || item.category === activeCategory;
-    const matchesSearch = item.name.toLowerCase().includes(searchTerm) || 
-                          item.description.toLowerCase().includes(searchTerm);
-    return matchesCategory && matchesSearch;
+  let filtrelenenler = menuVerisi.items.filter(urun => {
+    const kategoriEslesti = aktifKategori === 'all' || urun.category === aktifKategori;
+    const aramaEslesti = urun.name.toLowerCase().includes(arananMetin) || 
+                          urun.description.toLowerCase().includes(arananMetin);
+    return kategoriEslesti && aramaEslesti;
   });
 
   // Başlığı güncelle
-  if (activeCategory === 'all') {
-    currentCategoryTitle.textContent = 'Tüm Menü (Rastgele Sıralı)';
-  } else {
-    const catObj = menuData.categories.find(c => c.id === activeCategory);
-    currentCategoryTitle.textContent = `${catObj ? catObj.name : activeCategory} Kategorisi`;
+  if (mevcutKategoriBasligi) {
+    if (aktifKategori === 'all') {
+      mevcutKategoriBasligi.textContent = 'Tüm Menü (Rastgele Sıralı)';
+    } else {
+      const kategoriNesnesi = menuVerisi.categories ? menuVerisi.categories.find(k => k.id === aktifKategori) : null;
+      mevcutKategoriBasligi.textContent = `${kategoriNesnesi ? kategoriNesnesi.name : aktifKategori} Kategorisi`;
+    }
   }
 
-  renderMenu(filtered);
+  menuyuEkranaBas(filtrelenenler);
 }
 
 // Event Listener'lar
-function setupEventListeners() {
+function olayDinleyicileriniKur() {
   // Yeniden Karıştır Butonu
-  shuffleBtn.addEventListener('click', () => {
-    renderRandomHighlight();
-  });
+  if (karistirButonu) {
+    karistirButonu.addEventListener('click', () => {
+      rastgeleOneriyiEkranaBas();
+    });
+  }
+
+  // Tüm Menüyü Rastgele Sırala
+  if (rastgeleSiralaButonu) {
+    rastgeleSiralaButonu.addEventListener('click', () => {
+      if (menuVerisi && menuVerisi.items) {
+        diziyiKaristir(menuVerisi.items);
+        menuyuFiltreleVeEkranaBas();
+      }
+    });
+  }
 
   // Arama Girişi
-  searchInput.addEventListener('input', () => {
-    filterAndRenderMenu();
-  });
+  if (aramaGirdisi) {
+    aramaGirdisi.addEventListener('input', () => {
+      menuyuFiltreleVeEkranaBas();
+    });
+  }
 
   // QR Modal Aç/Kapa
-  qrBtn.addEventListener('click', () => {
-    const currentUrl = window.location.href;
-    qrUrlDisplay.textContent = currentUrl;
-    // Google Chart API veya QuickChart API ile ücretsiz anlık QR Kod üret
-    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(currentUrl)}`;
-    qrModal.classList.add('open');
-  });
+  if (karekodButonu && karekodModali && modalKapatButonu && karekodGorseli && karekodUrlGostergesi) {
+    karekodButonu.addEventListener('click', () => {
+      const mevcutAdres = window.location.href;
+      karekodUrlGostergesi.textContent = mevcutAdres;
+      karekodGorseli.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(mevcutAdres)}`;
+      karekodModali.classList.add('open');
+    });
 
-  closeModal.addEventListener('click', () => {
-    qrModal.classList.remove('open');
-  });
+    modalKapatButonu.addEventListener('click', () => {
+      karekodModali.classList.remove('open');
+    });
 
-  window.addEventListener('click', (e) => {
-    if (e.target === qrModal) {
-      qrModal.classList.remove('open');
-    }
-  });
+    window.addEventListener('click', (olay) => {
+      if (olay.target === karekodModali) {
+        karekodModali.classList.remove('open');
+      }
+    });
+  }
 }

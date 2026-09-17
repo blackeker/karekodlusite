@@ -11,18 +11,18 @@
 </head>
 <body>
 
-  <!-- Header / Restoran Bilgisi -->
-  <header class="header">
-    <div class="header-overlay"></div>
-    <div class="container header-content">
-      <div class="logo-area">
-        <span class="logo-icon">🍽️</span>
+  <!-- Üst Bilgi / Restoran Bilgisi -->
+  <header class="ust-bilgi">
+    <div class="ust-bilgi-kaplama"></div>
+    <div class="kapsayici ust-bilgi-icerik">
+      <div class="logo-alani">
+        <span class="logo-simgesi">🍽️</span>
         <div>
-          <h1 id="restaurant-name">Yükleniyor...</h1>
-          <p id="restaurant-slogan" class="slogan">Lezzetin Dijital Hali</p>
+          <h1 id="restoran-adi">Yükleniyor...</h1>
+          <p id="restoran-slogani" class="slogan">Lezzetin Dijital Hali</p>
         </div>
       </div>
-      <button id="qr-btn" class="qr-code-btn" title="QR Kodu Göster">
+      <button id="karekod-butonu" class="karekod-butonu-stil" title="QR Kodu Göster">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="3" width="7" height="7"></rect>
           <rect x="14" y="3" width="7" height="7"></rect>
@@ -35,54 +35,54 @@
     </div>
   </header>
 
-  <main class="container">
+  <main class="kapsayici">
 
     <!-- Kategori Filtreleri -->
-    <section class="categories-section">
-      <div id="categories-list" class="categories-scroll">
-        <button class="cat-btn active" data-cat="all">✨ Tümü</button>
+    <section class="kategoriler-alani">
+      <div id="kategoriler-listesi" class="kategoriler-kaydirma">
+        <button class="kat-btn aktif" data-cat="all">✨ Tümü</button>
         <!-- JS ile kategoriler dinamik eklenecek -->
       </div>
     </section>
 
-    <!-- Arama & Sıralama Kontrolleri -->
-    <section class="controls-section">
-      <div class="search-box">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="search-input" placeholder="Menüde ara (örn: burger, çorba, tatlı)...">
+    <!-- Arama Kontrolleri -->
+    <section class="kontroller-alani">
+      <div class="arama-kutusu">
+        <span class="arama-simgesi">🔍</span>
+        <input type="text" id="arama-girdisi" placeholder="Menüde ara (örn: burger, çorba, tatlı)...">
       </div>
     </section>
 
     <!-- Menü Listesi -->
-    <section class="menu-section">
-      <h2 id="current-category-title">Tüm Menü (Rastgele Sıralı)</h2>
-      <div id="menu-grid" class="menu-grid">
+    <section class="menu-alani">
+      <h2 id="mevcut-kategori-basligi">Tüm Menü (Rastgele Sıralı)</h2>
+      <div id="menu-izgarasi" class="menu-izgarasi">
         <!-- JS ile doldurulacak -->
       </div>
     </section>
 
   </main>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="container">
-      <p id="restaurant-address"></p>
-      <p id="restaurant-phone"></p>
-      <p class="copyright">© 2026 QR Dijital Menü Sistemi • Mobil Uyumlu & Hızlı</p>
+  <!-- Alt Bilgi -->
+  <footer class="alt-bilgi">
+    <div class="kapsayici">
+      <p id="restoran-adresi"></p>
+      <p id="restoran-telefonu"></p>
+      <p class="telif-hakki">© 2026 QR Dijital Menü Sistemi • Mobil Uyumlu & Hızlı</p>
     </div>
   </footer>
 
   <!-- QR Kod Modal -->
-  <div id="qr-modal" class="modal">
-    <div class="modal-content">
-      <span id="close-modal" class="close-btn">&times;</span>
+  <div id="karekod-modali" class="modal">
+    <div class="modal-icerik">
+      <span id="modal-kapat" class="kapat-butonu">&times;</span>
       <h3>Masa QR Kodunuz</h3>
       <p>Müşterileriniz bu QR kodu okutarak direkt menüye ulaşabilir!</p>
-      <div class="qr-image-wrapper">
-        <img id="qr-img" src="" alt="QR Kodu">
+      <div class="karekod-gorsel-kapsayici">
+        <img id="karekod-gorseli" src="" alt="QR Kodu">
       </div>
-      <p class="qr-url-text" id="qr-url-display"></p>
-      <button class="primary-btn" onclick="window.print()">🖨️ QR Kodu Yazdır</button>
+      <p class="karekod-url-metni" id="karekod-url-gostergesi"></p>
+      <button class="ana-buton" onclick="window.print()">🖨️ QR Kodu Yazdır</button>
     </div>
   </div>
 
