@@ -1,9 +1,9 @@
 {
   "restaurant": {
-    "name": "Lezzet Durağı",
-    "slogan": "Her gün yeni ve sürpriz lezzetler!",
-    "phone": "+90 (555) 000 00 00",
-    "address": "Atatürk Caddesi No: 42, İstanbul"
+    "name": "MEKAN İSMİ",
+    "slogan": "YAI",
+    "phone": "+90 (555) 555 55 55",
+    "address": "Elazığ, Türkiye"
   },
   "categories": [
     { "id": "corbalar", "name": "Çorbalar", "icon": "🥣" },
