@@ -66,7 +66,7 @@ app.post('/api/login', (req, res) => {
     const jeton = crypto.randomBytes(16).toString('hex');
     res.json({ basarili: true, jeton, mesaj: 'Giriş başarılı.' });
   } else {
-    res.status(401).json({ basarili: false, mesaj: 'Hatalı şifre!' });
+    res.status(401).json({ basarili: false, mesaj: 'Kimsin?.' });
   }
 });
 
@@ -78,7 +78,7 @@ app.post('/api/menu/guncelle', (req, res) => {
   const girilenHash = hashSifre(sifre || '');
 
   if (girilenHash !== veri.admin.sifreHash) {
-    return res.status(403).json({ basarili: false, mesaj: 'Yetkisiz erişim! Geçersiz şifre.' });
+    return res.status(403).json({ basarili: false, mesaj: 'Kimsin?.' });
   }
 
   try {
