@@ -100,16 +100,6 @@ body {
   transform: translateY(-2px);
 }
 
-/* Rastgele Öneri Kartı */
-.random-highlight-section {
-  background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
-  border: 1px solid #ffe0b2;
-  border-radius: var(--radius);
-  padding: 24px;
-  margin-bottom: 30px;
-  box-shadow: var(--shadow);
-}
-
 .section-title-wrap {
   display: flex;
   justify-content: space-between;

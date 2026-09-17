@@ -99,23 +99,6 @@ function renderCategories(categories) {
   });
 }
 
-// Rastgele Öneri Kartını Oluşturma
-function renderRandomHighlight() {
-  if (!menuData || !menuData.items.length) return;
-  const randomIndex = Math.floor(Math.random() * menuData.items.length);
-  const item = menuData.items[randomIndex];
-
-  randomCard.innerHTML = `
-    <img src="${item.image}" alt="${item.name}" class="random-card-img" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80'">
-    <div class="random-card-body">
-      <span class="random-badge">🎲 Günün Sürpriz Önerisi</span>
-      <h3 class="random-card-title">${item.name}</h3>
-      <p class="random-card-desc">${item.description}</p>
-      <div class="random-card-price">${item.price} TL</div>
-    </div>
-  `;
-}
-
 // Menü Ürünlerini Ekrana Basma
 function renderMenu(items) {
   if (items.length === 0) {
