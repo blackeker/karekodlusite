@@ -21,7 +21,6 @@
       "name": "Geleneksel Mercimek Çorbası",
       "category": "corbalar",
       "price": 90,
-      "description": "Taze kıtır ekmek ve limon dilimi ile servis edilen sıcacık ev çorbası.",
       "image": "images/mercimek_corbasi.jpg",
       "tags": ["Popüler", "Vejetaryen"]
     },
@@ -30,7 +29,6 @@
       "name": "Köz Domates Çorbası",
       "category": "corbalar",
       "price": 95,
-      "description": "Rendelenmiş kaşar peyniri ve taze fesleğen eşliğinde közlenmiş domates çorbası.",
       "image": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80",
       "tags": ["Şefin Seçimi"]
     },
@@ -39,7 +37,6 @@
       "name": "Ezogelin Çorbası",
       "category": "corbalar",
       "price": 90,
-      "description": "Kırmızı mercimek, pirinç, bulgur ve özel baharat soslu geleneksel çorba.",
       "image": "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=600&q=80",
       "tags": ["Geleneksel"]
     },
@@ -48,7 +45,6 @@
       "name": "Izgara Kasap Köfte",
       "category": "ana-yemekler",
       "price": 280,
-      "description": "Özel baharatlı ızgara köfte, pilav, közlenmiş biber, domates ve patates kızartması ile.",
       "image": "images/izgara_kofte.jpg",
       "tags": ["Çok Satan", "Glutensiz"]
     },
@@ -57,7 +53,6 @@
       "name": "Zırh Kıyma Adana Kebabı",
       "category": "ana-yemekler",
       "price": 310,
-      "description": "Zırhtan çekilmiş acılı dana & kuzu kıyması, lavaş, közlenmiş sebzeler ve sumaklı soğan ile.",
       "image": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80",
       "tags": ["Popüler", "Acılı"]
     },
@@ -66,7 +61,6 @@
       "name": "Tereyağlı İskender Kebabı",
       "category": "ana-yemekler",
       "price": 360,
-      "description": "Pide yatağında ince kesim yaprak döner, domates sosu, cızırdayan tereyağı ve süzme yoğurt.",
       "image": "https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=600&q=80",
       "tags": ["Efsane Lezzet"]
     },
@@ -75,7 +69,6 @@
       "name": "Tavuk Külbastı",
       "category": "ana-yemekler",
       "price": 240,
-      "description": "Kekikli zeytinyağında marine edilmiş tavuk pirzola, sote sebzeler ile.",
       "image": "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=600&q=80",
       "tags": ["Diyet / Protein"]
     },
@@ -84,7 +77,6 @@
       "name": "Dana Antrikot Izgara",
       "category": "ana-yemekler",
       "price": 420,
-      "description": "Özel dinlendirilmiş dana antrikot, mantar sosu ve patates püresi eşliğinde.",
       "image": "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=600&q=80",
       "tags": ["Günün Önerisi", "Gurme"]
     },
@@ -93,7 +85,6 @@
       "name": "Kuşbaşılı Kaşarlı Pide",
       "category": "pide-lahmacun",
       "price": 250,
-      "description": "Odun ateşinde pişmiş çıtır hamur üstünde marine kuşbaşı et ve esnek kaşar peyniri.",
       "image": "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80",
       "tags": ["Odun Ateşinde"]
     },
@@ -102,7 +93,6 @@
       "name": "Çıtır Lahmacun (2 Adet)",
       "category": "pide-lahmacun",
       "price": 180,
-      "description": "İncecik çıtır hamur üzerine özel harçlı et, yanında bol maydanoz, roka ve limon.",
       "image": "https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=600&q=80",
       "tags": ["Çıtır"]
     },
@@ -111,7 +101,6 @@
       "name": "Spesiyal Gurme Burger",
       "category": "fast-food",
       "price": 260,
-      "description": "180gr dana köfte, karamelize soğan, cheddar peyniri, füme kaburga ve özel sos.",
       "image": "images/gurme_burger.jpg",
       "tags": ["Favori"]
     },
@@ -120,7 +109,6 @@
       "name": "Çıtır Tavuk Burger",
       "category": "fast-food",
       "price": 220,
-      "description": "Çıtır panelenmiş tavuk göğsü, marul, turşu ve mısır süzmesi mayonez sosu.",
       "image": "https://images.unsplash.com/photo-1625813506062-0aeb1d7a094b?auto=format&fit=crop&w=600&q=80",
       "tags": ["Çıtır Lezzet"]
     },
@@ -129,7 +117,6 @@
       "name": "Tavuklu Sezar Salata",
       "category": "salatalar",
       "price": 190,
-      "description": "Izgara tavuk dilimleri, kruton ekmek, parmesan peyniri ve özel sezar soslu marul yatağı.",
       "image": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80",
       "tags": ["Hafif & Taze"]
     },
@@ -138,7 +125,6 @@
       "name": "Tulum Peynirli Akdeniz Salatası",
       "category": "salatalar",
       "price": 160,
-      "description": "Taze Akdeniz yeşillikleri, ceviz içleri, kiraz domates ve Erzincan tulum peyniri.",
       "image": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80",
       "tags": ["Vejetaryen"]
     },
@@ -147,7 +133,6 @@
       "name": "Baharatlı Çıtır Patates Tabağı",
       "category": "atistirmaliklar",
       "price": 110,
-      "description": "Özel çeşnili elma dilim patates kızartması, ketçap ve ev yapımı sarımsaklı mayonez ile.",
       "image": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80",
       "tags": ["Paylaşımlık"]
     },
@@ -156,7 +141,6 @@
       "name": "Atıştırmalık Sepeti",
       "category": "atistirmaliklar",
       "price": 210,
-      "description": "Çıtır tavuk parçaları, soğan halkası, sosis, mozzarella çubukları ve patates kızartması.",
       "image": "https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?auto=format&fit=crop&w=600&q=80",
       "tags": ["Karışık"]
     },
@@ -165,7 +149,6 @@
       "name": "Antep Fıstıklı Künefe",
       "category": "tatlilar",
       "price": 160,
-      "description": "Bol fıstıklı sıcak hatay künefesi, dondurma dilimi ile.",
       "image": "images/kunefe_tatlisi.jpg",
       "tags": ["Sıcak Tatlı"]
     },
@@ -174,8 +157,7 @@
       "name": "San Sebastian Cheesecake",
       "category": "tatlilar",
       "price": 175,
-      "description": "Akışkan kıvamlı fırınlanmış İspanyol cheesecake, eritilmiş Belçika çikolatası ile.",
-      "image": "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=600&q=80",
+      "image": "images/kunefe_tatlisi.jpg",
       "tags": ["Taze"]
     },
     {
@@ -183,7 +165,6 @@
       "name": "Fırın Sütlaç",
       "category": "tatlilar",
       "price": 110,
-      "description": "Toprak güveçte fırınlanmış, üzeri fındık kırıklarıyla süslenmiş geleneksel tatlı.",
       "image": "https://images.unsplash.com/photo-1579372786545-d24232daf58c?auto=format&fit=crop&w=600&q=80",
       "tags": ["Geleneksel"]
     },
@@ -192,7 +173,6 @@
       "name": "Ev Yapımı Buzlu Çay",
       "category": "icecekler",
       "price": 60,
-      "description": "Taze demlenmiş siyah çay, taze meyve özleri ve nane yaprakları ile.",
       "image": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80",
       "tags": ["Soğuk"]
     },
@@ -201,7 +181,6 @@
       "name": "Taze Sıkılmış Portakal Suyu",
       "category": "icecekler",
       "price": 75,
-      "description": "Günlük taze sıkılmış %100 doğal sıkma portakal suyu.",
       "image": "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=600&q=80",
       "tags": ["%100 Doğal"]
     },
@@ -210,7 +189,6 @@
       "name": "Köpüklü Yayık Ayranı",
       "category": "icecekler",
       "price": 45,
-      "description": "Geleneksel yayık usulü, bol köpüklü taze ayran.",
       "image": "https://images.unsplash.com/photo-1527661591475-527312dd65f5?auto=format&fit=crop&w=600&q=80",
       "tags": ["Soğuk"]
     },
@@ -219,7 +197,6 @@
       "name": "Türk Kahvesi",
       "category": "icecekler",
       "price": 55,
-      "description": "Geleneksel lokum ve bir bardak su ile servis edilir.",
       "image": "images/turk_kahvesi.jpg",
       "tags": ["Köpüklü"]
     }
