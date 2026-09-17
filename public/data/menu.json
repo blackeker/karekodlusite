@@ -1,151 +1,80 @@
 {
+  "admin": {
+    "sifreHash": "a42f65a123eb4620f4c0dfd7f6b957cf04618e4bc0e85efd5bd29d91f4b23838"
+  },
   "restaurant": {
-    "name": "MEKAN İSMİ",
-    "slogan": "Açıklama kısmı",
-    "phone": "+90 (555) 555 55 55",
+    "name": "CAFE SIR",
+    "slogan": "Sırrı Lezzetinde Gizli...",
+    "phone": "+90 (555) 747 00 00",
     "address": "Elazığ, Türkiye"
   },
   "categories": [
-    { "id": "corbalar", "name": "Çorbalar", "icon": "🥣" },
-    { "id": "ana-yemekler", "name": "Ana Yemekler & Kebaplar", "icon": "🥩" },
-    { "id": "pide-lahmacun", "name": "Pide & Lahmacun", "icon": "🥙" },
-    { "id": "fast-food", "name": "Burger & Fast Food", "icon": "🍔" },
-    { "id": "salatalar", "name": "Salatalar & Mezeler", "icon": "🥗" },
-    { "id": "atistirmaliklar", "name": "Atıştırmalıklar", "icon": "🍟" },
-    { "id": "tatlilar", "name": "Tatlılar", "icon": "🍰" },
-    { "id": "icecekler", "name": "İçecekler", "icon": "🥤" }
+    { "id": "kahveler", "name": "Sıcak Kahveler", "icon": "☕" },
+    { "id": "soguk-kahveler", "name": "Soğuk Kahveler", "icon": "🧋" },
+    { "id": "bitki-caylari", "name": "Çaylar & Bitki Çayları", "icon": "🫖" },
+    { "id": "tatlilar", "name": "Sır Özel Tatlıları", "icon": "🍰" },
+    { "id": "atistirmaliklar", "name": "Atıştırmalıklar & Tostlar", "icon": "🥪" },
+    { "id": "soguk-icecekler", "name": "Ferahlatıcı İçecekler", "icon": "🥤" }
   ],
   "items": [
     {
       "id": 1,
-      "name": "Geleneksel Mercimek Çorbası",
-      "category": "corbalar",
-      "price": 90,
-      "image": "images/mercimek_corbasi.jpg",
-      "tags": ["Popüler", "Vejetaryen"]
+      "name": "Espresso Sır Spesiyal",
+      "category": "kahveler",
+      "price": 65,
+      "image": "images/turk_kahvesi.jpg",
+      "tags": ["İmza Lezzet", "Yoğun"]
     },
     {
       "id": 2,
-      "name": "Köz Domates Çorbası",
-      "category": "corbalar",
-      "price": 95,
-      "image": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Şefin Seçimi"]
+      "name": "Caffe Latte",
+      "category": "kahveler",
+      "price": 85,
+      "image": "https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=600&q=80",
+      "tags": ["Yumuşak İçim"]
     },
     {
       "id": 3,
-      "name": "Ezogelin Çorbası",
-      "category": "corbalar",
-      "price": 90,
-      "image": "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Geleneksel"]
+      "name": "Geleneksel Türk Kahvesi",
+      "category": "kahveler",
+      "price": 60,
+      "image": "images/turk_kahvesi.jpg",
+      "tags": ["Köpüklü", "Klasik"]
     },
     {
       "id": 4,
-      "name": "Izgara Kasap Köfte",
-      "category": "ana-yemekler",
-      "price": 280,
-      "image": "images/izgara_kofte.jpg",
-      "tags": ["Çok Satan", "Glutensiz"]
+      "name": "Iced Caramel Macchiato",
+      "category": "soguk-kahveler",
+      "price": 105,
+      "image": "https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=600&q=80",
+      "tags": ["Soğuk", "Tatlı"]
     },
     {
       "id": 5,
-      "name": "Zırh Kıyma Adana Kebabı",
-      "category": "ana-yemekler",
-      "price": 310,
-      "image": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Popüler", "Acılı"]
+      "name": "Cold Brew Sır Demleme",
+      "category": "soguk-kahveler",
+      "price": 110,
+      "image": "https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=600&q=80",
+      "tags": ["24 Saat Demleme"]
     },
     {
       "id": 6,
-      "name": "Tereyağlı İskender Kebabı",
-      "category": "ana-yemekler",
-      "price": 360,
-      "image": "https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Efsane Lezzet"]
-    },
-    {
-      "id": 7,
-      "name": "Tavuk Külbastı",
-      "category": "ana-yemekler",
-      "price": 240,
-      "image": "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Diyet / Protein"]
-    },
-    {
-      "id": 8,
-      "name": "Dana Antrikot Izgara",
-      "category": "ana-yemekler",
-      "price": 420,
-      "image": "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Günün Önerisi", "Gurme"]
-    },
-    {
-      "id": 9,
-      "name": "Kuşbaşılı Kaşarlı Pide",
-      "category": "pide-lahmacun",
-      "price": 250,
-      "image": "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Odun Ateşinde"]
-    },
-    {
-      "id": 10,
-      "name": "Çıtır Lahmacun (2 Adet)",
-      "category": "pide-lahmacun",
-      "price": 180,
-      "image": "https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Çıtır"]
-    },
-    {
-      "id": 11,
       "name": "Spesiyal Gurme Burger",
-      "category": "fast-food",
+      "category": "atistirmaliklar",
       "price": 260,
       "image": "images/gurme_burger.jpg",
       "tags": ["Favori"]
     },
     {
-      "id": 12,
-      "name": "Çıtır Tavuk Burger",
-      "category": "fast-food",
-      "price": 220,
-      "image": "https://images.unsplash.com/photo-1625813506062-0aeb1d7a094b?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Çıtır Lezzet"]
+      "id": 7,
+      "name": "San Sebastian Cheesecake",
+      "category": "tatlilar",
+      "price": 175,
+      "image": "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=600&q=80",
+      "tags": ["Taze", "Çikolatalı"]
     },
     {
-      "id": 13,
-      "name": "Tavuklu Sezar Salata",
-      "category": "salatalar",
-      "price": 190,
-      "image": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Hafif & Taze"]
-    },
-    {
-      "id": 14,
-      "name": "Tulum Peynirli Akdeniz Salatası",
-      "category": "salatalar",
-      "price": 160,
-      "image": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Vejetaryen"]
-    },
-    {
-      "id": 15,
-      "name": "Baharatlı Çıtır Patates Tabağı",
-      "category": "atistirmaliklar",
-      "price": 110,
-      "image": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Paylaşımlık"]
-    },
-    {
-      "id": 16,
-      "name": "Atıştırmalık Sepeti",
-      "category": "atistirmaliklar",
-      "price": 210,
-      "image": "https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Karışık"]
-    },
-    {
-      "id": 17,
+      "id": 8,
       "name": "Antep Fıstıklı Künefe",
       "category": "tatlilar",
       "price": 160,
@@ -153,52 +82,20 @@
       "tags": ["Sıcak Tatlı"]
     },
     {
-      "id": 18,
-      "name": "San Sebastian Cheesecake",
-      "category": "tatlilar",
-      "price": 175,
-      "image": "images/kunefe_tatlisi.jpg",
-      "tags": ["Taze"]
-    },
-    {
-      "id": 19,
-      "name": "Fırın Sütlaç",
-      "category": "tatlilar",
-      "price": 110,
-      "image": "https://images.unsplash.com/photo-1579372786545-d24232daf58c?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Geleneksel"]
-    },
-    {
-      "id": 20,
+      "id": 9,
       "name": "Ev Yapımı Buzlu Çay",
-      "category": "icecekler",
+      "category": "soguk-icecekler",
       "price": 60,
       "image": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Soğuk"]
+      "tags": ["Ferahlatıcı"]
     },
     {
-      "id": 21,
+      "id": 10,
       "name": "Taze Sıkılmış Portakal Suyu",
-      "category": "icecekler",
+      "category": "soguk-icecekler",
       "price": 75,
       "image": "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=600&q=80",
       "tags": ["%100 Doğal"]
-    },
-    {
-      "id": 22,
-      "name": "Köpüklü Yayık Ayranı",
-      "category": "icecekler",
-      "price": 45,
-      "image": "https://images.unsplash.com/photo-1527661591475-527312dd65f5?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Soğuk"]
-    },
-    {
-      "id": 23,
-      "name": "Türk Kahvesi",
-      "category": "icecekler",
-      "price": 55,
-      "image": "images/turk_kahvesi.jpg",
-      "tags": ["Köpüklü"]
     }
   ]
 }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QR Dijital Menü</title>
+  <title>CAFE SIR - Dijital QR Menü</title>
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,26 +11,25 @@
 </head>
 <body>
 
-  <!-- Üst Bilgi / Restoran Bilgisi -->
+  <!-- Üst Bilgi / Header -->
   <header class="ust-bilgi">
-    <div class="ust-bilgi-kaplama"></div>
     <div class="kapsayici ust-bilgi-icerik">
-      <div class="logo-alani">
-        <span class="logo-simgesi">🍽️</span>
+      <div class="logo-alani" id="gizli-logo-tetikleyici" title="CAFE SIR">
+        <span class="logo-simgesi">☕</span>
         <div>
-          <h1 id="restoran-adi">Yükleniyor...</h1>
-          <p id="restoran-slogani" class="slogan">Lezzetin Dijital Hali</p>
+          <h1 id="restoran-adi">CAFE SIR</h1>
+          <p id="restoran-slogani" class="slogan">Sırrı Lezzetinde Gizli...</p>
         </div>
       </div>
-      <button id="karekod-butonu" class="karekod-butonu-stil" title="QR Kodu Göster">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <button id="karekod-butonu" class="karekod-butonu-stil" title="Masa QR Kodu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="3" width="7" height="7"></rect>
           <rect x="14" y="3" width="7" height="7"></rect>
           <rect x="14" y="14" width="7" height="7"></rect>
           <rect x="3" y="14" width="7" height="7"></rect>
           <path d="M7 7h.01M18 7h.01M7 18h.01"></path>
         </svg>
-        QR Kodu
+        QR Kod
       </button>
     </div>
   </header>
@@ -40,22 +39,22 @@
     <!-- Kategori Filtreleri -->
     <section class="kategoriler-alani">
       <div id="kategoriler-listesi" class="kategoriler-kaydirma">
-        <button class="kat-btn aktif" data-cat="all">✨ Tümü</button>
-        <!-- JS ile kategoriler dinamik eklenecek -->
+        <button class="cat-btn aktif" data-cat="all">✨ Tümü</button>
+        <!-- JS ile kategoriler dinamik yüklenecek -->
       </div>
     </section>
 
-    <!-- Arama Kontrolleri -->
+    <!-- Arama Kutusu -->
     <section class="kontroller-alani">
       <div class="arama-kutusu">
         <span class="arama-simgesi">🔍</span>
-        <input type="text" id="arama-girdisi" placeholder="Menüde ara (örn: burger, çorba, tatlı)...">
+        <input type="text" id="arama-girdisi" placeholder="Kahve, tatlı veya atıştırmalık ara...">
       </div>
     </section>
 
     <!-- Menü Listesi -->
     <section class="menu-alani">
-      <h2 id="mevcut-kategori-basligi">Tüm Menü</h2>
+      <h2 id="mevcut-kategori-basligi">Menü</h2>
       <div id="menu-izgarasi" class="menu-izgarasi">
         <!-- JS ile doldurulacak -->
       </div>
@@ -66,9 +65,9 @@
   <!-- Alt Bilgi -->
   <footer class="alt-bilgi">
     <div class="kapsayici">
-      <p id="restoran-adresi"></p>
-      <p id="restoran-telefonu"></p>
-      <p class="telif-hakki">Made By Yusuf Kaymaz :3 </p>
+      <p id="restoran-adresi">Elazığ, Türkiye</p>
+      <p id="restoran-telefonu">+90 (555) 747 00 00</p>
+      <p class="telif-hakki" id="gizli-footer-tetikleyici">© 2026 CAFE SIR • Hızlı QR Menü</p>
     </div>
   </footer>
 
@@ -77,12 +76,12 @@
     <div class="modal-icerik">
       <span id="modal-kapat" class="kapat-butonu">&times;</span>
       <h3>Masa QR Kodunuz</h3>
-      <p>Müşterileriniz bu QR kodu okutarak direkt menüye ulaşabilir!</p>
+      <p>Müşterileriniz bu QR kodu okutarak menüye ulaşır.</p>
       <div class="karekod-gorsel-kapsayici">
         <img id="karekod-gorseli" src="" alt="QR Kodu">
       </div>
       <p class="karekod-url-metni" id="karekod-url-gostergesi"></p>
-      <button class="ana-buton" onclick="window.print()">🖨️ QR Kodu Yazdır</button>
+      <button class="ana-buton" onclick="window.print()">🖨️ Masa QR Kodunu Yazdır</button>
     </div>
   </div>
 

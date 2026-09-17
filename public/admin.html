@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAFE SIR - Yönetim Paneli</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body style="background-color: #f5f3ef;">
+
+  <!-- Admin Giriş Ekranı Modal -->
+  <div id="admin-giris-modali" class="modal open">
+    <div class="modal-icerik">
+      <h2>🔐 CAFE SIR Yönetici Girişi</h2>
+      <p style="font-size: 0.85rem; color: var(--metin-soluk); margin: 10px 0 20px 0;">Menüyü düzenlemek için yönetici şifrenizi girin.</p>
+      <form id="giris-formu">
+        <div class="form-grup">
+          <input type="password" id="admin-sifre-girdisi" placeholder="Yönetici Şifreniz" required autofocus>
+        </div>
+        <p id="giris-hata-metni" style="color: #dc2626; font-size: 0.82rem; display: none; margin-bottom: 10px;"></p>
+        <button type="submit" class="ana-buton">Giriş Yap</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Ana Paneli (Giriş Yapılınca Açılır) -->
+  <div id="admin-panel-icerik" style="display: none;">
+    
+    <header class="admin-header">
+      <div class="kapsayici admin-header-icerik">
+        <div>
+          <h1 style="font-size: 1.3rem;">⚙️ CAFE SIR - Menü Yönetimi</h1>
+          <p style="font-size: 0.8rem; opacity: 0.8;">Tüm kategorileri, yemekleri ve fiyatları anında düzenleyin</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <a href="/" class="kucuk-buton" style="background: rgba(255,255,255,0.15); color: white; text-decoration: none;">👁️ Menüye Git</a>
+          <button id="oturum-kapat-btn" class="kucuk-buton buton-sil">Çıkış Yap</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="kapsayici">
+
+      <!-- 1. Mekan Bilgileri -->
+      <section class="admin-kart">
+        <h2>🏪 Kafe & Mekan Bilgileri</h2>
+        <form id="mekan-bilgi-formu">
+          <div class="form-satir">
+            <div class="form-grup">
+              <label>Kafe Adı</label>
+              <input type="text" id="mekan-adi" required>
+            </div>
+            <div class="form-grup">
+              <label>Slogan</label>
+              <input type="text" id="mekan-slogani">
+            </div>
+          </div>
+          <div class="form-satir">
+            <div class="form-grup">
+              <label>Telefon</label>
+              <input type="text" id="mekan-telefonu">
+            </div>
+            <div class="form-grup">
+              <label>Adres</label>
+              <input type="text" id="mekan-adresi">
+            </div>
+          </div>
+          <button type="submit" class="kucuk-buton buton-ekle">Mekan Bilgilerini Kaydet</button>
+        </form>
+      </section>
+
+      <!-- 2. Kategori Yönetimi -->
+      <section class="admin-kart">
+        <h2>📁 Kategori Yönetimi</h2>
+        
+        <form id="kategori-ekle-formu" style="margin-bottom: 20px;">
+          <div class="form-satir">
+            <div class="form-grup">
+              <label>Kategori Kimliği (ID)</label>
+              <input type="text" id="kat-id" placeholder="orn: kahveler" required>
+            </div>
+            <div class="form-grup">
+              <label>Kategori Adı</label>
+              <input type="text" id="kat-adi" placeholder="örneğin: Sıcak Kahveler" required>
+            </div>
+            <div class="form-grup">
+              <label>İkon / Emoji</label>
+              <input type="text" id="kat-ikon" placeholder="☕" required>
+            </div>
+          </div>
+          <button type="submit" class="kucuk-buton buton-ekle">+ Yeni Kategori Ekle</button>
+        </form>
+
+        <div id="kategoriler-liste-alani">
+          <!-- JS ile doldurulacak -->
+        </div>
+      </section>
+
+      <!-- 3. Ürün & Yemek Ekleme / Düzenleme Formu -->
+      <section class="admin-kart">
+        <h2 id="urun-form-baslik">➕ Yeni Yemek / İçecek Ekle</h2>
+        
+        <form id="urun-formu">
+          <input type="hidden" id="duzenlenen-urun-id" value="">
+
+          <div class="form-satir">
+            <div class="form-grup">
+              <label>Ürün Adı</label>
+              <input type="text" id="urun-adi" placeholder="örn: Espresso Sır Spesiyal" required>
+            </div>
+            <div class="form-grup">
+              <label>Kategori</label>
+              <select id="urun-kategori" required>
+                <!-- JS ile seçenekler eklenecek -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-satir">
+            <div class="form-grup">
+              <label>Fiyat (TL)</label>
+              <input type="number" id="urun-fiyat" placeholder="85" required min="0" step="0.5">
+            </div>
+            <div class="form-grup">
+              <label>Görsel Adresi / Yolu (URL)</label>
+              <input type="text" id="urun-gorsel" placeholder="images/turk_kahvesi.jpg veya https://..." required>
+            </div>
+          </div>
+
+          <div class="form-grup">
+            <label>Etiketler (Virgülle ayırın)</label>
+            <input type="text" id="urun-etiketler" placeholder="örn: İmzalı Lezzet, Sıcak, Glutensiz">
+          </div>
+
+          <div class="buton-grup">
+            <button type="submit" id="urun-kaydet-btn" class="kucuk-buton buton-ekle">💾 Ürünü Kaydet</button>
+            <button type="button" id="form-sifirla-btn" class="kucuk-buton buton-duzenle" style="display: none;">İptal Et</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 4. Mevcut Ürünler Listesi -->
+      <section class="admin-kart">
+        <h2>📋 Menüdeki Tüm Ürünler</h2>
+        <div style="overflow-x: auto;">
+          <table class="admin-tablo">
+            <thead>
+              <tr>
+                <th>Görsel</th>
+                <th>Ürün Adı</th>
+                <th>Kategori</th>
+                <th>Fiyat</th>
+                <th>Etiketler</th>
+                <th>İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="urunler-tablo-govdesi">
+              <!-- JS ile ürünler basılacak -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. Admin Şifre Değiştirme -->
+      <section class="admin-kart">
+        <h2>🔑 Yönetici Şifresini Değiştir</h2>
+        <form id="sifre-degistir-formu">
+          <div class="form-satir">
+            <div class="form-grup">
+              <label>Yeni Şifre (En az 4 karakter)</label>
+              <input type="password" id="yeni-sifre-girdisi" minlength="4" required>
+            </div>
+          </div>
+          <button type="submit" class="kucuk-buton buton-ekle">Şifreyi Güncelle</button>
+        </form>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Bildirim Kutusu (Toast) -->
+  <div id="toast-bildirim"></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
+

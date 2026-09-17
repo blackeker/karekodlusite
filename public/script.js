@@ -9,16 +9,20 @@ const restoranAdresi = document.getElementById('restoran-adresi');
 const restoranTelefonu = document.getElementById('restoran-telefonu');
 const kategorilerListesi = document.getElementById('kategoriler-listesi');
 const menuIzgarasi = document.getElementById('menu-izgarasi');
-const rastgeleKart = document.getElementById('rastgele-kart');
 const aramaGirdisi = document.getElementById('arama-girdisi');
 const mevcutKategoriBasligi = document.getElementById('mevcut-kategori-basligi');
 
-const karistirButonu = document.getElementById('karistir-butonu');
 const karekodButonu = document.getElementById('karekod-butonu');
 const karekodModali = document.getElementById('karekod-modali');
 const modalKapatButonu = document.getElementById('modal-kapat');
 const karekodGorseli = document.getElementById('karekod-gorseli');
 const karekodUrlGostergesi = document.getElementById('karekod-url-gostergesi');
+
+const gizliLogoTetikleyici = document.getElementById('gizli-logo-tetikleyici');
+const gizliFooterTetikleyici = document.getElementById('gizli-footer-tetikleyici');
+
+let tiklamaSayisi = 0;
+let tiklamaZamanlayici = null;
 
 // Sayfa yüklendiğinde çalışacak ana fonksiyon
 document.addEventListener('DOMContentLoaded', () => {
@@ -31,7 +35,6 @@ async function menuVerisiniCek() {
   try {
     const yanıt = await fetch('/api/menu');
     if (!yanıt.ok) {
-      // Yedek yerel veri çekme
       const yedekYanıt = await fetch('data/menu.json');
       menuVerisi = await yedekYanıt.json();
     } else {
@@ -41,7 +44,7 @@ async function menuVerisiniCek() {
   } catch (hata) {
     console.error('Menü verisi yüklenirken hata oluştu:', hata);
     if (menuIzgarasi) {
-      menuIzgarasi.innerHTML = `<p style="color: red;">Menü verisi yüklenemedi. Lütfen sayfayı yenileyin.</p>`;
+      menuIzgarasi.innerHTML = `<p style="color: red; text-align: center;">Menü verisi yüklenemedi. Lütfen sayfayı yenileyin.</p>`;
     }
   }
 }
@@ -61,30 +64,15 @@ function siteyiBaslat() {
     kategorileriEkranaBas(menuVerisi.categories);
   }
 
-  // Başlangıçta ürünleri rastgele karıştırarak başla
+  // Başlangıçta ürünleri yerleştir
   if (menuVerisi.items) {
     mevcutUrunler = [...menuVerisi.items];
-    diziyiKaristir(mevcutUrunler);
-  }
-
-  // Rastgele Günün Önerisini Seç (Eğer HTML'de kart varsa)
-  if (rastgeleKart) {
-    rastgeleOneriyiEkranaBas();
   }
 
   // Menüyü Ekrana Bas
   if (menuIzgarasi) {
     menuyuEkranaBas(mevcutUrunler);
   }
-}
-
-// Fisher-Yates Karıştırma Algoritması (Diziyi rastgele karıştırır)
-function diziyiKaristir(dizi) {
-  for (let i = dizi.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [dizi[i], dizi[j]] = [dizi[j], dizi[i]];
-  }
-  return dizi;
 }
 
 // Kategorileri Ekrana Çizme
@@ -112,22 +100,6 @@ function kategorileriEkranaBas(kategoriler) {
   });
 }
 
-// Rastgele Öneri Kartını Oluşturma
-function rastgeleOneriyiEkranaBas() {
-  if (!rastgeleKart || !menuVerisi || !menuVerisi.items || !menuVerisi.items.length) return;
-  const rastgeleIndeks = Math.floor(Math.random() * menuVerisi.items.length);
-  const urun = menuVerisi.items[rastgeleIndeks];
-
-  rastgeleKart.innerHTML = `
-    <img src="${urun.image}" alt="${urun.name}" class="rastgele-kart-gorsel" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80'">
-    <div class="rastgele-kart-govde">
-      <span class="rastgele-rozeti">🎲 Günün Sürpriz Önerisi</span>
-      <h3 class="rastgele-kart-baslik">${urun.name}</h3>
-      <div class="rastgele-kart-fiyat">${urun.price} TL</div>
-    </div>
-  `;
-}
-
 // Menü Ürünlerini Ekrana Basma
 function menuyuEkranaBas(urunler) {
   if (!menuIzgarasi) return;
@@ -135,7 +107,7 @@ function menuyuEkranaBas(urunler) {
   if (!urunler || urunler.length === 0) {
     menuIzgarasi.innerHTML = `
       <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--metin-soluk);">
-        Aramanıza veya seçilen kategoriye uygun ürün bulunamadı. 😔
+        Aramanıza veya seçilen kategoriye uygun ürün bulunamadı. ☕
       </div>
     `;
     return;
@@ -176,7 +148,7 @@ function menuyuFiltreleVeEkranaBas() {
       mevcutKategoriBasligi.textContent = 'Tüm Menü';
     } else {
       const kategoriNesnesi = menuVerisi.categories ? menuVerisi.categories.find(k => k.id === aktifKategori) : null;
-      mevcutKategoriBasligi.textContent = `${kategoriNesnesi ? kategoriNesnesi.name : aktifKategori} Kategorisi`;
+      mevcutKategoriBasligi.textContent = `${kategoriNesnesi ? kategoriNesnesi.name : aktifKategori}`;
     }
   }
 
@@ -185,14 +157,6 @@ function menuyuFiltreleVeEkranaBas() {
 
 // Event Listener'lar
 function olayDinleyicileriniKur() {
-  // Yeniden Karıştır Butonu
-  if (karistirButonu) {
-    karistirButonu.addEventListener('click', () => {
-      rastgeleOneriyiEkranaBas();
-    });
-  }
-
-
   // Arama Girişi
   if (aramaGirdisi) {
     aramaGirdisi.addEventListener('input', () => {
@@ -217,6 +181,30 @@ function olayDinleyicileriniKur() {
       if (olay.target === karekodModali) {
         karekodModali.classList.remove('open');
       }
+    });
+  }
+
+  // Gizli Admin Tetikleyici (Logo üzerine 3 hızlı tıklama)
+  if (gizliLogoTetikleyici) {
+    gizliLogoTetikleyici.addEventListener('click', () => {
+      tiklamaSayisi++;
+      clearTimeout(tiklamaZamanlayici);
+
+      if (tiklamaSayisi >= 3) {
+        window.location.href = '/admin';
+        tiklamaSayisi = 0;
+      } else {
+        tiklamaZamanlayici = setTimeout(() => {
+          tiklamaSayisi = 0;
+        }, 1000);
+      }
+    });
+  }
+
+  // Gizli Admin Tetikleyici 2 (Footer altı gizli geçiş)
+  if (gizliFooterTetikleyici) {
+    gizliFooterTetikleyici.addEventListener('click', () => {
+      window.location.href = '/admin';
     });
   }
 }
