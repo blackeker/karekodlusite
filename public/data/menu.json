@@ -1,0 +1,125 @@
+{
+  "restaurant": {
+    "name": "Lezzet Durağı",
+    "slogan": "Her gün yeni ve sürpriz lezzetler!",
+    "phone": "+90 (555) 000 00 00",
+    "address": "Atatürk Caddesi No: 42, İstanbul"
+  },
+  "categories": [
+    { "id": "corbalar", "name": "Çorbalar", "icon": "🥣" },
+    { "id": "ana-yemekler", "name": "Ana Yemekler", "icon": "🥩" },
+    { "id": "fast-food", "name": "Burger & Fast Food", "icon": "🍔" },
+    { "id": "tatlilar", "name": "Tatlılar", "icon": "🍰" },
+    { "id": "icecekler", "name": "İçecekler", "icon": "🥤" }
+  ],
+  "items": [
+    {
+      "id": 1,
+      "name": "Geleneksel Mercimek Çorbası",
+      "category": "corbalar",
+      "price": 90,
+      "description": "Taze kıtır ekmek ve limon dilimi ile servis edilen sıcacık ev çorbası.",
+      "image": "images/mercimek_corbasi.jpg",
+      "tags": ["Popüler", "Vejetaryen"]
+    },
+    {
+      "id": 2,
+      "name": "Köz Domates Çorbası",
+      "category": "corbalar",
+      "price": 95,
+      "description": "Rendelenmiş kaşar peyniri ve taze fesleğen eşliğinde közlenmiş domates çorbası.",
+      "image": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80",
+      "tags": ["Şefin Seçimi"]
+    },
+    {
+      "id": 3,
+      "name": "Izgara Kasap Köfte",
+      "category": "ana-yemekler",
+      "price": 280,
+      "description": "Özel baharatlı ızgara köfte, pilav, közlenmiş biber, domates ve patates kızartması ile.",
+      "image": "images/izgara_kofte.jpg",
+      "tags": ["Çok Satan", "Glutensiz"]
+    },
+    {
+      "id": 4,
+      "name": "Tavuk Külbastı",
+      "category": "ana-yemekler",
+      "price": 240,
+      "description": "Kekikli zeytinyağında marine edilmiş tavuk pirzola, sote sebzeler ile.",
+      "image": "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=600&q=80",
+      "tags": ["Diyet / Protein"]
+    },
+    {
+      "id": 5,
+      "name": "Dana Antrikot Izgara",
+      "category": "ana-yemekler",
+      "price": 420,
+      "description": "Özel dinlendirilmiş dana antrikot, mantar sosu ve patates püresi eşliğinde.",
+      "image": "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=600&q=80",
+      "tags": ["Günün Önerisi", "Gurme"]
+    },
+    {
+      "id": 6,
+      "name": "Spesiyal Gurme Burger",
+      "category": "fast-food",
+      "price": 260,
+      "description": "180gr dana köfte, karamelize soğan, cheddar peyniri, füme kaburga ve özel sos.",
+      "image": "images/gurme_burger.jpg",
+      "tags": ["Favori"]
+    },
+    {
+      "id": 7,
+      "name": "Çıtır Tavuk Burger",
+      "category": "fast-food",
+      "price": 220,
+      "description": "Çıtır panelenmiş tavuk göğsü, marul, turşu ve mısır süzmesi mayonez sosu.",
+      "image": "https://images.unsplash.com/photo-1625813506062-0aeb1d7a094b?auto=format&fit=crop&w=600&q=80",
+      "tags": ["Çıtır Lezzet"]
+    },
+    {
+      "id": 8,
+      "name": "Antep Fıstıklı Künefe",
+      "category": "tatlilar",
+      "price": 160,
+      "description": "Bol fıstıklı sıcak hatay künefesi, dondurma dilimi ile.",
+      "image": "images/kunefe_tatlisi.jpg",
+      "tags": ["Sıcak Tatlı"]
+    },
+    {
+      "id": 9,
+      "name": "San Sebastian Cheesecake",
+      "category": "tatlilar",
+      "price": 175,
+      "description": "Akışkan kıvamlı fırınlanmış İspanyol cheesecake, eritilmiş Belçika çikolatası ile.",
+      "image": "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=600&q=80",
+      "tags": ["Taze"]
+    },
+    {
+      "id": 10,
+      "name": "Ev Yapımı Buzlu Çay",
+      "category": "icecekler",
+      "price": 60,
+      "description": "Taze demlenmiş siyah çay, taze meyve özleri ve nane yaprakları ile.",
+      "image": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80",
+      "tags": ["Soğuk"]
+    },
+    {
+      "id": 11,
+      "name": "Taze Sıkılmış Portakal Suyu",
+      "category": "icecekler",
+      "price": 75,
+      "description": "Günlük taze sıkılmış %100 doğal sıkma portakal suyu.",
+      "image": "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=600&q=80",
+      "tags": ["%100 Doğal"]
+    },
+    {
+      "id": 12,
+      "name": "Türk Kahvesi",
+      "category": "icecekler",
+      "price": 55,
+      "description": "Geleneksel lokum ve bir bardak su ile servis edilir.",
+      "image": "images/turk_kahvesi.jpg",
+      "tags": ["Köpüklü"]
+    }
+  ]
+}
