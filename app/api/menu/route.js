@@ -1,64 +1,56 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
 import crypto from 'crypto';
+import { menuOku, menuYaz } from '../../../lib/db';
+import { githubaIsle } from '../../../lib/github';
 
-const menuFilePath = path.join(process.cwd(), 'public', 'data', 'menu.json');
-
-function hashPassword(pwd) {
-  return crypto.createHash('sha256').update(pwd).digest('hex');
+function sifrele(metin) {
+  return crypto.createHash('sha256').update(metin).digest('hex');
 }
 
-const DEFAULT_HASH = hashPassword('sir1234');
+const VARSAYILAN_HASH = sifrele('sir1234');
 
-function readMenu() {
-  const content = fs.readFileSync(menuFilePath, 'utf-8');
-  const data = JSON.parse(content);
-  if (!data.admin) {
-    data.admin = { sifreHash: DEFAULT_HASH };
-  }
-  return data;
-}
-
-function saveMenu(data) {
-  fs.writeFileSync(menuFilePath, JSON.stringify(data, null, 2), 'utf-8');
-}
-
-// GET: Public Menu JSON
 export async function GET() {
   try {
-    const data = readMenu();
-    const publicData = JSON.parse(JSON.stringify(data));
-    delete publicData.admin;
-    return NextResponse.json(publicData);
-  } catch (error) {
-    return NextResponse.json({ error: 'Menü verisi okunamadı.' }, { status: 500 });
+    const veri = await menuOku();
+    if (!veri) {
+      return NextResponse.json({ hata: 'Veri yok' }, { status: 404 });
+    }
+
+    const kamuVeri = JSON.parse(JSON.stringify(veri));
+    delete kamuVeri.admin;
+    return NextResponse.json(kamuVeri);
+  } catch (hata) {
+    return NextResponse.json({ hata: 'Hata olustu' }, { status: 500 });
   }
 }
 
-// POST: Update Menu (Admin Auth Required)
-export async function POST(request) {
+export async function POST(istek) {
   try {
-    const body = await request.json();
-    const { sifre, yeniVeri, yeniSifre } = body;
+    const govde = await istek.json();
+    const { sifre, yeniVeri, yeniSifre } = govde;
 
-    const currentData = readMenu();
-    const inputHash = hashPassword(sifre || '');
+    const mevcutVeri = await menuOku();
+    const kayitliHash = mevcutVeri?.admin?.sifreHash || VARSAYILAN_HASH;
+    const girilenHash = sifrele(sifre || '');
 
-    if (inputHash !== currentData.admin.sifreHash) {
-      return NextResponse.json({ basarili: false, mesaj: 'Yetkisiz erişim! Hatalı şifre.' }, { status: 403 });
+    if (girilenHash !== kayitliHash) {
+      return NextResponse.json({ basarili: false, mesaj: 'Hatali sifre' }, { status: 403 });
     }
 
     if (yeniSifre && yeniSifre.trim().length >= 4) {
-      yeniVeri.admin = { sifreHash: hashPassword(yeniSifre) };
+      yeniVeri.admin = { sifreHash: sifrele(yeniSifre) };
     } else {
-      yeniVeri.admin = currentData.admin;
+      yeniVeri.admin = mevcutVeri?.admin || { sifreHash: VARSAYILAN_HASH };
     }
 
-    saveMenu(yeniVeri);
-    return NextResponse.json({ basarili: true, mesaj: 'Menü başarıyla güncellendi!' });
-  } catch (error) {
-    return NextResponse.json({ basarili: false, mesaj: 'Güncelleme sırasında hata oluştu.' }, { status: 500 });
+    await menuYaz(yeniVeri);
+
+    const jsonMetni = JSON.stringify(yeniVeri, null, 2);
+    const tampon = Buffer.from(jsonMetni, 'utf-8');
+    githubaIsle('public/data/menu.json', tampon, 'Guncelleme').catch(() => {});
+
+    return NextResponse.json({ basarili: true, mesaj: 'Kaydedildi' });
+  } catch (hata) {
+    return NextResponse.json({ basarili: false, mesaj: 'Hata olustu' }, { status: 500 });
   }
 }
-

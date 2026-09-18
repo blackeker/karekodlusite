@@ -8,8 +8,8 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 })
 
 export const metadata = {
-  title: 'CAFE SIR | Sırrı Lezzetinde Gizli',
-  description: 'CAFE SIR Dijital QR Menü Uygulaması',
+  title: 'CAFE SIR',
+  description: 'CAFE SIR',
 }
 
 export default function RootLayout({ children }) {

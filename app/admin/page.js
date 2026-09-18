@@ -1,295 +1,327 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, Coffee, Plus, Trash2, Edit3, ArrowLeft, Key, Save, FolderPlus, CheckCircle2 } from 'lucide-react';
+import { Lock, Coffee, Plus, Trash2, Edit3, ArrowLeft, Key, Save, FolderPlus, CheckCircle2, Upload, Image as ImageIcon, X, Copy, Check } from 'lucide-react';
 
-export default function AdminPage() {
-  const router = useRouter();
-  const [password, setPassword] = useState('');
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [authError, setAuthError] = useState('');
+export default function YonetimSayfasi() {
+  const yonlendir = useRouter();
+  const [sifre, setSifre] = useState('');
+  const [girisYapildi, setGirisYapildi] = useState(false);
+  const [girisHatasi, setGirisHatasi] = useState('');
 
-  const [menuData, setMenuData] = useState(null);
-  const [toastMessage, setToastMessage] = useState('');
+  const [menuVerisi, setMenuVerisi] = useState(null);
+  const [bildirim, setBildirim] = useState('');
 
-  // Cafe Info Form
-  const [restaurantName, setRestaurantName] = useState('');
-  const [restaurantSlogan, setRestaurantSlogan] = useState('');
-  const [restaurantPhone, setRestaurantPhone] = useState('');
-  const [restaurantAddress, setRestaurantAddress] = useState('');
+  const [kafeAd, setKafeAd] = useState('');
+  const [kafeSlogan, setKafeSlogan] = useState('');
+  const [kafeTel, setKafeTel] = useState('');
+  const [kafeAdres, setKafeAdres] = useState('');
 
-  // Category Form
-  const [newCatId, setNewCatId] = useState('');
-  const [newCatName, setNewCatName] = useState('');
-  const [newCatIcon, setNewCatIcon] = useState('☕');
+  const [duzenlenenKatId, setDuzenlenenKatId] = useState(null);
+  const [yeniKatId, setYeniKatId] = useState('');
+  const [yeniKatAd, setYeniKatAd] = useState('');
+  const [yeniKatIkon, setYeniKatIkon] = useState('☕');
 
-  // Item Form
-  const [editingItemId, setEditingItemId] = useState(null);
-  const [itemName, setItemName] = useState('');
-  const [itemCategory, setItemCategory] = useState('');
-  const [itemPrice, setItemPrice] = useState('');
-  const [itemImage, setItemImage] = useState('');
-  const [itemTags, setItemTags] = useState('');
+  const [duzenlenenUrunId, setDuzenlenenUrunId] = useState(null);
+  const [urunAd, setUrunAd] = useState('');
+  const [urunKat, setUrunKat] = useState('');
+  const [urunFiyat, setUrunFiyat] = useState('');
+  const [urunGorsel, setUrunGorsel] = useState('');
+  const [urunEtiketler, setUrunEtiketler] = useState('');
 
-  // Password Update Form
-  const [newPassword, setNewPassword] = useState('');
+  const [yukleniyor, setYukleniyor] = useState(false);
+  const [galeriAcik, setGaleriAcik] = useState(false);
+  const [gorseller, setGorseller] = useState([]);
+  const [galeriHedefi, setGaleriHedefi] = useState('urun');
+  const [kopyalandiUrl, setKopyalandiUrl] = useState('');
 
-  const showToast = (msg) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(''), 3000);
+  const [yeniSifre, setYeniSifre] = useState('');
+
+  const bildirimGoster = (mesaj) => {
+    setBildirim(mesaj);
+    setTimeout(() => setBildirim(''), 3000);
   };
 
-  const handleLogin = async (e) => {
+  const girisYap = async (e) => {
     e.preventDefault();
-    setAuthError('');
+    setGirisHatasi('');
     try {
-      const res = await fetch('/api/login', {
+      const cev = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sifre: password }),
+        body: JSON.stringify({ sifre }),
       });
-      const data = await res.json();
-      if (data.basarili) {
-        setIsAuthenticated(true);
-        loadMenuData();
-        showToast('Yönetim paneline hoş geldiniz!');
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setGirisYapildi(true);
+        menuYukle();
+        gorselYukle();
+        bildirimGoster('Hos geldiniz!');
       } else {
-        setAuthError(data.mesaj || 'Hatalı şifre!');
+        setGirisHatasi(veri.mesaj || 'Hatali sifre');
       }
-    } catch (err) {
-      setAuthError('Sunucuya bağlanılamadı.');
+    } catch (hata) {
+      setGirisHatasi('Sunucu hatasi');
     }
   };
 
-  const loadMenuData = async () => {
+  const menuYukle = async () => {
     try {
-      const res = await fetch('/api/menu');
-      const data = await res.json();
-      setMenuData(data);
-      if (data.restaurant) {
-        setRestaurantName(data.restaurant.name || '');
-        setRestaurantSlogan(data.restaurant.slogan || '');
-        setRestaurantPhone(data.restaurant.phone || '');
-        setRestaurantAddress(data.restaurant.address || '');
+      const cev = await fetch('/api/menu');
+      const veri = await cev.json();
+      setMenuVerisi(veri);
+      if (veri.restaurant) {
+        setKafeAd(veri.restaurant.name || '');
+        setKafeSlogan(veri.restaurant.slogan || '');
+        setKafeTel(veri.restaurant.phone || '');
+        setKafeAdres(veri.restaurant.address || '');
       }
-      if (data.categories && data.categories.length > 0) {
-        setItemCategory(data.categories[0].id);
+      if (veri.categories?.length > 0) {
+        setUrunKat(veri.categories[0].id);
       }
-    } catch (err) {
-      console.error('Menü yüklenemedi:', err);
-    }
+    } catch (hata) {}
   };
 
-  const saveToServer = async (updatedData, msg = 'Değişiklikler kaydedildi!') => {
+  const gorselYukle = async () => {
     try {
-      const res = await fetch('/api/menu', {
+      const cev = await fetch('/api/images');
+      const veri = await cev.json();
+      if (veri.basarili) setGorseller(veri.gorseller || []);
+    } catch (hata) {}
+  };
+
+  const sunucuyaKaydet = async (guncelVeri, mesaj = 'Kaydedildi') => {
+    try {
+      const cev = await fetch('/api/menu', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sifre: password,
-          yeniVeri: updatedData,
-        }),
+        body: JSON.stringify({ sifre, yeniVeri: guncelVeri }),
       });
-      const data = await res.json();
-      if (data.basarili) {
-        setMenuData(updatedData);
-        showToast(msg);
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setMenuVerisi(guncelVeri);
+        bildirimGoster(mesaj);
       } else {
-        alert(data.mesaj || 'Kaydetme hatası.');
+        alert(veri.mesaj || 'Hata');
       }
-    } catch (err) {
-      alert('Sunucu iletişim hatası.');
+    } catch (hata) {
+      alert('Sunucu hatasi');
     }
   };
 
-  const handleSaveRestaurantInfo = (e) => {
-    e.preventDefault();
-    const updated = {
-      ...menuData,
-      restaurant: {
-        name: restaurantName,
-        slogan: restaurantSlogan,
-        phone: restaurantPhone,
-        address: restaurantAddress,
-      },
-    };
-    saveToServer(updated, 'Kafe bilgileri güncellendi!');
+  const dosyaYukle = async (e, hedef = 'urun') => {
+    const dosya = e.target.files?.[0];
+    if (!dosya) return;
+
+    setYukleniyor(true);
+    const form = new FormData();
+    form.append('file', dosya);
+
+    try {
+      const cev = await fetch('/api/upload', { method: 'POST', body: form });
+      const veri = await cev.json();
+      if (veri.basarili) {
+        if (hedef === 'urun') setUrunGorsel(veri.url);
+        else setYeniKatIkon(veri.url);
+        bildirimGoster('Gorsel yuklendi');
+        gorselYukle();
+      } else {
+        alert(veri.mesaj || 'Hata');
+      }
+    } catch (hata) {
+      alert('Hata olustu');
+    } finally {
+      setYukleniyor(false);
+    }
   };
 
-  const handleAddCategory = (e) => {
+  const gorselSil = async (url) => {
+    if (!confirm('Gorsel silinsin mi?')) return;
+    try {
+      const cev = await fetch('/api/images', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url }),
+      });
+      const veri = await cev.json();
+      if (veri.basarili) {
+        bildirimGoster('Silindi');
+        gorselYukle();
+      }
+    } catch (hata) {}
+  };
+
+  const urlKopyala = (url) => {
+    navigator.clipboard.writeText(url);
+    setKopyalandiUrl(url);
+    bildirimGoster('Kopyalandi');
+    setTimeout(() => setKopyalandiUrl(''), 2000);
+  };
+
+  const galeridenSec = (url) => {
+    if (galeriHedefi === 'urun') setUrunGorsel(url);
+    else setYeniKatIkon(url);
+    setGaleriAcik(false);
+    bildirimGoster('Secildi');
+  };
+
+  const kafeKaydet = (e) => {
     e.preventDefault();
-    if (!newCatId || !newCatName) return;
-    const catId = newCatId.trim().toLowerCase().replace(/\s+/g, '-');
-    
-    if (menuData.categories.some((c) => c.id === catId)) {
-      alert('Bu kategori ID zaten mevcut!');
-      return;
+    const guncel = {
+      ...menuVerisi,
+      restaurant: { name: kafeAd, slogan: kafeSlogan, phone: kafeTel, address: kafeAdres },
+    };
+    sunucuyaKaydet(guncel, 'Kafe bilgileri guncellendi');
+  };
+
+  const katKaydet = (e) => {
+    e.preventDefault();
+    if (!yeniKatId || !yeniKatAd) return;
+    const katId = yeniKatId.trim().toLowerCase().replace(/\s+/g, '-');
+
+    let liste = [...(menuVerisi?.categories || [])];
+
+    if (duzenlenenKatId) {
+      liste = liste.map((c) => (c.id === duzenlenenKatId ? { id: katId, name: yeniKatAd, icon: yeniKatIkon } : c));
+    } else {
+      if (liste.some((c) => c.id === katId)) return alert('Bu ID zaten var');
+      liste.push({ id: katId, name: yeniKatAd, icon: yeniKatIkon || '☕' });
     }
 
-    const updated = {
-      ...menuData,
-      categories: [...menuData.categories, { id: catId, name: newCatName, icon: newCatIcon || '☕' }],
-    };
-
-    setNewCatId('');
-    setNewCatName('');
-    setNewCatIcon('☕');
-    saveToServer(updated, 'Yeni kategori eklendi!');
+    const guncel = { ...menuVerisi, categories: liste };
+    katFormSifirla();
+    sunucuyaKaydet(guncel, duzenlenenKatId ? 'Kategori guncellendi' : 'Kategori eklendi');
   };
 
-  const handleDeleteCategory = (catId) => {
-    if (!confirm('Bu kategoriyi silmek istediğinizden emin misiniz?')) return;
-    const updated = {
-      ...menuData,
-      categories: menuData.categories.filter((c) => c.id !== catId),
-    };
-    saveToServer(updated, 'Kategori silindi!');
+  const katDuzenle = (kat) => {
+    setDuzenlenenKatId(kat.id);
+    setYeniKatId(kat.id);
+    setYeniKatAd(kat.name);
+    setYeniKatIkon(kat.icon);
   };
 
-  const handleSaveItem = (e) => {
+  const katFormSifirla = () => {
+    setDuzenlenenKatId(null);
+    setYeniKatId('');
+    setYeniKatAd('');
+    setYeniKatIkon('☕');
+  };
+
+  const katSil = (id) => {
+    if (!confirm('Kategori silinsin mi?')) return;
+    const guncel = { ...menuVerisi, categories: menuVerisi.categories.filter((c) => c.id !== id) };
+    sunucuyaKaydet(guncel, 'Kategori silindi');
+  };
+
+  const urunKaydet = (e) => {
     e.preventDefault();
-    const tagsArr = itemTags ? itemTags.split(',').map((t) => t.trim()).filter(Boolean) : [];
-    const priceNum = parseFloat(itemPrice);
+    const etiketler = urunEtiketler ? urunEtiketler.split(',').map((t) => t.trim()).filter(Boolean) : [];
+    const fiyat = parseFloat(urunFiyat);
 
-    let updatedItems = [...menuData.items];
+    let liste = [...(menuVerisi?.items || [])];
 
-    if (editingItemId) {
-      // Edit existing
-      updatedItems = updatedItems.map((item) =>
-        item.id === editingItemId
-          ? {
-              ...item,
-              name: itemName,
-              category: itemCategory,
-              price: priceNum,
-              image: itemImage,
-              tags: tagsArr,
-            }
-          : item
+    if (duzenlenenUrunId) {
+      liste = liste.map((u) =>
+        u.id === duzenlenenUrunId ? { ...u, name: urunAd, category: urunKat, price: fiyat, image: urunGorsel, tags: etiketler } : u
       );
     } else {
-      // Add new
-      const newId = updatedItems.length ? Math.max(...updatedItems.map((i) => i.id)) + 1 : 1;
-      updatedItems.push({
-        id: newId,
-        name: itemName,
-        category: itemCategory,
-        price: priceNum,
-        image: itemImage,
-        tags: tagsArr,
-      });
+      const yeniId = liste.length ? Math.max(...liste.map((i) => i.id)) + 1 : 1;
+      liste.push({ id: yeniId, name: urunAd, category: urunKat, price: fiyat, image: urunGorsel, tags: etiketler });
     }
 
-    const updated = { ...menuData, items: updatedItems };
-    resetItemForm();
-    saveToServer(updated, editingItemId ? 'Ürün güncellendi!' : 'Yeni ürün menüye eklendi!');
+    const guncel = { ...menuVerisi, items: liste };
+    urunFormSifirla();
+    sunucuyaKaydet(guncel, duzenlenenUrunId ? 'Urun guncellendi' : 'Urun eklendi');
   };
 
-  const handleEditItem = (item) => {
-    setEditingItemId(item.id);
-    setItemName(item.name);
-    setItemCategory(item.category);
-    setItemPrice(item.price);
-    setItemImage(item.image);
-    setItemTags((item.tags || []).join(', '));
-    window.scrollTo({ top: 400, behavior: 'smooth' });
+  const urunDuzenle = (u) => {
+    setDuzenlenenUrunId(u.id);
+    setUrunAd(u.name);
+    setUrunKat(u.category);
+    setUrunFiyat(u.price);
+    setUrunGorsel(u.image);
+    setUrunEtiketler((u.tags || []).join(', '));
+    window.scrollTo({ top: 800, behavior: 'smooth' });
   };
 
-  const handleDeleteItem = (itemId) => {
-    if (!confirm('Bu ürünü silmek istediğinizden emin misiniz?')) return;
-    const updated = {
-      ...menuData,
-      items: menuData.items.filter((i) => i.id !== itemId),
-    };
-    saveToServer(updated, 'Ürün silindi!');
+  const urunSil = (id) => {
+    if (!confirm('Urun silinsin mi?')) return;
+    const guncel = { ...menuVerisi, items: menuVerisi.items.filter((i) => i.id !== id) };
+    sunucuyaKaydet(guncel, 'Urun silindi');
   };
 
-  const handleMoveCategory = (itemId, newCat) => {
-    const updatedItems = menuData.items.map((i) =>
-      i.id === itemId ? { ...i, category: newCat } : i
-    );
-    const updated = { ...menuData, items: updatedItems };
-    saveToServer(updated, 'Ürün yeni kategoriye taşındı!');
+  const urunKategoriTasima = (id, yeniKat) => {
+    const liste = menuVerisi.items.map((i) => (i.id === id ? { ...i, category: yeniKat } : i));
+    sunucuyaKaydet({ ...menuVerisi, items: liste }, 'Urun tasindi');
   };
 
-  const resetItemForm = () => {
-    setEditingItemId(null);
-    setItemName('');
-    setItemPrice('');
-    setItemImage('');
-    setItemTags('');
+  const urunFormSifirla = () => {
+    setDuzenlenenUrunId(null);
+    setUrunAd('');
+    setUrunFiyat('');
+    setUrunGorsel('');
+    setUrunEtiketler('');
   };
 
-  const handleChangePassword = async (e) => {
+  const sifreDegistir = async (e) => {
     e.preventDefault();
-    if (!newPassword || newPassword.length < 4) {
-      alert('Şifre en az 4 karakter olmalıdır.');
-      return;
-    }
+    if (!yeniSifre || yeniSifre.length < 4) return alert('En az 4 karakter');
 
     try {
-      const res = await fetch('/api/menu', {
+      const cev = await fetch('/api/menu', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sifre: password,
-          yeniVeri: menuData,
-          yeniSifre: newPassword,
-        }),
+        body: JSON.stringify({ sifre, yeniVeri: menuVerisi, yeniSifre }),
       });
-      const data = await res.json();
-      if (data.basarili) {
-        setPassword(newPassword);
-        setNewPassword('');
-        showToast('Yönetici şifreniz başarıyla değiştirildi!');
-      } else {
-        alert(data.mesaj || 'Şifre değiştirilemedi.');
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setSifre(yeniSifre);
+        setYeniSifre('');
+        bildirimGoster('Sifre degistirildi');
       }
-    } catch (err) {
-      alert('Sunucu hatası.');
-    }
+    } catch (hata) {}
   };
 
-  if (!isAuthenticated) {
+  if (!girisYapildi) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-cafe-50 p-4">
         <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-xl border border-stone-200/80 text-center">
           <div className="w-14 h-14 bg-cafe-100 text-cafe-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-cafe-200">
             <Lock className="w-7 h-7" />
           </div>
-          <h2 className="text-xl font-bold text-stone-900 mb-1">CAFE SIR Yönetici Girişi</h2>
-          <p className="text-xs text-stone-500 mb-6">Menüyü düzenlemek için şifrenizi girin.</p>
+          <h2 className="text-xl font-bold text-stone-900 mb-1">CAFE SIR Yonetici Girisi</h2>
+          <p className="text-xs text-stone-500 mb-6">Menuyu duzenlemek icin sifrenizi girin.</p>
 
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={girisYap} className="space-y-4">
             <div>
               <input
                 type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Yönetici Şifresi"
+                value={sifre}
+                onChange={(e) => setSifre(e.target.value)}
+                placeholder="Yonetici Sifresi"
                 required
                 autoFocus
-                className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-cafe-500/30 focus:border-cafe-500 transition-all text-center text-stone-800"
+                className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-cafe-500/30 text-center text-stone-800"
               />
             </div>
 
-            {authError && <p className="text-xs font-semibold text-rose-600">{authError}</p>}
+            {girisHatasi && <p className="text-xs font-semibold text-rose-600">{girisHatasi}</p>}
 
             <button
               type="submit"
               className="w-full bg-cafe-500 hover:bg-cafe-600 text-white font-bold py-3 rounded-xl text-sm transition-all shadow-md active:scale-95"
             >
-              Giriş Yap
+              Giris Yap
             </button>
           </form>
 
           <button
-            onClick={() => router.push('/')}
+            onClick={() => yonlendir.push('/')}
             className="mt-4 inline-flex items-center text-xs font-semibold text-stone-500 hover:text-stone-800 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5 mr-1" />
-            Menüye Geri Dön
+            Menuye Geri Don
           </button>
         </div>
       </div>
@@ -298,15 +330,13 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-stone-100 pb-16">
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-stone-900 text-white px-5 py-3 rounded-2xl text-xs font-bold shadow-2xl flex items-center space-x-2 animate-in fade-in slide-in-from-bottom-3 duration-200 border border-stone-800">
+      {bildirim && (
+        <div className="fixed bottom-6 right-6 z-50 bg-stone-900 text-white px-5 py-3 rounded-2xl text-xs font-bold shadow-2xl flex items-center space-x-2 border border-stone-800">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>{toastMessage}</span>
+          <span>{bildirim}</span>
         </div>
       )}
 
-      {/* Admin Header */}
       <header className="bg-stone-900 text-white py-5 px-4 shadow-lg border-b border-stone-800">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-3">
@@ -314,47 +344,127 @@ export default function AdminPage() {
               <Coffee className="w-6 h-6 text-cafe-400" />
             </div>
             <div>
-              <h1 className="text-lg font-bold">CAFE SIR - Yönetim Paneli</h1>
-              <p className="text-xs text-stone-400">Canlı menü ve fiyat yönetimi</p>
+              <h1 className="text-lg font-bold">CAFE SIR - Yonetim Paneli</h1>
+              <p className="text-xs text-stone-400">Canli menu, kategori ve gorsel yonetimi</p>
             </div>
           </div>
 
           <div className="flex items-center space-x-2">
             <button
-              onClick={() => router.push('/')}
+              onClick={() => yonlendir.push('/')}
               className="flex items-center space-x-1.5 bg-stone-800 hover:bg-stone-700 text-stone-200 px-3.5 py-2 rounded-xl text-xs font-semibold border border-stone-700 transition-all"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Menüye Dön</span>
+              <span>Menuye Don</span>
             </button>
             <button
-              onClick={() => setIsAuthenticated(false)}
+              onClick={() => setGirisYapildi(false)}
               className="bg-rose-900/40 hover:bg-rose-900/70 text-rose-300 px-3.5 py-2 rounded-xl text-xs font-semibold border border-rose-800/50 transition-all"
             >
-              Çıkış
+              Cikis
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 mt-8 space-y-6">
-        
-        {/* 1. Restaurant Info Form */}
+
+        <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
+            <div className="flex items-center space-x-2">
+              <ImageIcon className="w-5 h-5 text-cafe-500" />
+              <h2 className="text-base font-bold text-stone-900">Sistem Gorselleri & Fotograf Yukleme Galerisi</h2>
+            </div>
+            <span className="text-xs font-semibold text-stone-400 bg-stone-100 px-2.5 py-1 rounded-full">
+              {gorseller.length} Fotograf Yuklu
+            </span>
+          </div>
+
+          <div className="mb-6 p-6 border-2 border-dashed border-cafe-300/70 bg-cafe-50/50 rounded-2xl text-center hover:bg-cafe-50 transition-colors">
+            <Upload className="w-8 h-8 text-cafe-500 mx-auto mb-2" />
+            <h3 className="text-xs font-bold text-stone-800 mb-1">Yeni Yemek / Kahve Fotografi Yukleyin</h3>
+            <p className="text-[11px] text-stone-500 mb-3">Bilgisayarinizdan JPG, PNG veya WebP formatinda dosya secin</p>
+
+            <label className="inline-flex items-center space-x-2 bg-cafe-500 hover:bg-cafe-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all shadow-sm active:scale-95">
+              <Upload className="w-4 h-4" />
+              <span>{yukleniyor ? 'Yukleniyor...' : 'Bilgisayardan Fotograf Sec'}</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => dosyaYukle(e, 'galeri')}
+                className="hidden"
+                disabled={yukleniyor}
+              />
+            </label>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-bold text-stone-700 mb-3">Yuklu Fotograf ({gorseller.length})</h3>
+            
+            {gorseller.length === 0 ? (
+              <p className="text-xs text-stone-400 text-center py-6">Henuz yuklenmis fotograf yok.</p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {gorseller.map((url, i) => (
+                  <div
+                    key={i}
+                    className="group relative bg-stone-50 rounded-2xl overflow-hidden border border-stone-200 flex flex-col justify-between"
+                  >
+                    <div className="h-28 overflow-hidden bg-stone-100 relative">
+                      <img
+                        src={url}
+                        alt={`Gorsel ${i}`}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      />
+                    </div>
+                    <div className="p-2 flex items-center justify-between border-t border-stone-200/60 bg-white">
+                      <button
+                        onClick={() => {
+                          setUrunGorsel(url);
+                          bildirimGoster('Urune atandi');
+                        }}
+                        className="text-[10px] font-bold text-cafe-600 hover:text-cafe-700"
+                      >
+                        Urune Atayiniz
+                      </button>
+
+                      <div className="flex items-center space-x-1">
+                        <button
+                          onClick={() => urlKopyala(url)}
+                          className="p-1 text-stone-500 hover:text-stone-800"
+                        >
+                          {kopyalandiUrl === url ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                        </button>
+
+                        <button
+                          onClick={() => gorselSil(url)}
+                          className="p-1 text-rose-500 hover:text-rose-700"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
         <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
           <div className="flex items-center space-x-2 mb-4 pb-3 border-b border-stone-100">
             <Coffee className="w-5 h-5 text-cafe-500" />
             <h2 className="text-base font-bold text-stone-900">Kafe & Mekan Bilgileri</h2>
           </div>
 
-          <form onSubmit={handleSaveRestaurantInfo} className="space-y-4">
+          <form onSubmit={kafeKaydet} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1">Kafe Adı</label>
+                <label className="block text-xs font-bold text-stone-700 mb-1">Kafe Adi</label>
                 <input
                   type="text"
-                  value={restaurantName}
-                  onChange={(e) => setRestaurantName(e.target.value)}
+                  value={kafeAd}
+                  onChange={(e) => setKafeAd(e.target.value)}
                   required
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
@@ -363,8 +473,8 @@ export default function AdminPage() {
                 <label className="block text-xs font-bold text-stone-700 mb-1">Slogan</label>
                 <input
                   type="text"
-                  value={restaurantSlogan}
-                  onChange={(e) => setRestaurantSlogan(e.target.value)}
+                  value={kafeSlogan}
+                  onChange={(e) => setKafeSlogan(e.target.value)}
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
               </div>
@@ -375,8 +485,8 @@ export default function AdminPage() {
                 <label className="block text-xs font-bold text-stone-700 mb-1">Telefon</label>
                 <input
                   type="text"
-                  value={restaurantPhone}
-                  onChange={(e) => setRestaurantPhone(e.target.value)}
+                  value={kafeTel}
+                  onChange={(e) => setKafeTel(e.target.value)}
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
               </div>
@@ -384,8 +494,8 @@ export default function AdminPage() {
                 <label className="block text-xs font-bold text-stone-700 mb-1">Adres</label>
                 <input
                   type="text"
-                  value={restaurantAddress}
-                  onChange={(e) => setRestaurantAddress(e.target.value)}
+                  value={kafeAdres}
+                  onChange={(e) => setKafeAdres(e.target.value)}
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
               </div>
@@ -401,98 +511,125 @@ export default function AdminPage() {
           </form>
         </section>
 
-        {/* 2. Category Manager */}
         <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
-          <div className="flex items-center space-x-2 mb-4 pb-3 border-b border-stone-100">
-            <FolderPlus className="w-5 h-5 text-cafe-500" />
-            <h2 className="text-base font-bold text-stone-900">Kategori Yönetimi</h2>
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
+            <div className="flex items-center space-x-2">
+              <FolderPlus className="w-5 h-5 text-cafe-500" />
+              <h2 className="text-base font-bold text-stone-900">
+                {duzenlenenKatId ? 'Kategori Duzenle' : 'Kategori Ekle & Yonet'}
+              </h2>
+            </div>
+            {duzenlenenKatId && (
+              <button onClick={katFormSifirla} className="text-xs text-stone-500 hover:text-stone-800 font-semibold">
+                Iptal Et
+              </button>
+            )}
           </div>
 
-          <form onSubmit={handleAddCategory} className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+          <form onSubmit={katKaydet} className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
             <input
               type="text"
-              value={newCatId}
-              onChange={(e) => setNewCatId(e.target.value)}
-              placeholder="ID (örn: kahveler)"
+              value={yeniKatId}
+              onChange={(e) => setYeniKatId(e.target.value)}
+              placeholder="ID (orn: kahveler)"
               required
-              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+              disabled={!!duzenlenenKatId}
+              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30 disabled:opacity-60"
             />
             <input
               type="text"
-              value={newCatName}
-              onChange={(e) => setNewCatName(e.target.value)}
-              placeholder="Kategori Adı (örn: Soğuk Kahveler)"
+              value={yeniKatAd}
+              onChange={(e) => setYeniKatAd(e.target.value)}
+              placeholder="Kategori Adi"
               required
               className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
             />
             <div className="flex space-x-2">
               <input
                 type="text"
-                value={newCatIcon}
-                onChange={(e) => setNewCatIcon(e.target.value)}
-                placeholder="İkon (☕)"
-                className="w-16 px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs text-center font-medium"
+                value={yeniKatIkon}
+                onChange={(e) => setYeniKatIkon(e.target.value)}
+                placeholder="Ikon/URL"
+                className="flex-1 px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium"
               />
               <button
-                type="submit"
-                className="flex-1 bg-cafe-500 hover:bg-cafe-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center justify-center space-x-1"
+                type="button"
+                onClick={() => {
+                  setGaleriHedefi('kategori');
+                  setGaleriAcik(true);
+                }}
+                className="p-2.5 bg-stone-100 hover:bg-stone-200 rounded-xl text-stone-700 border border-stone-200"
               >
-                <Plus className="w-4 h-4" />
-                <span>Ekle</span>
+                <ImageIcon className="w-4 h-4" />
+              </button>
+              <button
+                type="submit"
+                className="bg-cafe-500 hover:bg-cafe-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center justify-center space-x-1"
+              >
+                <Save className="w-4 h-4" />
+                <span>{duzenlenenKatId ? 'Kaydet' : 'Ekle'}</span>
               </button>
             </div>
           </form>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {(menuData?.categories || []).map((cat) => (
+            {(menuVerisi?.categories || []).map((kat) => (
               <div
-                key={cat.id}
+                key={kat.id}
                 className="flex items-center justify-between p-3 bg-stone-50 rounded-2xl border border-stone-200/70 text-xs"
               >
                 <div className="flex items-center space-x-2 font-bold text-stone-800">
-                  <span className="text-base">{cat.icon}</span>
-                  <span>{cat.name}</span>
-                  <span className="text-[10px] text-stone-400 font-normal">({cat.id})</span>
+                  {kat.icon?.includes('/') ? (
+                    <img src={kat.icon} alt={kat.name} className="w-6 h-6 object-cover rounded-md" />
+                  ) : (
+                    <span className="text-base">{kat.icon}</span>
+                  )}
+                  <span>{kat.name}</span>
+                  <span className="text-[10px] text-stone-400 font-normal">({kat.id})</span>
                 </div>
-                <button
-                  onClick={() => handleDeleteCategory(cat.id)}
-                  className="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg transition-colors"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <div className="flex space-x-1">
+                  <button
+                    onClick={() => katDuzenle(kat)}
+                    className="p-1.5 text-stone-600 hover:bg-stone-200 rounded-lg transition-colors"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => katSil(kat.id)}
+                    className="p-1.5 text-rose-600 hover:bg-rose-100 rounded-lg transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* 3. Item Add/Edit Form */}
         <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
             <div className="flex items-center space-x-2">
               <Plus className="w-5 h-5 text-cafe-500" />
               <h2 className="text-base font-bold text-stone-900">
-                {editingItemId ? 'Ürün Düzenle' : 'Yeni Yemek / İçecek Ekle'}
+                {duzenlenenUrunId ? 'Urun Duzenle' : 'Yeni Yemek / İcecek Ekle'}
               </h2>
             </div>
-            {editingItemId && (
-              <button
-                onClick={resetItemForm}
-                className="text-xs text-stone-500 hover:text-stone-800 font-semibold"
-              >
-                İptal Et
+            {duzenlenenUrunId && (
+              <button onClick={urunFormSifirla} className="text-xs text-stone-500 hover:text-stone-800 font-semibold">
+                Iptal Et
               </button>
             )}
           </div>
 
-          <form onSubmit={handleSaveItem} className="space-y-4">
+          <form onSubmit={urunKaydet} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1">Ürün Adı</label>
+                <label className="block text-xs font-bold text-stone-700 mb-1">Urun Adi</label>
                 <input
                   type="text"
-                  value={itemName}
-                  onChange={(e) => setItemName(e.target.value)}
-                  placeholder="örn: Espresso Sır Spesiyal"
+                  value={urunAd}
+                  onChange={(e) => setUrunAd(e.target.value)}
+                  placeholder="orn: Espresso"
                   required
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
@@ -500,14 +637,14 @@ export default function AdminPage() {
               <div>
                 <label className="block text-xs font-bold text-stone-700 mb-1">Kategori</label>
                 <select
-                  value={itemCategory}
-                  onChange={(e) => setItemCategory(e.target.value)}
+                  value={urunKat}
+                  onChange={(e) => setUrunKat(e.target.value)}
                   required
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 >
-                  {(menuData?.categories || []).map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.icon} {cat.name}
+                  {(menuVerisi?.categories || []).map((kat) => (
+                    <option key={kat.id} value={kat.id}>
+                      {kat.name}
                     </option>
                   ))}
                 </select>
@@ -519,8 +656,8 @@ export default function AdminPage() {
                 <label className="block text-xs font-bold text-stone-700 mb-1">Fiyat (TL)</label>
                 <input
                   type="number"
-                  value={itemPrice}
-                  onChange={(e) => setItemPrice(e.target.value)}
+                  value={urunFiyat}
+                  onChange={(e) => setUrunFiyat(e.target.value)}
                   placeholder="85"
                   required
                   min="0"
@@ -528,90 +665,131 @@ export default function AdminPage() {
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
               </div>
+              
               <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1">Görsel URL / Yolu</label>
-                <input
-                  type="text"
-                  value={itemImage}
-                  onChange={(e) => setItemImage(e.target.value)}
-                  placeholder="images/turk_kahvesi.jpg veya https://..."
-                  required
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
-                />
+                <label className="block text-xs font-bold text-stone-700 mb-1">Gorsel URL / Dosya</label>
+                <div className="flex space-x-2">
+                  <input
+                    type="text"
+                    value={urunGorsel}
+                    onChange={(e) => setUrunGorsel(e.target.value)}
+                    placeholder="URL veya yukleyin"
+                    required
+                    className="flex-1 px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+                  />
+                  
+                  <label className="cursor-pointer p-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl flex items-center justify-center border border-stone-200">
+                    <Upload className="w-4 h-4" />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => dosyaYukle(e, 'urun')}
+                      className="hidden"
+                    />
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGaleriHedefi('urun');
+                      setGaleriAcik(true);
+                    }}
+                    className="p-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl flex items-center justify-center border border-stone-200"
+                  >
+                    <ImageIcon className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             </div>
 
+            {urunGorsel && (
+              <div className="flex items-center space-x-3 p-3 bg-stone-50 rounded-2xl border border-stone-200/80">
+                <img
+                  src={urunGorsel}
+                  alt="Onizleme"
+                  className="w-16 h-16 object-cover rounded-xl border border-stone-200"
+                  onError={(e) => {
+                    e.target.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=200&q=80';
+                  }}
+                />
+                <div>
+                  <p className="text-xs font-bold text-stone-800">Secilen Gorsel Onizleme</p>
+                  <p className="text-[11px] text-stone-400 break-all">{urunGorsel}</p>
+                </div>
+              </div>
+            )}
+
             <div>
-              <label className="block text-xs font-bold text-stone-700 mb-1">Etiketler (Virgülle ayırın)</label>
+              <label className="block text-xs font-bold text-stone-700 mb-1">Etiketler</label>
               <input
                 type="text"
-                value={itemTags}
-                onChange={(e) => setItemTags(e.target.value)}
-                placeholder="örn: İmzalı Lezzet, Sıcak, Glutensiz"
+                value={urunEtiketler}
+                onChange={(e) => setUrunEtiketler(e.target.value)}
+                placeholder="orn: Sicak, Glutensiz"
                 className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
               />
             </div>
 
             <button
               type="submit"
-              className="bg-cafe-500 hover:bg-cafe-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center space-x-1.5"
+              disabled={yukleniyor}
+              className="bg-cafe-500 hover:bg-cafe-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center space-x-1.5 disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
-              <span>{editingItemId ? 'Değişiklikleri Kaydet' : 'Ürünü Menüye Ekle'}</span>
+              <span>{duzenlenenUrunId ? 'Kaydet' : 'Ekle'}</span>
             </button>
           </form>
         </section>
 
-        {/* 4. Items Table */}
         <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
-            <h2 className="text-base font-bold text-stone-900">Menüdeki Tüm Ürünler ({menuData?.items?.length || 0})</h2>
+            <h2 className="text-base font-bold text-stone-900">Tum Urunler ({menuVerisi?.items?.length || 0})</h2>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="bg-stone-50 text-stone-600 border-b border-stone-200">
-                  <th className="p-3 rounded-l-xl">Görsel</th>
-                  <th className="p-3">Ürün Adı</th>
+                  <th className="p-3 rounded-l-xl">Gorsel</th>
+                  <th className="p-3">Urun Adi</th>
                   <th className="p-3">Kategori</th>
                   <th className="p-3">Fiyat</th>
                   <th className="p-3">Etiketler</th>
-                  <th className="p-3 rounded-r-xl text-right">İşlemler</th>
+                  <th className="p-3 rounded-r-xl text-right">Islemler</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {(menuData?.items || []).map((item) => (
-                  <tr key={item.id} className="hover:bg-stone-50/80 transition-colors">
+                {(menuVerisi?.items || []).map((u) => (
+                  <tr key={u.id} className="hover:bg-stone-50/80 transition-colors">
                     <td className="p-3">
                       <img
-                        src={item.image}
-                        alt={item.name}
+                        src={u.image}
+                        alt={u.name}
                         className="w-11 h-11 rounded-xl object-cover border border-stone-200"
                         onError={(e) => {
                           e.target.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=100&q=80';
                         }}
                       />
                     </td>
-                    <td className="p-3 font-bold text-stone-900">{item.name}</td>
+                    <td className="p-3 font-bold text-stone-900">{u.name}</td>
                     <td className="p-3">
                       <select
-                        value={item.category}
-                        onChange={(e) => handleMoveCategory(item.id, e.target.value)}
+                        value={u.category}
+                        onChange={(e) => urunKategoriTasima(u.id, e.target.value)}
                         className="bg-stone-100 border border-stone-200 text-stone-700 px-2 py-1 rounded-lg text-xs font-medium focus:outline-none"
                       >
-                        {(menuData?.categories || []).map((c) => (
+                        {(menuVerisi?.categories || []).map((c) => (
                           <option key={c.id} value={c.id}>
-                            {c.icon} {c.name}
+                            {c.name}
                           </option>
                         ))}
                       </select>
                     </td>
-                    <td className="p-3 font-extrabold text-cafe-600">{item.price} TL</td>
+                    <td className="p-3 font-extrabold text-cafe-600">{u.price} TL</td>
                     <td className="p-3">
                       <div className="flex flex-wrap gap-1">
-                        {(item.tags || []).map((t, idx) => (
-                          <span key={idx} className="bg-stone-100 text-stone-700 text-[10px] font-bold px-2 py-0.5 rounded-md">
+                        {(u.tags || []).map((t, i) => (
+                          <span key={i} className="bg-stone-100 text-stone-700 text-[10px] font-bold px-2 py-0.5 rounded-md">
                             {t}
                           </span>
                         ))}
@@ -619,13 +797,13 @@ export default function AdminPage() {
                     </td>
                     <td className="p-3 text-right space-x-1">
                       <button
-                        onClick={() => handleEditItem(item)}
+                        onClick={() => urunDuzenle(u)}
                         className="p-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg transition-colors inline-flex items-center"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
                       <button
-                        onClick={() => handleDeleteItem(item.id)}
+                        onClick={() => urunSil(u.id)}
                         className="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg transition-colors inline-flex items-center"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -638,19 +816,18 @@ export default function AdminPage() {
           </div>
         </section>
 
-        {/* 5. Password Update */}
         <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
           <div className="flex items-center space-x-2 mb-4 pb-3 border-b border-stone-100">
             <Key className="w-5 h-5 text-cafe-500" />
-            <h2 className="text-base font-bold text-stone-900">Yönetici Şifresini Değiştir</h2>
+            <h2 className="text-base font-bold text-stone-900">Sifre Degistir</h2>
           </div>
 
-          <form onSubmit={handleChangePassword} className="flex space-x-3 max-w-sm">
+          <form onSubmit={sifreDegistir} className="flex space-x-3 max-w-sm">
             <input
               type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Yeni Şifre (En az 4 karakter)"
+              value={yeniSifre}
+              onChange={(e) => setYeniSifre(e.target.value)}
+              placeholder="Yeni Sifre"
               minLength={4}
               required
               className="flex-1 px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
@@ -659,12 +836,48 @@ export default function AdminPage() {
               type="submit"
               className="bg-stone-900 hover:bg-stone-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm"
             >
-              Güncelle
+              Guncelle
             </button>
           </form>
         </section>
       </main>
+
+      {galeriAcik && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-3xl p-6 max-w-2xl w-full max-h-[85vh] flex flex-col relative shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
+              <div className="flex items-center space-x-2">
+                <ImageIcon className="w-5 h-5 text-cafe-500" />
+                <h3 className="text-base font-bold text-stone-900">Sistem Gorselleri</h3>
+              </div>
+              <button onClick={() => setGaleriAcik(false)} className="text-stone-400 hover:text-stone-700">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto grid grid-cols-3 sm:grid-cols-4 gap-3 p-1">
+              {gorseller.map((url, i) => (
+                <div
+                  key={i}
+                  onClick={() => galeridenSec(url)}
+                  className="group relative h-28 bg-stone-100 rounded-2xl overflow-hidden border border-stone-200 cursor-pointer hover:border-cafe-500"
+                >
+                  <img src={url} alt={`Gorsel ${i}`} className="w-full h-full object-cover" />
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-4 pt-3 border-t border-stone-100 flex justify-end">
+              <button
+                onClick={() => setGaleriAcik(false)}
+                className="bg-stone-100 hover:bg-stone-200 text-stone-700 px-4 py-2 rounded-xl text-xs font-bold"
+              >
+                Kapat
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-

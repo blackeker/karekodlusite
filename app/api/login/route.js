@@ -1,34 +1,31 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
 import crypto from 'crypto';
+import { menuOku } from '../../../lib/db';
 
-const menuFilePath = path.join(process.cwd(), 'public', 'data', 'menu.json');
-
-function hashPassword(pwd) {
-  return crypto.createHash('sha256').update(pwd).digest('hex');
+function sifrele(metin) {
+  return crypto.createHash('sha256').update(metin).digest('hex');
 }
 
-export async function POST(request) {
+const VARSAYILAN_HASH = sifrele('sir1234');
+
+export async function POST(istek) {
   try {
-    const { sifre } = await request.json();
+    const { sifre } = await istek.json();
     if (!sifre) {
-      return NextResponse.json({ basarili: false, mesaj: 'Şifre girilmedi.' }, { status: 400 });
+      return NextResponse.json({ basarili: false, mesaj: 'Sifre girilmedi' }, { status: 400 });
     }
 
-    const content = fs.readFileSync(menuFilePath, 'utf-8');
-    const data = JSON.parse(content);
-    const storedHash = data.admin?.sifreHash || hashPassword('sir1234');
-    const inputHash = hashPassword(sifre);
+    const veri = await menuOku();
+    const kayitliHash = veri?.admin?.sifreHash || VARSAYILAN_HASH;
+    const girilenHash = sifrele(sifre);
 
-    if (inputHash === storedHash) {
-      const token = crypto.randomBytes(16).toString('hex');
-      return NextResponse.json({ basarili: true, token, mesaj: 'Giriş başarılı.' });
+    if (girilenHash === kayitliHash) {
+      const jeton = crypto.randomBytes(16).toString('hex');
+      return NextResponse.json({ basarili: true, jeton, mesaj: 'Giris basarili' });
     } else {
-      return NextResponse.json({ basarili: false, mesaj: 'Hatalı şifre!' }, { status: 401 });
+      return NextResponse.json({ basarili: false, mesaj: 'Hatali sifre' }, { status: 401 });
     }
-  } catch (error) {
-    return NextResponse.json({ basarili: false, mesaj: 'Sunucu hatası.' }, { status: 500 });
+  } catch (hata) {
+    return NextResponse.json({ basarili: false, mesaj: 'Sunucu hatasi' }, { status: 500 });
   }
 }
-

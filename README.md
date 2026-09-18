@@ -1,15 +1,27 @@
-# 📱 QR Kodlu Dinamik Restoran Menü Sistemi
+# ☕ CAFE SIR - Dijital QR Menü Sistemi (Next.js 14 & GitHub Sync)
 
-QR Kod okutulduğunda açılan, menü verisini JSON dosyasından çeken ve sayfa her yenilendiğinde menüyü / günün önerilerini **rastgele (random)** sunan modern web uygulaması.
+Next.js 14 App Router, Tailwind CSS ve Lucide-React ile geliştirilmiş, görselleri ve menüyü doğrudan GitHub deponuza commit eden dijital QR menü uygulaması.
 
-## 🚀 Özellikler
+---
 
-- 🎲 **Rastgele Menü & Günün Önerisi:** Sayfa açıldığında "Şansına Ne Çıktı?" kartı ve menü sıralaması rastgele karıştırılır.
-- 📱 **Mobil Uyumluluk:** Akıllı telefon ekranlarına göre tasarlanmış hızlı ve şık arayüz.
-- 📄 **JSON Tabanlı Veri Yapısı:** `public/data/menu.json` dosyasından kolayca yemek, fiyat, fotoğraf ve açıklama düzenleme.
-- 🔍 **Canlı Arama & Kategori Filtreleme:** Müşteriler istediği yemeği anında aratabilir veya kategorilere ayırabilir.
-- 🖨️ **Dahili QR Kod Üretici:** Arayüzdeki "QR Kodu" butonuna tıklayarak doğrudan yazdırılabilir masa QR kodunuzu oluşturabilirsiniz.
-- ☁️ **Vercel Uyumlu Server.js:** Vercel ve Node.js sunucularında sıfır yapılandırma ile anında canlıya alma.
+## 🌐 Vercel + GitHub Otomatik Kayıt Kurulumu
+
+Projenizi Vercel'de yayınladığınızda menü değişikliklerinin ve yüklenen fotoğrafların **kalıcı olarak kaybolmaması ve doğrudan GitHub reponuza kaydedilmesi** için Vercel'e 3 adet çevre değişkeni (Environment Variables) eklemeniz yeterlidir:
+
+### 1. GitHub Personal Access Token (PAT) Alma:
+1. GitHub hesabınızda **Settings > Developer Settings > Personal Access Tokens > Tokens (classic)** sayfasına gidin.
+2. **Generate new token (classic)** butonuna tıklayın.
+3. İsim verin (örn: `Vercel-Menu-Sync`) ve **`repo`** kutucuğunu işaretleyip jetonu oluşturun.
+4. Oluşturulan token kodunu kopyalayın (örn: `ghp_xxxxxxxxxxxxxxxxxxxx`).
+
+### 2. Vercel Ortam Değişkenlerini (Environment Variables) Ekleme:
+Vercel projenizin **Settings > Environment Variables** bölümüne şu 3 değişkeni ekleyin:
+
+- `GITHUB_TOKEN`: `ghp_xxxxxxxxxxxxxxxxxxxx` *(1. adımda kopyaladığınız token)*
+- `GITHUB_REPO`: `blackeker/karekodlusite` *(GitHub KullanıcıAdı/RepoAdı)*
+- `GITHUB_BRANCH`: `main`
+
+Artık admin panelinden yüklediğiniz her fotoğraf ve yaptığınız her fiyat/ürün değişikliği **anında GitHub reponuza commit edilecek** ve Vercel tarafından otomatik olarak yayınlanacaktır!
 
 ---
 
@@ -20,19 +32,10 @@ QR Kod okutulduğunda açılan, menü verisini JSON dosyasından çeken ve sayfa
    npm install
    ```
 
-2. Sunucuyu başlatın:
+2. Geliştirme sunucusunu başlatın:
    ```bash
-   npm start
+   npm run dev
    ```
 
 3. Tarayıcınızda açın:
    `http://localhost:3000`
-
----
-
-## 🌐 Vercel Üzerinde Yayınlama
-
-1. [Vercel](https://vercel.com) hesabınıza giriş yapın.
-2. Bu repository'i GitHub / GitLab / Bitbucket hesabınıza push edin.
-3. Vercel panelinden "Import Project" seçeneğini kullanarak bu projeyi seçin.
-4. Vercel otomatik olarak `vercel.json` ve `server.js` dosyasını algılayıp projeyi canlıya alacaktır.

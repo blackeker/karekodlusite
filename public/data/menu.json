@@ -1,7 +1,4 @@
 {
-  "admin": {
-    "sifreHash": "a42f65a123eb4620f4c0dfd7f6b957cf04618e4bc0e85efd5bd29d91f4b23838"
-  },
   "restaurant": {
     "name": "CAFE SIR",
     "slogan": "Sırrı Lezzetinde Gizli...",
@@ -9,12 +6,36 @@
     "address": "Elazığ, Türkiye"
   },
   "categories": [
-    { "id": "kahveler", "name": "Sıcak Kahveler", "icon": "☕" },
-    { "id": "soguk-kahveler", "name": "Soğuk Kahveler", "icon": "🧋" },
-    { "id": "bitki-caylari", "name": "Çaylar & Bitki Çayları", "icon": "🫖" },
-    { "id": "tatlilar", "name": "Sır Özel Tatlıları", "icon": "🍰" },
-    { "id": "atistirmaliklar", "name": "Atıştırmalıklar & Tostlar", "icon": "🥪" },
-    { "id": "soguk-icecekler", "name": "Ferahlatıcı İçecekler", "icon": "🥤" }
+    {
+      "id": "kahveler",
+      "name": "Sıcak Kahveler",
+      "icon": "☕"
+    },
+    {
+      "id": "soguk-kahveler",
+      "name": "Soğuk Kahveler",
+      "icon": "🧋"
+    },
+    {
+      "id": "bitki-caylari",
+      "name": "Çaylar & Bitki Çayları",
+      "icon": "images/turk_kahvesi.jpg"
+    },
+    {
+      "id": "tatlilar",
+      "name": "Sır Özel Tatlıları",
+      "icon": "🍰"
+    },
+    {
+      "id": "atistirmaliklar",
+      "name": "Atıştırmalıklar & Tostlar",
+      "icon": "🥪"
+    },
+    {
+      "id": "soguk-icecekler",
+      "name": "Ferahlatıcı İçecekler",
+      "icon": "🥤"
+    }
   ],
   "items": [
     {
@@ -23,7 +44,10 @@
       "category": "kahveler",
       "price": 65,
       "image": "images/turk_kahvesi.jpg",
-      "tags": ["İmza Lezzet", "Yoğun"]
+      "tags": [
+        "İmza Lezzet",
+        "Yoğun"
+      ]
     },
     {
       "id": 2,
@@ -31,7 +55,9 @@
       "category": "kahveler",
       "price": 85,
       "image": "https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Yumuşak İçim"]
+      "tags": [
+        "Yumuşak İçim"
+      ]
     },
     {
       "id": 3,
@@ -39,7 +65,10 @@
       "category": "kahveler",
       "price": 60,
       "image": "images/turk_kahvesi.jpg",
-      "tags": ["Köpüklü", "Klasik"]
+      "tags": [
+        "Köpüklü",
+        "Klasik"
+      ]
     },
     {
       "id": 4,
@@ -47,7 +76,10 @@
       "category": "soguk-kahveler",
       "price": 105,
       "image": "https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Soğuk", "Tatlı"]
+      "tags": [
+        "Soğuk",
+        "Tatlı"
+      ]
     },
     {
       "id": 5,
@@ -55,7 +87,9 @@
       "category": "soguk-kahveler",
       "price": 110,
       "image": "https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=600&q=80",
-      "tags": ["24 Saat Demleme"]
+      "tags": [
+        "24 Saat Demleme"
+      ]
     },
     {
       "id": 6,
@@ -63,7 +97,9 @@
       "category": "atistirmaliklar",
       "price": 260,
       "image": "images/gurme_burger.jpg",
-      "tags": ["Favori"]
+      "tags": [
+        "Favori"
+      ]
     },
     {
       "id": 7,
@@ -71,7 +107,10 @@
       "category": "tatlilar",
       "price": 175,
       "image": "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Taze", "Çikolatalı"]
+      "tags": [
+        "Taze",
+        "Çikolatalı"
+      ]
     },
     {
       "id": 8,
@@ -79,7 +118,9 @@
       "category": "tatlilar",
       "price": 160,
       "image": "images/kunefe_tatlisi.jpg",
-      "tags": ["Sıcak Tatlı"]
+      "tags": [
+        "Sıcak Tatlı"
+      ]
     },
     {
       "id": 9,
@@ -87,7 +128,9 @@
       "category": "soguk-icecekler",
       "price": 60,
       "image": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80",
-      "tags": ["Ferahlatıcı"]
+      "tags": [
+        "Ferahlatıcı"
+      ]
     },
     {
       "id": 10,
@@ -95,7 +138,12 @@
       "category": "soguk-icecekler",
       "price": 75,
       "image": "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=600&q=80",
-      "tags": ["%100 Doğal"]
+      "tags": [
+        "%100 Doğal"
+      ]
     }
-  ]
+  ],
+  "admin": {
+    "sifreHash": "b72ad2c57cc6f3f1be0f5ad2813a30929acced584c5cca9b53646e3602401d21"
+  }
 }
