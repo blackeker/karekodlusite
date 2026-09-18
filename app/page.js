@@ -59,14 +59,8 @@ export default function AnaSayfa() {
     );
   }
 
-  const süzülenUrunler = (menuVerisi.items || []).filter((urun) => {
-    const katEsit = seciliKategori === 'all' || urun.category === seciliKategori;
-    const aramaEsit = urun.name.toLowerCase().includes(aramaMetni.toLowerCase());
-    return katEsit && aramaEsit;
-  });
-
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-16 bg-stone-50">
       <header className="bg-cafe-900 text-stone-100 py-7 px-4 rounded-b-3xl shadow-xl border-b border-stone-800">
         <div className="max-w-3xl mx-auto flex items-center justify-between">
           <div 
@@ -98,8 +92,53 @@ export default function AnaSayfa() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 mt-6">
+        {/* Kategori Sekmeleri */}
+        <section className="sticky top-0 z-30 bg-stone-50/95 backdrop-blur-md py-3 -mx-4 px-4 border-b border-stone-200/80 mb-6 shadow-sm">
+          <div className="flex space-x-2 overflow-x-auto no-scrollbar max-w-3xl mx-auto">
+            <button
+              onClick={() => {
+                setSeciliKategori('all');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`flex items-center space-x-1.5 whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                seciliKategori === 'all'
+                  ? 'bg-cafe-600 text-white shadow-md shadow-cafe-600/20 scale-105'
+                  : 'bg-white text-stone-700 border border-stone-200/90 hover:bg-stone-100'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Tüm Ürünler</span>
+            </button>
 
+            {(menuVerisi.categories || []).map((kat) => (
+              <button
+                key={kat.id}
+                onClick={() => {
+                  setSeciliKategori(kat.id);
+                  const eleman = document.getElementById(`kategori-${kat.id}`);
+                  if (eleman) {
+                    const y = eleman.getBoundingClientRect().top + window.scrollY - 130;
+                    window.scrollTo({ top: y, behavior: 'smooth' });
+                  }
+                }}
+                className={`flex items-center space-x-1.5 whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                  seciliKategori === kat.id
+                    ? 'bg-cafe-600 text-white shadow-md shadow-cafe-600/20 scale-105'
+                    : 'bg-white text-stone-700 border border-stone-200/90 hover:bg-stone-100'
+                }`}
+              >
+                {kat.icon?.includes('/') ? (
+                  <img src={kat.icon} alt={kat.name} className="w-4 h-4 object-cover rounded-full" />
+                ) : (
+                  <span className="text-sm">{kat.icon}</span>
+                )}
+                <span>{kat.name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
 
+        {/* Arama Çubuğu */}
         <section className="mb-6">
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
@@ -107,12 +146,13 @@ export default function AnaSayfa() {
               type="text"
               value={aramaMetni}
               onChange={(e) => setAramaMetni(e.target.value)}
-              placeholder="Kahve, tatli veya atistirmalik ara..."
+              placeholder="Kahve, tatlı veya atıştırmalık ara..."
               className="w-full pl-11 pr-4 py-3 bg-white border border-stone-200/90 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-cafe-500/30 focus:border-cafe-500 transition-all shadow-sm text-stone-800 placeholder-stone-400"
             />
           </div>
         </section>
 
+        {/* Ürün Listeleri */}
         <section className="space-y-8">
           {(menuVerisi.categories || [])
             .filter((kat) => seciliKategori === 'all' || seciliKategori === kat.id)
@@ -137,7 +177,7 @@ export default function AnaSayfa() {
                       <h2 className="text-base font-extrabold text-stone-800">{kat.name}</h2>
                     </div>
                     <span className="text-[11px] font-semibold text-stone-400 bg-stone-100 px-2.5 py-0.5 rounded-full">
-                      {katUrunleri.length} Cesit
+                      {katUrunleri.length} Çeşit
                     </span>
                   </div>
 
@@ -200,7 +240,7 @@ export default function AnaSayfa() {
           onClick={() => yonlendir.push('/admin')}
           className="cursor-pointer hover:text-stone-600 transition-colors pt-2"
         >
-          CAFE SIR 
+          CAFE SIR
         </p>
       </footer>
 
@@ -215,7 +255,7 @@ export default function AnaSayfa() {
             </button>
 
             <h3 className="text-lg font-bold text-stone-900 mb-1">Masa QR Kodunuz</h3>
-            <p className="text-xs text-stone-500 mb-4">Musterileriniz bu QR kod ile menuye ulasir.</p>
+            <p className="text-xs text-stone-500 mb-4">Müşterileriniz bu QR kod ile menüye ulaşır.</p>
 
             <div className="bg-stone-50 p-4 rounded-2xl mb-4 border border-stone-100 flex justify-center">
               <img
@@ -232,7 +272,7 @@ export default function AnaSayfa() {
               className="w-full flex items-center justify-center space-x-2 bg-cafe-500 hover:bg-cafe-600 text-white py-2.5 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95"
             >
               <Printer className="w-4 h-4" />
-              <span>Kodu Yazdir</span>
+              <span>Kodu Yazdır</span>
             </button>
           </div>
         </div>

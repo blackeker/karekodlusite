@@ -405,8 +405,6 @@ export default function PosSayfasi() {
                 onChange={(e) => setSeciliGarson(e.target.value)}
                 className="bg-stone-800 border border-stone-700 text-stone-200 text-xs font-bold px-3 py-1.5 rounded-xl appearance-none pr-7 focus:outline-none cursor-pointer"
               >
-                {GARSONLAR.map((g, i) => (
-                  <option key={i} value={g}>{g}</option>
                 {garsonlarListesi.map((g, i) => (
                   <option key={g.id || i} value={g.name}>{g.name}</option>
                 ))}
