@@ -122,8 +122,12 @@ export default function YonetimSayfasi() {
       const cev = await fetch('/api/upload', { method: 'POST', body: form });
       const veri = await cev.json();
       if (veri.basarili) {
-        if (hedef === 'urun') setUrunGorsel(veri.url);
-        else setYeniKatIkon(veri.url);
+        if (hedef === 'urun') {
+          setUrunGorsel(veri.url);
+        } else if (hedef === 'kategori') {
+          setYeniKatIkon(veri.url);
+        }
+        setGorseller((onceki) => [veri.url, ...onceki]);
         bildirimGoster('Gorsel yuklendi');
         gorselYukle();
       } else {
@@ -337,15 +341,14 @@ export default function YonetimSayfasi() {
         </div>
       )}
 
-      <header className="bg-stone-900 text-white py-5 px-4 shadow-lg border-b border-stone-800">
+      <header className="bg-stone-900 text-white py-5 px-4 shadow-lg border-b border-stone-800 sticky top-0 z-40  backdrop-blur-sm">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-stone-800 rounded-xl">
               <Coffee className="w-6 h-6 text-cafe-400" />
             </div>
             <div>
-              <h1 className="text-lg font-bold">CAFE SIR - Yonetim Paneli</h1>
-              <p className="text-xs text-stone-400">Canli menu, kategori ve gorsel yonetimi</p>
+              <h1 className="text-lg font-bold">CAFE SIR</h1>
             </div>
           </div>
 
@@ -382,9 +385,8 @@ export default function YonetimSayfasi() {
 
           <div className="mb-6 p-6 border-2 border-dashed border-cafe-300/70 bg-cafe-50/50 rounded-2xl text-center hover:bg-cafe-50 transition-colors">
             <Upload className="w-8 h-8 text-cafe-500 mx-auto mb-2" />
-            <h3 className="text-xs font-bold text-stone-800 mb-1">Yeni Yemek / Kahve Fotografi Yukleyin</h3>
-            <p className="text-[11px] text-stone-500 mb-3">Bilgisayarinizdan JPG, PNG veya WebP formatinda dosya secin</p>
-
+            <h3 className="text-xs font-bold text-stone-800 mb-1">Resim Yükle</h3>
+  
             <label className="inline-flex items-center space-x-2 bg-cafe-500 hover:bg-cafe-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all shadow-sm active:scale-95">
               <Upload className="w-4 h-4" />
               <span>{yukleniyor ? 'Yukleniyor...' : 'Bilgisayardan Fotograf Sec'}</span>
@@ -413,6 +415,7 @@ export default function YonetimSayfasi() {
                     <div className="h-28 overflow-hidden bg-stone-100 relative">
                       <img
                         src={url}
+                        src={url.startsWith('http') || url.startsWith('data:') || url.startsWith('/') ? url : `/${url}`}
                         alt={`Gorsel ${i}`}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                       />

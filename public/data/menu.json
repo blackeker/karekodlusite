@@ -29,7 +29,7 @@
     {
       "id": "atistirmaliklar",
       "name": "Atıştırmalıklar & Tostlar",
-      "icon": "🥪"
+      "icon": "images/yuklenen_1789720824589.png"
     },
     {
       "id": "soguk-icecekler",
@@ -140,6 +140,16 @@
       "image": "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=600&q=80",
       "tags": [
         "%100 Doğal"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "test",
+      "category": "kahveler",
+      "price": 100,
+      "image": "images/yuklenen_1789720824589.png",
+      "tags": [
+        "Sicak Sicak"
       ]
     }
   ],
