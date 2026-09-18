@@ -23,3 +23,4 @@ app.prepare().then(() => {
     console.log(`> CAFE SIR Next.js Server is running on port ${port}`);
   });
 });
+
