@@ -98,40 +98,7 @@ export default function AnaSayfa() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 mt-6">
-        <section className="mb-6">
-          <div className="flex space-x-2 overflow-x-auto no-scrollbar py-1">
-            <button
-              onClick={() => setSeciliKategori('all')}
-              className={`flex items-center space-x-1.5 whitespace-nowrap px-4 py-2.5 rounded-full text-xs font-bold transition-all shadow-sm ${
-                seciliKategori === 'all'
-                  ? 'bg-cafe-500 text-white shadow-cafe-500/20'
-                  : 'bg-white text-stone-700 border border-stone-200/80 hover:bg-stone-100'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Tumu</span>
-            </button>
 
-            {(menuVerisi.categories || []).map((kat) => (
-              <button
-                key={kat.id}
-                onClick={() => setSeciliKategori(kat.id)}
-                className={`flex items-center space-x-1.5 whitespace-nowrap px-4 py-2.5 rounded-full text-xs font-bold transition-all shadow-sm ${
-                  seciliKategori === kat.id
-                    ? 'bg-cafe-500 text-white shadow-cafe-500/20'
-                    : 'bg-white text-stone-700 border border-stone-200/80 hover:bg-stone-100'
-                }`}
-              >
-                {kat.icon?.includes('/') ? (
-                  <img src={kat.icon} alt={kat.name} className="w-4 h-4 object-cover rounded-full" />
-                ) : (
-                  <span>{kat.icon}</span>
-                )}
-                <span>{kat.name}</span>
-              </button>
-            ))}
-          </div>
-        </section>
 
         <section className="mb-6">
           <div className="relative">
@@ -146,68 +113,80 @@ export default function AnaSayfa() {
           </div>
         </section>
 
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold text-stone-800">
-              {seciliKategori === 'all'
-                ? 'Tum Lezzetler'
-                : (menuVerisi.categories || []).find((c) => c.id === seciliKategori)?.name || 'Kategori'}
-            </h2>
-            <span className="text-xs font-semibold text-stone-400 bg-stone-100 px-2.5 py-1 rounded-full">
-              {süzülenUrunler.length} Cesit
-            </span>
-          </div>
+        <section className="space-y-8">
+          {(menuVerisi.categories || [])
+            .filter((kat) => seciliKategori === 'all' || seciliKategori === kat.id)
+            .map((kat) => {
+              const katUrunleri = (menuVerisi.items || []).filter((u) => {
+                const katMatch = u.category === kat.id;
+                const aramaMatch = u.name.toLowerCase().includes(aramaMetni.toLowerCase());
+                return katMatch && aramaMatch;
+              });
 
-          {süzülenUrunler.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-2xl border border-dashed border-stone-200">
-              <Coffee className="w-10 h-10 text-stone-300 mx-auto mb-2" />
-              <p className="text-sm font-medium text-stone-500">Aradiginiz kriterlere uygun urun bulunamadi.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {süzülenUrunler.map((urun) => (
-                <div
-                  key={urun.id}
-                  className="bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group"
-                >
-                  <div>
-                    <div className="relative h-44 bg-stone-100 overflow-hidden">
-                      <img
-                        src={urun.image}
-                        alt={urun.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        onError={(e) => {
-                          e.target.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80';
-                        }}
-                      />
-                      <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
-                        {(urun.tags || []).map((etiket, i) => (
-                          <span
-                            key={i}
-                            className="bg-stone-900/80 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm"
-                          >
-                            {etiket}
-                          </span>
-                        ))}
-                      </div>
+              if (katUrunleri.length === 0) return null;
+
+              return (
+                <div key={kat.id} id={`kategori-${kat.id}`} className="scroll-mt-36">
+                  <div className="flex items-center justify-between mb-3 pb-2 border-b border-stone-200/70">
+                    <div className="flex items-center space-x-2">
+                      {kat.icon?.includes('/') ? (
+                        <img src={kat.icon} alt={kat.name} className="w-5 h-5 object-cover rounded-full" />
+                      ) : (
+                        <span className="text-lg">{kat.icon}</span>
+                      )}
+                      <h2 className="text-base font-extrabold text-stone-800">{kat.name}</h2>
                     </div>
-
-                    <div className="p-4">
-                      <h3 className="font-bold text-stone-900 text-base leading-snug">
-                        {urun.name}
-                      </h3>
-                    </div>
-                  </div>
-
-                  <div className="px-4 pb-4 pt-1 flex items-center justify-between border-t border-stone-100 mt-auto">
-                    <span className="text-lg font-black text-cafe-600">
-                      {urun.price} TL
+                    <span className="text-[11px] font-semibold text-stone-400 bg-stone-100 px-2.5 py-0.5 rounded-full">
+                      {katUrunleri.length} Cesit
                     </span>
                   </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {katUrunleri.map((urun) => (
+                      <div
+                        key={urun.id}
+                        className="bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group"
+                      >
+                        <div>
+                          <div className="relative h-44 bg-stone-100 overflow-hidden">
+                            <img
+                              src={urun.image}
+                              alt={urun.name}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              onError={(e) => {
+                                e.target.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80';
+                              }}
+                            />
+                            <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
+                              {(urun.tags || []).map((etiket, i) => (
+                                <span
+                                  key={i}
+                                  className="bg-stone-900/80 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm"
+                                >
+                                  {etiket}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="p-4">
+                            <h3 className="font-bold text-stone-900 text-base leading-snug">
+                              {urun.name}
+                            </h3>
+                          </div>
+                        </div>
+
+                        <div className="px-4 pb-4 pt-1 flex items-center justify-between border-t border-stone-100 mt-auto">
+                          <span className="text-lg font-black text-cafe-600">
+                            {urun.price} TL
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              ))}
-            </div>
-          )}
+              );
+            })}
         </section>
       </main>
 
@@ -221,7 +200,7 @@ export default function AnaSayfa() {
           onClick={() => yonlendir.push('/admin')}
           className="cursor-pointer hover:text-stone-600 transition-colors pt-2"
         >
-          © 2026 CAFE SIR • Dijital Menu Sistemi
+          CAFE SIR 
         </p>
       </footer>
 
@@ -236,7 +215,7 @@ export default function AnaSayfa() {
             </button>
 
             <h3 className="text-lg font-bold text-stone-900 mb-1">Masa QR Kodunuz</h3>
-            <p className="text-xs text-stone-500 mb-4">Musterileriniz bu QR kod ile aninda menuye ulasir.</p>
+            <p className="text-xs text-stone-500 mb-4">Musterileriniz bu QR kod ile menuye ulasir.</p>
 
             <div className="bg-stone-50 p-4 rounded-2xl mb-4 border border-stone-100 flex justify-center">
               <img

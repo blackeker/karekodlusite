@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, Coffee, Plus, Trash2, Edit3, ArrowLeft, Key, Save, FolderPlus, CheckCircle2, Upload, Image as ImageIcon, X, Copy, Check } from 'lucide-react';
+import { Lock, Coffee, Plus, Trash2, Edit3, ArrowLeft, Key, Save, FolderPlus, CheckCircle2, Upload, Image as ImageIcon, X, Copy, Check, Receipt } from 'lucide-react';
 
 export default function YonetimSayfasi() {
   const yonlendir = useRouter();
@@ -354,11 +354,18 @@ export default function YonetimSayfasi() {
 
           <div className="flex items-center space-x-2">
             <button
+              onClick={() => yonlendir.push('/pos')}
+              className="flex items-center space-x-1.5 bg-cafe-600 hover:bg-cafe-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95"
+            >
+              <Receipt className="w-4 h-4" />
+              <span>Adisyon & Kasa</span>
+            </button>
+            <button
               onClick={() => yonlendir.push('/')}
               className="flex items-center space-x-1.5 bg-stone-800 hover:bg-stone-700 text-stone-200 px-3.5 py-2 rounded-xl text-xs font-semibold border border-stone-700 transition-all"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Menuye Don</span>
+              <span>Menüye Dön</span>
             </button>
             <button
               onClick={() => setGirisYapildi(false)}
@@ -414,7 +421,6 @@ export default function YonetimSayfasi() {
                   >
                     <div className="h-28 overflow-hidden bg-stone-100 relative">
                       <img
-                        src={url}
                         src={url.startsWith('http') || url.startsWith('data:') || url.startsWith('/') ? url : `/${url}`}
                         alt={`Gorsel ${i}`}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform"

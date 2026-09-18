@@ -1,0 +1,1268 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  Coffee, Users, Utensils, CreditCard, DollarSign, Receipt,
+  Clock, CheckCircle2, AlertCircle, RefreshCw, ArrowLeftRight,
+  Plus, Minus, Trash2, Send, ChevronRight, X, Printer,
+  FileText, Search, Sparkles, Filter, ShieldAlert, Award, ChevronDown
+} from 'lucide-react';
+
+const HAZIR_NOTLAR = ['Az Şekerli', 'Şekersiz', 'Buzlu', 'Buzsuz', 'Sütlü', 'Acısız', 'Tuzsuz', 'Ekstra Sos', 'Paket Olsun'];
+const GARSONLAR = ['Ahmet (Garson)', 'Mehmet (Garson)', 'Ayşe (Garson)', 'Kasa / Yönetim'];
+
+export default function PosSayfasi() {
+  const yonlendir = useRouter();
+
+  // State'ler
+  const [aktifSekme, setAktifSekme] = useState('masalar'); // masalar, adisyon, kasa, mutfak, raporlar
+  const [garsonlarListesi, setGarsonlarListesi] = useState(GARSONLAR.map(name => ({ id: name, name })));
+  const [seciliGarson, setSeciliGarson] = useState(GARSONLAR[0]);
+
+  const [masalar, setMasalar] = useState([]);
+  const [orders, setOrders] = useState({});
+  const [menuVerisi, setMenuVerisi] = useState(null);
+
+  const [seciliMasa, setSeciliMasa] = useState(null);
+  const [seciliKategori, setSeciliKategori] = useState('all');
+  const [aramaMetni, setAramaMetni] = useState('');
+  const [seciliBolum, setSeciliBolum] = useState('all'); // all, salon, bahce, teras, paket
+
+  // Sepet / Geçici Adisyon Sipariş Durumu
+  const [taslakKalemler, setTaslakKalemler] = useState([]);
+  const [adisyonNotu, setAdisyonNotu] = useState('');
+  const [gosterNotModal, setGosterNotModal] = useState(null); // kalemin uniqueId'si
+
+  // Masa Taşıma / Birleştirme
+  const [tasimaModal, setTasimaModal] = useState(false);
+  const [hedefMasaId, setHedefMasaId] = useState('');
+
+  // Kasa / Ödeme Modal
+  const [odemeModal, setOdemeModal] = useState(false);
+  const [odemeTuru, setOdemeTuru] = useState('nakit'); // nakit, kredi_karti, yemek_karti, veresiye
+  const [verilenNakit, setVerilenNakit] = useState('');
+  const [indirimTutar, setIndirimTutar] = useState(0);
+  const [indirimNot, setIndirimNot] = useState('');
+  const [musteriAdi, setMusteriAdi] = useState('');
+  const [parcaliTutar, setParcaliTutar] = useState('');
+  const [isParcali, setIsParcali] = useState(false);
+
+  // Fiş / Yazdır Modal
+  const [fisModal, setFisModal] = useState(null);
+
+  // Z-Raporu Verileri
+  const [raporVerisi, setRaporVerisi] = useState(null);
+
+  // Bildirim ve Yüklenme
+  const [bildirim, setBildirim] = useState('');
+  const [yukleniyor, setYukleniyor] = useState(false);
+
+  // Otomatik Yenileme
+  useEffect(() => {
+    veriYukle();
+    menuYukle();
+    garsonlarıYukle();
+    const timer = setInterval(() => {
+      posVerileriYukle();
+    }, 4000); // 4 saniyede bir eşitle
+    return () => clearInterval(timer);
+  }, []);
+
+  const garsonlarıYukle = async () => {
+    try {
+      const cev = await fetch('/api/pos/waiters');
+      const veri = await cev.json();
+      if (veri.basarili && veri.waiters && veri.waiters.length > 0) {
+        setGarsonlarListesi(veri.waiters);
+        if (!seciliGarson || !veri.waiters.some(w => w.name === seciliGarson)) {
+          setSeciliGarson(veri.waiters[0].name);
+        }
+      }
+    } catch (hata) {}
+  };
+
+  const bildirimGoster = (mesaj) => {
+    setBildirim(mesaj);
+    setTimeout(() => setBildirim(''), 3000);
+  };
+
+  const menuYukle = async () => {
+    try {
+      const cev = await fetch('/api/menu');
+      const veri = await cev.json();
+      setMenuVerisi(veri);
+    } catch (hata) {}
+  };
+
+  const posVerileriYukle = async () => {
+    try {
+      const cev = await fetch('/api/pos/tables');
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setMasalar(veri.tables || []);
+        setOrders(veri.orders || {});
+      }
+    } catch (hata) {}
+  };
+
+  const veriYukle = async () => {
+    setYukleniyor(true);
+    await posVerileriYukle();
+    await raporYukle();
+    setYukleniyor(false);
+  };
+
+  const raporYukle = async () => {
+    try {
+      const cev = await fetch('/api/pos/reports');
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setRaporVerisi(veri);
+      }
+    } catch (hata) {}
+  };
+
+  // Masa Seç ve Adisyon Aç
+  const masaSec = (masa) => {
+    setSeciliMasa(masa);
+    const mevcutOrder = orders[masa.id];
+    if (mevcutOrder) {
+      setTaslakKalemler([]);
+      setAdisyonNotu(mevcutOrder.notes || '');
+    } else {
+      setTaslakKalemler([]);
+      setAdisyonNotu('');
+    }
+    setAktifSekme('adisyon');
+  };
+
+  // Sepete Ürün Ekle
+  const urunSepeteEkle = (urun) => {
+    setTaslakKalemler(onceki => {
+      const varIdx = onceki.findIndex(i => i.id === urun.id && !i.note);
+      if (varIdx > -1) {
+        const kopya = [...onceki];
+        kopya[varIdx].quantity += 1;
+        return kopya;
+      }
+      return [
+        ...onceki,
+        {
+          uniqueId: 'temp_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+          id: urun.id,
+          name: urun.name,
+          price: parseFloat(urun.price),
+          category: urun.category,
+          quantity: 1,
+          note: ''
+        }
+      ];
+    });
+    bildirimGoster(`${urun.name} eklendi`);
+  };
+
+  const sepettedenMiktarDegistir = (uniqueId, fark) => {
+    setTaslakKalemler(onceki => {
+      return onceki
+        .map(i => {
+          if (i.uniqueId === uniqueId) {
+            const yeniAdet = i.quantity + fark;
+            return yeniAdet > 0 ? { ...i, quantity: yeniAdet } : null;
+          }
+          return i;
+        })
+        .filter(Boolean);
+    });
+  };
+
+  const sepetKalemNotEkle = (uniqueId, notMetni) => {
+    setTaslakKalemler(onceki =>
+      onceki.map(i => (i.uniqueId === uniqueId ? { ...i, note: notMetni } : i))
+    );
+    setGosterNotModal(null);
+  };
+
+  // Siparişi Mutfağa / Veritabanına Gönder
+  const siparisMutfigaGonder = async () => {
+    if (!seciliMasa) return;
+    if (taslakKalemler.length === 0) {
+      bildirimGoster('Sepette ürün yok!');
+      return;
+    }
+
+    setYukleniyor(true);
+    try {
+      const cev = await fetch('/api/pos/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          islem: 'siparis_kaydet',
+          tableId: seciliMasa.id,
+          waiterName: seciliGarson,
+          items: taslakKalemler,
+          notes: adisyonNotu
+        })
+      });
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setOrders(veri.orders);
+        setMasalar(veri.tables);
+        setTaslakKalemler([]);
+        bildirimGoster('Sipariş mutfağa aktarıldı!');
+      } else {
+        alert(veri.mesaj || 'Hata oluştu');
+      }
+    } catch (hata) {
+      alert('Sunucuya erişilemedi');
+    } finally {
+      setYukleniyor(false);
+    }
+  };
+
+  // Adisyondan Kalem İptal Et (Garson/Kasa yetkisi)
+  const kalemiIptalEt = async (uniqueId) => {
+    if (!seciliMasa) return;
+    const sebep = prompt('İptal sebebi (opsiyonel):', 'Müşteri vazgeçti');
+    if (sebep === null) return;
+
+    try {
+      const cev = await fetch('/api/pos/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          islem: 'urun_iptal',
+          tableId: seciliMasa.id,
+          itemId: uniqueId,
+          cancelReason: sebep
+        })
+      });
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setOrders(veri.orders);
+        setMasalar(veri.tables);
+        bildirimGoster('Kalem iptal edildi');
+      }
+    } catch (hata) {}
+  };
+
+  // Masa Taşıma / Birleştirme
+  const masaTasiBirles = async () => {
+    if (!seciliMasa || !hedefMasaId) return;
+    try {
+      const cev = await fetch('/api/pos/tables', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          islem: 'tasima',
+          kaynakMasaId: seciliMasa.id,
+          hedefMasaId
+        })
+      });
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setMasalar(veri.tables);
+        setOrders(veri.orders);
+        setTasimaModal(false);
+        setAktifSekme('masalar');
+        bildirimGoster(veri.mesaj);
+      } else {
+        alert(veri.mesaj);
+      }
+    } catch (hata) {}
+  };
+
+  // Mutfak Durum Güncelle
+  const mutfakDurumGuncelle = async (tableId, itemId, yeniDurum) => {
+    try {
+      const cev = await fetch('/api/pos/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          islem: 'durum_guncelle',
+          tableId,
+          itemId,
+          status: yeniDurum
+        })
+      });
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setOrders(veri.orders);
+        bildirimGoster('Sipariş durumu güncellendi');
+      }
+    } catch (hata) {}
+  };
+
+  // Ödeme Al & Hesabı Kapat
+  const odemeAl = async () => {
+    if (!seciliMasa) return;
+    const mevcutOrder = orders[seciliMasa.id];
+    if (!mevcutOrder) return;
+
+    setYukleniyor(true);
+    try {
+      const islemTipi = isParcali ? 'parcali_odeme' : 'odeme_al';
+      const cev = await fetch('/api/pos/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          islem: islemTipi,
+          tableId: seciliMasa.id,
+          paymentType: odemeTuru,
+          amountPaid: isParcali ? parcaliTutar : verilenNakit,
+          discountAmount: indirimTutar,
+          discountNote: indirimNot,
+          customerName: musteriAdi
+        })
+      });
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setMasalar(veri.tables);
+        setOrders(veri.orders);
+        setOdemeModal(false);
+        setFisModal(veri.transaction);
+        raporYukle();
+        bildirimGoster(veri.mesaj);
+      } else {
+        alert(veri.mesaj);
+      }
+    } catch (hata) {
+      alert('İşlem başarısız');
+    } finally {
+      setYukleniyor(false);
+    }
+  };
+
+  // Z-Raporu Kapat
+  const zRaporuKapat = async () => {
+    if (!confirm('Gün sonu yapılıp Z-Raporu kapatılsın mı? Bu işlem bugünkü kasa devrini arşivler.')) return;
+    try {
+      const cev = await fetch('/api/pos/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ islem: 'z_kapat' })
+      });
+      const veri = await cev.json();
+      if (veri.basarili) {
+        bildirimGoster('Z Raporu kapatıldı!');
+        raporYukle();
+      }
+    } catch (hata) {}
+  };
+
+  // Masa hesapla
+  const aktifOrder = seciliMasa ? orders[seciliMasa.id] : null;
+  const araToplam = (aktifOrder?.subtotal || 0) + taslakKalemler.reduce((acc, i) => acc + (i.price * i.quantity), 0);
+  const geneltoplam = Math.max(0, araToplam - indirimTutar);
+
+  // Süzülen ürünler
+  const suzulenUrunler = (menuVerisi?.items || []).filter(u => {
+    const katEsit = seciliKategori === 'all' || u.category === seciliKategori;
+    const aramaEsit = u.name.toLowerCase().includes(aramaMetni.toLowerCase());
+    return katEsit && aramaEsit;
+  });
+
+  // Masalar Süzme
+  const suzulenMasalar = masalar.filter(m => {
+    if (seciliBolum === 'all') return true;
+    return m.section === seciliBolum;
+  });
+
+  return (
+    <div className="min-h-screen bg-stone-100 flex flex-col font-sans select-none pb-12">
+      {/* Toast Bildirimi */}
+      {bildirim && (
+        <div className="fixed bottom-6 right-6 z-50 bg-stone-900 text-white px-5 py-3 rounded-2xl text-xs font-bold shadow-2xl flex items-center space-x-2 border border-stone-800 animate-bounce">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          <span>{bildirim}</span>
+        </div>
+      )}
+
+      {/* Üst Header */}
+      <header className="bg-stone-900 text-stone-100 py-3 px-4 shadow-md sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <button
+              onClick={() => yonlendir.push('/admin')}
+              className="p-2 bg-stone-800 hover:bg-stone-700 rounded-xl transition-colors"
+              title="Yönetime Dön"
+            >
+              <Coffee className="w-6 h-6 text-cafe-400" />
+            </button>
+            <div>
+              <h1 className="text-base font-extrabold tracking-wide text-white leading-tight">
+                CAFE SIR POS & Adisyon
+              </h1>
+              <p className="text-[10px] text-stone-400">Garson & Kasa Terminali</p>
+            </div>
+          </div>
+
+          {/* Garson Değiştirici & Yenile */}
+          <div className="flex items-center space-x-2">
+            <div className="relative">
+              <select
+                value={seciliGarson}
+                onChange={(e) => setSeciliGarson(e.target.value)}
+                className="bg-stone-800 border border-stone-700 text-stone-200 text-xs font-bold px-3 py-1.5 rounded-xl appearance-none pr-7 focus:outline-none cursor-pointer"
+              >
+                {GARSONLAR.map((g, i) => (
+                  <option key={i} value={g}>{g}</option>
+                {garsonlarListesi.map((g, i) => (
+                  <option key={g.id || i} value={g.name}>{g.name}</option>
+                ))}
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-stone-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+
+            <button
+              onClick={veriYukle}
+              className={`p-2 bg-stone-800 hover:bg-stone-700 text-stone-300 rounded-xl transition-all ${yukleniyor ? 'animate-spin' : ''}`}
+              title="Verileri Yenile"
+            >
+              <RefreshCw className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Sekme Gezinme Çubuğu */}
+      <nav className="bg-white border-b border-stone-200 sticky top-12 z-30 shadow-sm">
+        <div className="max-w-7xl mx-auto flex overflow-x-auto no-scrollbar">
+          <button
+            onClick={() => setAktifSekme('masalar')}
+            className={`flex items-center space-x-2 px-5 py-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors ${
+              aktifSekme === 'masalar'
+                ? 'border-cafe-600 text-cafe-600 bg-cafe-50/40'
+                : 'border-transparent text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>Masa Haritası ({masalar.filter(m => m.status !== 'empty').length}/{masalar.length})</span>
+          </button>
+
+          <button
+            onClick={() => {
+              if (!seciliMasa && masalar.length > 0) setSeciliMasa(masalar[0]);
+              setAktifSekme('adisyon');
+            }}
+            className={`flex items-center space-x-2 px-5 py-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors ${
+              aktifSekme === 'adisyon'
+                ? 'border-cafe-600 text-cafe-600 bg-cafe-50/40'
+                : 'border-transparent text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            <Utensils className="w-4 h-4" />
+            <span>Sipariş Terminali {seciliMasa ? `(${seciliMasa.name})` : ''}</span>
+          </button>
+
+          <button
+            onClick={() => setAktifSekme('kasa')}
+            className={`flex items-center space-x-2 px-5 py-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors ${
+              aktifSekme === 'kasa'
+                ? 'border-cafe-600 text-cafe-600 bg-cafe-50/40'
+                : 'border-transparent text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            <Receipt className="w-4 h-4" />
+            <span>Kasa & Ödemeler</span>
+          </button>
+
+          <button
+            onClick={() => setAktifSekme('mutfak')}
+            className={`flex items-center space-x-2 px-5 py-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors ${
+              aktifSekme === 'mutfak'
+                ? 'border-cafe-600 text-cafe-600 bg-cafe-50/40'
+                : 'border-transparent text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            <Clock className="w-4 h-4 text-amber-500" />
+            <span>Mutfak Ekranı</span>
+          </button>
+
+          <button
+            onClick={() => {
+              raporYukle();
+              setAktifSekme('raporlar');
+            }}
+            className={`flex items-center space-x-2 px-5 py-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors ${
+              aktifSekme === 'raporlar'
+                ? 'border-cafe-600 text-cafe-600 bg-cafe-50/40'
+                : 'border-transparent text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            <FileText className="w-4 h-4" />
+            <span>Gün Sonu & Z-Raporu</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* İçerik Alanı */}
+      <main className="max-w-7xl mx-auto w-full p-4 flex-1">
+
+        {/* ==================== 1. MASA HARİTASI SEKME ==================== */}
+        {aktifSekme === 'masalar' && (
+          <div className="space-y-4">
+            {/* Bölüm Filtreleri */}
+            <div className="flex space-x-2 overflow-x-auto pb-1">
+              {[
+                { id: 'all', label: 'Tüm Masalar' },
+                { id: 'salon', label: 'Salon' },
+                { id: 'bahce', label: 'Bahçe' },
+                { id: 'teras', label: 'Teras' },
+                { id: 'paket', label: 'Paket Servis' }
+              ].map(b => (
+                <button
+                  key={b.id}
+                  onClick={() => setSeciliBolum(b.id)}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                    seciliBolum === b.id
+                      ? 'bg-stone-900 text-white shadow-sm'
+                      : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-50'
+                  }`}
+                >
+                  {b.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Masalar Izgarası (Grid) */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+              {suzulenMasalar.map(m => {
+                const isDolu = m.status === 'occupied';
+                const isHesap = m.status === 'bill_requested';
+                const ord = orders[m.id];
+
+                return (
+                  <div
+                    key={m.id}
+                    onClick={() => masaSec(m)}
+                    className={`rounded-2xl p-4 border-2 transition-all cursor-pointer shadow-sm active:scale-95 flex flex-col justify-between min-h-[125px] ${
+                      isHesap
+                        ? 'bg-amber-50 border-amber-400 text-amber-900 animate-pulse'
+                        : isDolu
+                        ? 'bg-rose-50/90 border-rose-400 text-rose-950'
+                        : 'bg-white border-stone-200/90 hover:border-stone-400 text-stone-800'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-extrabold text-sm">{m.name}</span>
+                      <span className={`w-3 h-3 rounded-full ${
+                        isHesap ? 'bg-amber-500' : isDolu ? 'bg-rose-500' : 'bg-emerald-400'
+                      }`} />
+                    </div>
+
+                    <div className="my-2">
+                      {isDolu || isHesap ? (
+                        <div>
+                          <p className="text-lg font-black text-stone-900">
+                            {m.total || ord?.total || 0} TL
+                          </p>
+                          <p className="text-[10px] text-stone-500 flex items-center space-x-1">
+                            <span>{ord?.items?.filter(i => i.status !== 'cancelled').length || 0} Kalem</span>
+                            <span>•</span>
+                            <span>{ord?.waiterName || 'Garson'}</span>
+                          </p>
+                        </div>
+                      ) : (
+                        <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60 inline-block">
+                          Boş Masa
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="text-[10px] text-stone-400 flex items-center justify-between border-t border-stone-200/60 pt-1.5 mt-1">
+                      <span className="capitalize">{m.section}</span>
+                      {isHesap && <span className="font-bold text-amber-700">Hesap İstendi</span>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 2. ADİSYON SİPARİŞ ERKAN ==================== */}
+        {aktifSekme === 'adisyon' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            
+            {/* Sol Panel: Ürün Kataloğu ve Kategori Çipleri (lg:col-span-7) */}
+            <div className="lg:col-span-7 space-y-3">
+              {/* Masa Seçici ve Masa Taşı Butonu */}
+              <div className="bg-white rounded-2xl p-3 border border-stone-200 flex items-center justify-between shadow-sm">
+                <div className="flex items-center space-x-2">
+                  <span className="text-xs font-bold text-stone-500">Masa:</span>
+                  <select
+                    value={seciliMasa?.id || ''}
+                    onChange={(e) => {
+                      const bul = masalar.find(m => m.id === e.target.value);
+                      if (bul) masaSec(bul);
+                    }}
+                    className="bg-stone-100 border border-stone-300 font-black text-sm px-3 py-1.5 rounded-xl text-stone-800 focus:outline-none"
+                  >
+                    {masalar.map(m => (
+                      <option key={m.id} value={m.id}>
+                        {m.name} ({m.total} TL) - {m.status === 'empty' ? 'Boş' : 'Dolu'}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {seciliMasa && orders[seciliMasa.id] && (
+                  <button
+                    onClick={() => setTasimaModal(true)}
+                    className="flex items-center space-x-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors border border-stone-200"
+                  >
+                    <ArrowLeftRight className="w-3.5 h-3.5 text-cafe-600" />
+                    <span>Masa Taşı/Birleştir</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Kategori Çipleri ve Arama */}
+              <div className="bg-white rounded-2xl p-3 border border-stone-200 shadow-sm space-y-2">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+                  <input
+                    type="text"
+                    value={aramaMetni}
+                    onChange={(e) => setAramaMetni(e.target.value)}
+                    placeholder="Hızlı ürün ara..."
+                    className="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+                  />
+                </div>
+
+                <div className="flex space-x-1.5 overflow-x-auto pb-1 no-scrollbar">
+                  <button
+                    onClick={() => setSeciliKategori('all')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                      seciliKategori === 'all'
+                        ? 'bg-cafe-600 text-white shadow-sm'
+                        : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                    }`}
+                  >
+                    Tüm Ürünler
+                  </button>
+
+                  {(menuVerisi?.categories || []).map(kat => (
+                    <button
+                      key={kat.id}
+                      onClick={() => setSeciliKategori(kat.id)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                        seciliKategori === kat.id
+                          ? 'bg-cafe-600 text-white shadow-sm'
+                          : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                      }`}
+                    >
+                      {kat.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Ürün Listesi Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[520px] overflow-y-auto pr-1">
+                {suzulenUrunler.map(u => (
+                  <button
+                    key={u.id}
+                    onClick={() => urunSepeteEkle(u)}
+                    className="bg-white rounded-2xl p-3 border border-stone-200/80 hover:border-cafe-500 text-left transition-all shadow-sm active:scale-95 flex flex-col justify-between h-24 group"
+                  >
+                    <div>
+                      <h4 className="font-extrabold text-stone-900 text-xs leading-snug group-hover:text-cafe-600">
+                        {u.name}
+                      </h4>
+                    </div>
+                    <div className="flex items-center justify-between border-t border-stone-100 pt-2 mt-auto">
+                      <span className="font-black text-sm text-cafe-600">{u.price} TL</span>
+                      <span className="w-6 h-6 rounded-lg bg-cafe-50 text-cafe-600 flex items-center justify-center font-bold text-xs">
+                        +
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Sağ Panel: Aktif Adisyon & Sepet (lg:col-span-5) */}
+            <div className="lg:col-span-5 bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex flex-col justify-between min-h-[580px]">
+              <div>
+                <div className="flex items-center justify-between pb-3 border-b border-stone-200">
+                  <div>
+                    <h3 className="font-black text-stone-900 text-base">
+                      {seciliMasa?.name || 'Masa Seçilmedi'} Adisyonu
+                    </h3>
+                    <p className="text-[11px] text-stone-500">Garson: {seciliGarson}</p>
+                  </div>
+                  {seciliMasa && (
+                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${
+                      seciliMasa.status === 'occupied'
+                        ? 'bg-rose-100 text-rose-700'
+                        : 'bg-emerald-100 text-emerald-700'
+                    }`}>
+                      {seciliMasa.status === 'occupied' ? 'Aktif Masa' : 'Yeni Masa'}
+                    </span>
+                  )}
+                </div>
+
+                {/* Kayıtlı Sipariş Kalemleri */}
+                {aktifOrder && (
+                  <div className="mt-3 space-y-2">
+                    <h4 className="text-[11px] font-extrabold text-stone-400 uppercase tracking-wider">
+                      Mutfağa Gönderilen Kalemler
+                    </h4>
+
+                    <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                      {aktifOrder.items.map(item => (
+                        <div
+                          key={item.uniqueId}
+                          className={`flex items-center justify-between p-2 rounded-xl text-xs border ${
+                            item.status === 'cancelled'
+                              ? 'bg-rose-50/60 border-rose-200 text-rose-500 line-through'
+                              : 'bg-stone-50 border-stone-200 text-stone-800'
+                          }`}
+                        >
+                          <div className="flex-1">
+                            <span className="font-bold">{item.quantity}x {item.name}</span>
+                            {item.note && (
+                              <span className="block text-[10px] text-amber-700 font-semibold">Not: {item.note}</span>
+                            )}
+                            {item.cancelReason && (
+                              <span className="block text-[10px] text-rose-600 font-bold">İptal: {item.cancelReason}</span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center space-x-2">
+                            <span className="font-extrabold text-stone-900">{item.price * item.quantity} TL</span>
+                            {item.status !== 'cancelled' && (
+                              <button
+                                onClick={() => kalemiIptalEt(item.uniqueId)}
+                                className="p-1 text-rose-500 hover:bg-rose-100 rounded-lg transition-colors"
+                                title="İptal Et"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Henüz Gönderilmemiş Taslak Kalemler */}
+                <div className="mt-4">
+                  <h4 className="text-[11px] font-extrabold text-cafe-600 uppercase tracking-wider mb-2">
+                    Yeni Eklenecek Kalemler ({taslakKalemler.length})
+                  </h4>
+
+                  {taslakKalemler.length === 0 ? (
+                    <p className="text-xs text-stone-400 text-center py-4 border border-dashed border-stone-200 rounded-xl">
+                      Soldaki menüden ürün seçiniz.
+                    </p>
+                  ) : (
+                    <div className="space-y-2 max-h-52 overflow-y-auto">
+                      {taslakKalemler.map(item => (
+                        <div key={item.uniqueId} className="bg-cafe-50/60 border border-cafe-200/80 p-2.5 rounded-xl text-xs space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span className="font-extrabold text-stone-900">{item.name}</span>
+                            <span className="font-black text-cafe-700">{item.price * item.quantity} TL</span>
+                          </div>
+
+                          <div className="flex items-center justify-between pt-1">
+                            {/* Adet Butonları */}
+                            <div className="flex items-center space-x-1.5 bg-white rounded-lg border border-stone-200 px-1 py-0.5">
+                              <button
+                                onClick={() => sepettedenMiktarDegistir(item.uniqueId, -1)}
+                                className="w-5 h-5 flex items-center justify-center text-stone-600 font-bold hover:bg-stone-100 rounded"
+                              >
+                                -
+                              </button>
+                              <span className="font-extrabold px-1">{item.quantity}</span>
+                              <button
+                                onClick={() => sepettedenMiktarDegistir(item.uniqueId, 1)}
+                                className="w-5 h-5 flex items-center justify-center text-stone-600 font-bold hover:bg-stone-100 rounded"
+                              >
+                                +
+                              </button>
+                            </div>
+
+                            {/* Not Butonu */}
+                            <button
+                              onClick={() => setGosterNotModal(item.uniqueId)}
+                              className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-1 rounded-lg border border-amber-200"
+                            >
+                              {item.note ? `Not: ${item.note}` : '+ Hızlı Not'}
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Alt Butonlar & Mutfağa Gönder */}
+              <div className="pt-4 border-t border-stone-200 space-y-3 mt-4">
+                <div className="flex items-center justify-between text-base font-black text-stone-900">
+                  <span>Toplam Adisyon Tutarı:</span>
+                  <span className="text-xl text-cafe-600">{araToplam} TL</span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={siparisMutfigaGonder}
+                    disabled={taslakKalemler.length === 0}
+                    className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-extrabold rounded-xl text-xs transition-all shadow-md flex items-center justify-center space-x-2 active:scale-95"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>Mutfağa Gönder</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      if (seciliMasa) setAktifSekme('kasa');
+                    }}
+                    disabled={!aktifOrder && taslakKalemler.length === 0}
+                    className="w-full py-3 bg-stone-900 hover:bg-stone-800 disabled:opacity-50 text-white font-extrabold rounded-xl text-xs transition-all shadow-md flex items-center justify-center space-x-2 active:scale-95"
+                  >
+                    <CreditCard className="w-4 h-4 text-cafe-400" />
+                    <span>Hesap Kapat</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 3. KASA & HESAP KAPATMA ==================== */}
+        {aktifSekme === 'kasa' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            
+            {/* Sol Panel: Açık Hesaplar Listesi */}
+            <div className="lg:col-span-5 bg-white rounded-2xl p-4 border border-stone-200 shadow-sm space-y-3">
+              <h3 className="font-black text-stone-900 text-sm flex items-center space-x-2">
+                <Receipt className="w-4 h-4 text-cafe-600" />
+                <span>Ödeme Bekleyen Adisyonlar ({Object.keys(orders).length})</span>
+              </h3>
+
+              <div className="space-y-2 max-h-[500px] overflow-y-auto">
+                {Object.keys(orders).length === 0 ? (
+                  <p className="text-xs text-stone-400 text-center py-8">Açık adisyon bulunmuyor.</p>
+                ) : (
+                  Object.entries(orders).map(([mId, ord]) => {
+                    const masa = masalar.find(m => m.id === mId);
+                    const isSecili = seciliMasa?.id === mId;
+
+                    return (
+                      <div
+                        key={mId}
+                        onClick={() => {
+                          if (masa) setSeciliMasa(masa);
+                        }}
+                        className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
+                          isSecili
+                            ? 'bg-cafe-50 border-cafe-500 shadow-sm'
+                            : 'bg-stone-50 border-stone-200 hover:border-stone-300'
+                        }`}
+                      >
+                        <div>
+                          <h4 className="font-extrabold text-stone-900 text-xs">{masa?.name || mId}</h4>
+                          <p className="text-[10px] text-stone-500">{ord.waiterName || 'Garson'} • {ord.items?.length || 0} Kalem</p>
+                        </div>
+
+                        <div className="text-right">
+                          <span className="font-black text-sm text-stone-900">{ord.total} TL</span>
+                          <span className="block text-[10px] font-bold text-cafe-600">Ödeme Al →</span>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+
+            {/* Sağ Panel: Seçili Adisyon Detayı & Ödeme Al Paneli */}
+            <div className="lg:col-span-7 bg-white rounded-2xl p-5 border border-stone-200 shadow-sm flex flex-col justify-between min-h-[520px]">
+              {seciliMasa && orders[seciliMasa.id] ? (
+                <div>
+                  <div className="flex items-center justify-between pb-3 border-b border-stone-200 mb-4">
+                    <div>
+                      <h3 className="font-black text-stone-900 text-lg">{seciliMasa.name} Hesabı</h3>
+                      <p className="text-xs text-stone-500">Adisyon ID: {orders[seciliMasa.id].id}</p>
+                    </div>
+
+                    <button
+                      onClick={() => setFisModal(orders[seciliMasa.id])}
+                      className="flex items-center space-x-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors border border-stone-200"
+                    >
+                      <Printer className="w-3.5 h-3.5 text-stone-600" />
+                      <span>Fiş Önizleme / Yazdır</span>
+                    </button>
+                  </div>
+
+                  {/* Ürün Listesi */}
+                  <div className="space-y-2 max-h-60 overflow-y-auto mb-4">
+                    {orders[seciliMasa.id].items.map(item => (
+                      <div key={item.uniqueId} className="flex items-center justify-between p-2 bg-stone-50 rounded-xl text-xs border border-stone-100">
+                        <span className="font-bold text-stone-800">{item.quantity}x {item.name}</span>
+                        <span className="font-black text-stone-900">{item.price * item.quantity} TL</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* İndirim ve İkram Seçeneği */}
+                  <div className="bg-stone-50 p-3 rounded-xl border border-stone-200 space-y-2 mb-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-stone-700">İndirim / İkram Uygula (TL):</span>
+                      <input
+                        type="number"
+                        value={indirimTutar}
+                        onChange={(e) => setIndirimTutar(parseFloat(e.target.value) || 0)}
+                        placeholder="0"
+                        className="w-24 px-2 py-1 text-right bg-white border border-stone-300 rounded-lg text-xs font-black"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Ödeme Türü Seçimi */}
+                  <div className="space-y-2">
+                    <label className="block text-xs font-bold text-stone-700">Ödeme Yöntemi Seçin:</label>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {[
+                        { id: 'nakit', label: '💵 Nakit' },
+                        { id: 'kredi_karti', label: '💳 Kredi Kartı' },
+                        { id: 'yemek_karti', label: '🎫 Yemek Kartı' },
+                        { id: 'veresiye', label: '📖 Veresiye / Cari' }
+                      ].map(t => (
+                        <button
+                          key={t.id}
+                          onClick={() => setOdemeTuru(t.id)}
+                          className={`py-3 rounded-xl text-xs font-extrabold transition-all border ${
+                            odemeTuru === t.id
+                              ? 'bg-stone-900 text-white border-stone-900 shadow-md'
+                              : 'bg-stone-50 text-stone-800 border-stone-200 hover:bg-stone-100'
+                          }`}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Nakit Para Üstü Hesaplayıcı */}
+                  {odemeTuru === 'nakit' && (
+                    <div className="mt-3 p-3 bg-amber-50/70 border border-amber-200 rounded-xl flex items-center justify-between text-xs">
+                      <div>
+                        <span className="font-bold text-amber-900">Müşteriden Alınan Nakit:</span>
+                        <input
+                          type="number"
+                          value={verilenNakit}
+                          onChange={(e) => setVerilenNakit(e.target.value)}
+                          placeholder={`${geneltoplam} TL`}
+                          className="ml-2 w-24 px-2 py-1 bg-white border border-amber-300 rounded-lg font-black text-amber-900"
+                        />
+                      </div>
+                      <div>
+                        <span className="font-bold text-amber-900">Para Üstü: </span>
+                        <span className="font-black text-sm text-emerald-700">
+                          {verilenNakit && parseFloat(verilenNakit) >= geneltoplam
+                            ? (parseFloat(verilenNakit) - geneltoplam).toFixed(2) + ' TL'
+                            : '0 TL'}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex-1 flex flex-col items-center justify-center text-center text-stone-400 py-12">
+                  <Receipt className="w-12 h-12 mb-2 text-stone-300" />
+                  <p className="text-xs font-semibold">Ödeme almak için sol listeden bir masa seçiniz.</p>
+                </div>
+              )}
+
+              {/* Alt Tutar ve Ödemeyi Tamamla Butonu */}
+              {seciliMasa && orders[seciliMasa.id] && (
+                <div className="pt-4 border-t border-stone-200 space-y-3 mt-4">
+                  <div className="flex items-center justify-between text-base font-black text-stone-900">
+                    <span>Ödenecek Tutar:</span>
+                    <span className="text-2xl text-emerald-600">{geneltoplam} TL</span>
+                  </div>
+
+                  <button
+                    onClick={odemeAl}
+                    disabled={yukleniyor}
+                    className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-sm transition-all shadow-md flex items-center justify-center space-x-2 active:scale-95"
+                  >
+                    <CheckCircle2 className="w-5 h-5" />
+                    <span>Hesabı Kapat & Ödemeyi Onayla</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 4. MUTFAK EKRANI (KDS) ==================== */}
+        {aktifSekme === 'mutfak' && (
+          <div className="space-y-4">
+            <h3 className="font-black text-stone-900 text-base">Mutfak & Bar Sipariş Takip Ekranı</h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {Object.entries(orders).length === 0 ? (
+                <p className="text-xs text-stone-400 col-span-full text-center py-12">Hazırlanacak aktif sipariş yok.</p>
+              ) : (
+                Object.entries(orders).map(([tableId, ord]) => {
+                  const mutfakKalemleri = (ord.items || []).filter(i => i.status !== 'cancelled');
+                  if (mutfakKalemleri.length === 0) return null;
+
+                  return (
+                    <div key={tableId} className="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm space-y-3">
+                      <div className="flex items-center justify-between border-b border-stone-100 pb-2">
+                        <div>
+                          <h4 className="font-black text-stone-900 text-sm">
+                            {masalar.find(m => m.id === tableId)?.name || tableId}
+                          </h4>
+                          <span className="text-[10px] text-stone-400">Garson: {ord.waiterName}</span>
+                        </div>
+                        <span className="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                          {mutfakKalemleri.length} Sipariş
+                        </span>
+                      </div>
+
+                      <div className="space-y-2">
+                        {mutfakKalemleri.map(item => (
+                          <div key={item.uniqueId} className="p-2.5 bg-stone-50 rounded-xl text-xs space-y-1 border border-stone-100">
+                            <div className="flex items-center justify-between font-extrabold text-stone-900">
+                              <span>{item.quantity}x {item.name}</span>
+                              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                                item.status === 'ready'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : 'bg-amber-100 text-amber-800'
+                              }`}>
+                                {item.status === 'ready' ? 'Hazır' : 'Hazırlanıyor'}
+                              </span>
+                            </div>
+
+                            {item.note && (
+                              <p className="text-[10px] text-rose-600 font-bold">Not: {item.note}</p>
+                            )}
+
+                            <div className="flex space-x-1 pt-1">
+                              <button
+                                onClick={() => mutfakDurumGuncelle(tableId, item.uniqueId, 'ready')}
+                                className="flex-1 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-bold"
+                              >
+                                Hazır Yap
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 5. GÜN SONU & Z-RAPORU ==================== */}
+        {aktifSekme === 'raporlar' && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-black text-stone-900 text-lg">Gün Sonu Finansal Özeti & Z-Raporu</h3>
+                <p className="text-xs text-stone-500">Tarih: {raporVerisi?.rapor?.tarih || 'Bugün'}</p>
+              </div>
+
+              <button
+                onClick={zRaporuKapat}
+                className="flex items-center space-x-1.5 bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-xs font-black shadow-md transition-all active:scale-95"
+              >
+                <ShieldAlert className="w-4 h-4" />
+                <span>Günü Kapat & Z-Raporu Al</span>
+              </button>
+            </div>
+
+            {/* Ciro Kartları */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+                <span className="text-[11px] font-bold text-stone-400">Toplam Ciro</span>
+                <p className="text-2xl font-black text-emerald-600 mt-1">
+                  {raporVerisi?.rapor?.toplamCiro || 0} TL
+                </p>
+              </div>
+
+              <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+                <span className="text-[11px] font-bold text-stone-400">Nakit Tahsilat</span>
+                <p className="text-2xl font-black text-stone-900 mt-1">
+                  {raporVerisi?.rapor?.nakitToplam || 0} TL
+                </p>
+              </div>
+
+              <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+                <span className="text-[11px] font-bold text-stone-400">Kredi Kartı</span>
+                <p className="text-2xl font-black text-blue-600 mt-1">
+                  {raporVerisi?.rapor?.kartToplam || 0} TL
+                </p>
+              </div>
+
+              <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+                <span className="text-[11px] font-bold text-stone-400">Yemek Kartı / Veresiye</span>
+                <p className="text-2xl font-black text-purple-600 mt-1">
+                  {(raporVerisi?.rapor?.yemekKartiToplam || 0) + (raporVerisi?.rapor?.veresiyeToplam || 0)} TL
+                </p>
+              </div>
+            </div>
+
+            {/* İşlem Geçmişi Tablosu */}
+            <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm space-y-3">
+              <h4 className="font-extrabold text-stone-900 text-sm">Bugünkü Ödeme İşlemleri ({raporVerisi?.islemler?.length || 0})</h4>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="bg-stone-50 border-b border-stone-200 text-stone-500">
+                      <th className="p-2.5">Saat</th>
+                      <th className="p-2.5">Masa</th>
+                      <th className="p-2.5">Garson</th>
+                      <th className="p-2.5">Ödeme Yöntemi</th>
+                      <th className="p-2.5 text-right">Tutar</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    {(raporVerisi?.islemler || []).map(t => (
+                      <tr key={t.id} className="hover:bg-stone-50">
+                        <td className="p-2.5 font-semibold text-stone-600">
+                          {t.timestamp ? new Date(t.timestamp).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '-'}
+                        </td>
+                        <td className="p-2.5 font-bold text-stone-900">{t.tableName}</td>
+                        <td className="p-2.5 text-stone-600">{t.waiterName}</td>
+                        <td className="p-2.5 capitalize font-semibold text-cafe-700">{t.paymentType.replace('_', ' ')}</td>
+                        <td className="p-2.5 font-black text-right text-emerald-600">{t.totalPaid} TL</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+      </main>
+
+      {/* ==================== MODALLAR ==================== */}
+
+      {/* 1. Hızlı Not Modal */}
+      {gosterNotModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl p-5 max-w-sm w-full space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="font-black text-stone-900 text-sm">Ürün Notu Ekle</h4>
+              <button onClick={() => setGosterNotModal(null)} className="text-stone-400 hover:text-stone-700">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5">
+              {HAZIR_NOTLAR.map((n, i) => (
+                <button
+                  key={i}
+                  onClick={() => sepetKalemNotEkle(gosterNotModal, n)}
+                  className="p-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-[11px] font-bold transition-colors"
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 2. Masa Taşıma / Birleştirme Modal */}
+      {tasimaModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl p-5 max-w-sm w-full space-y-4">
+            <h4 className="font-black text-stone-900 text-base">Masa Taşı veya Birleştir</h4>
+            <p className="text-xs text-stone-500">
+              <strong>{seciliMasa?.name}</strong> adisyonu aktarılacak hedef masayı seçin:
+            </p>
+
+            <select
+              value={hedefMasaId}
+              onChange={(e) => setHedefMasaId(e.target.value)}
+              className="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-bold"
+            >
+              <option value="">Hedef Masa Seçin...</option>
+              {masalar.filter(m => m.id !== seciliMasa?.id).map(m => (
+                <option key={m.id} value={m.id}>
+                  {m.name} ({m.status === 'empty' ? 'Boş' : 'Dolu - Birleşir'})
+                </option>
+              ))}
+            </select>
+
+            <div className="flex space-x-2">
+              <button
+                onClick={() => setTasimaModal(false)}
+                className="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 font-bold rounded-xl text-xs"
+              >
+                İptal
+              </button>
+              <button
+                onClick={masaTasiBirles}
+                disabled={!hedefMasaId}
+                className="flex-1 py-2.5 bg-cafe-600 hover:bg-cafe-700 disabled:opacity-50 text-white font-black rounded-xl text-xs"
+              >
+                Aktar / Birleştir
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 3. Fiş / Thermal Print Modal */}
+      {fisModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl p-6 max-w-xs w-full text-stone-900 font-mono text-xs shadow-2xl space-y-3">
+            <div className="text-center pb-2 border-b border-dashed border-stone-300 space-y-1">
+              <h3 className="font-black text-base tracking-widest uppercase">CAFE SIR</h3>
+              <p className="text-[10px] text-stone-500">Masa Fişi & Adisyon</p>
+              <p className="text-[9px] text-stone-400">{new Date().toLocaleString('tr-TR')}</p>
+            </div>
+
+            <div className="space-y-1 py-2 border-b border-dashed border-stone-300">
+              {(fisModal.items || []).map((item, i) => (
+                <div key={i} className="flex justify-between">
+                  <span>{item.quantity}x {item.name}</span>
+                  <span>{item.price * item.quantity} TL</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-1 text-right font-black">
+              {fisModal.discount > 0 && <p className="text-rose-600">İndirim: -{fisModal.discount} TL</p>}
+              <p className="text-sm">TOPLAM: {fisModal.totalPaid || fisModal.total} TL</p>
+            </div>
+
+            <div className="pt-2 flex space-x-2 no-print">
+              <button
+                onClick={() => setFisModal(null)}
+                className="flex-1 py-2 bg-stone-200 hover:bg-stone-300 font-bold rounded-xl text-stone-800 text-xs"
+              >
+                Kapat
+              </button>
+              <button
+                onClick={() => window.print()}
+                className="flex-1 py-2 bg-cafe-600 hover:bg-cafe-700 text-white font-black rounded-xl text-xs flex items-center justify-center space-x-1"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Yazdır</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+

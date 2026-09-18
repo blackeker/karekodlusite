@@ -4,7 +4,6 @@ import path from 'path';
 
 export async function POST(istek) {
   try {
-    const form = await istek.json ? await istek.formData() : null;
     const form = await istek.formData();
     if (!form) return NextResponse.json({ basarili: false }, { status: 400 });
 
@@ -33,9 +32,6 @@ export async function POST(istek) {
       }
     } catch (hata) {}
 
-    const tur = dosya.type || 'image/jpeg';
-    const base64 = tampon.toString('base64');
-    const url = `data:${tur};base64,${base64}`;
     const uzanti = path.extname(dosya.name || 'gorsel.jpg') || '.jpg';
     const dosyaAdi = `yuklenen_${Date.now()}${uzanti}`;
     const hedefKlasor = path.join(process.cwd(), 'public', 'images');
@@ -47,8 +43,8 @@ export async function POST(istek) {
     const hedefYol = path.join(hedefKlasor, dosyaAdi);
     fs.writeFileSync(hedefYol, tampon);
 
-    const url = `images/${dosyaAdi}`;
-    return NextResponse.json({ basarili: true, url });
+    const dosyaUrl = `images/${dosyaAdi}`;
+    return NextResponse.json({ basarili: true, url: dosyaUrl });
   } catch (hata) {
     return NextResponse.json({ basarili: false }, { status: 500 });
   }
