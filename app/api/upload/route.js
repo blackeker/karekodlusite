@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 
+const vdsUrl = process.env.VDS_DB_URL || 'http://111.235.150.203:5050';
+const vdsToken = process.env.VDS_DB_TOKEN || 'cafesir_vds_secret_key_2026';
+
 export async function POST(istek) {
   try {
     const form = await istek.formData();
@@ -12,7 +15,33 @@ export async function POST(istek) {
 
     const bayt = await dosya.arrayBuffer();
     const tampon = Buffer.from(bayt);
+    const base64 = tampon.toString('base64');
 
+    // 1. VDS Sunucusuna Resim Yükle
+    if (vdsUrl) {
+      try {
+        const cev = await fetch(`${vdsUrl}/api/upload`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${vdsToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            filename: dosya.name || 'gorsel.jpg',
+            base64
+          }),
+        });
+
+        if (cev.ok) {
+          const veri = await cev.json();
+          if (veri.basarili && veri.url) {
+            return NextResponse.json({ basarili: true, url: veri.url, vds: true });
+          }
+        }
+      } catch (hata) {}
+    }
+
+    // 2. Imgur Fallback
     try {
       const imgurForm = new FormData();
       const nesne = new Blob([tampon], { type: dosya.type || 'image/jpeg' });
@@ -32,6 +61,7 @@ export async function POST(istek) {
       }
     } catch (hata) {}
 
+    // 3. Yerel Dosya Fallback
     const uzanti = path.extname(dosya.name || 'gorsel.jpg') || '.jpg';
     const dosyaAdi = `yuklenen_${Date.now()}${uzanti}`;
     const hedefKlasor = path.join(process.cwd(), 'public', 'images');

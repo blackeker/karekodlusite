@@ -92,51 +92,7 @@ export default function AnaSayfa() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 mt-6">
-        {/* Kategori Sekmeleri */}
-        <section className="sticky top-0 z-30 bg-stone-50/95 backdrop-blur-md py-3 -mx-4 px-4 border-b border-stone-200/80 mb-6 shadow-sm">
-          <div className="flex space-x-2 overflow-x-auto no-scrollbar max-w-3xl mx-auto">
-            <button
-              onClick={() => {
-                setSeciliKategori('all');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className={`flex items-center space-x-1.5 whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all ${
-                seciliKategori === 'all'
-                  ? 'bg-cafe-600 text-white shadow-md shadow-cafe-600/20 scale-105'
-                  : 'bg-white text-stone-700 border border-stone-200/90 hover:bg-stone-100'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Tüm Ürünler</span>
-            </button>
-
-            {(menuVerisi.categories || []).map((kat) => (
-              <button
-                key={kat.id}
-                onClick={() => {
-                  setSeciliKategori(kat.id);
-                  const eleman = document.getElementById(`kategori-${kat.id}`);
-                  if (eleman) {
-                    const y = eleman.getBoundingClientRect().top + window.scrollY - 130;
-                    window.scrollTo({ top: y, behavior: 'smooth' });
-                  }
-                }}
-                className={`flex items-center space-x-1.5 whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all ${
-                  seciliKategori === kat.id
-                    ? 'bg-cafe-600 text-white shadow-md shadow-cafe-600/20 scale-105'
-                    : 'bg-white text-stone-700 border border-stone-200/90 hover:bg-stone-100'
-                }`}
-              >
-                {kat.icon?.includes('/') ? (
-                  <img src={kat.icon} alt={kat.name} className="w-4 h-4 object-cover rounded-full" />
-                ) : (
-                  <span className="text-sm">{kat.icon}</span>
-                )}
-                <span>{kat.name}</span>
-              </button>
-            ))}
-          </div>
-        </section>
+       
 
         {/* Arama Çubuğu */}
         <section className="mb-6">
