@@ -2,7 +2,7 @@
   "restaurant": {
     "name": "CAFE SIR",
     "slogan": "Sırrı Lezzetinde Gizli...",
-    "phone": "+90 (555) 555 55 55",
+    "phone": "+90 (555) 747 00 00",
     "address": "Elazığ, Türkiye"
   },
   "categories": [
@@ -43,7 +43,7 @@
       "name": "Espresso Sır Spesiyal",
       "category": "kahveler",
       "price": 65,
-      "image": "images/turk_kahvesi.jpg",
+      "image": "http://111.235.150.203:5050/images/yuklenen_1789733756783_jcic.png",
       "tags": [
         "İmza Lezzet",
         "Yoğun"
