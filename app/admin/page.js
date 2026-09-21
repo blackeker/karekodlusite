@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, Coffee, Plus, Trash2, Edit3, ArrowLeft, Key, Save, FolderPlus, CheckCircle2, Upload, Image as ImageIcon, X, Copy, Check, Receipt } from 'lucide-react';
+import { Lock, Coffee, Plus, Trash2, Edit3, ArrowLeft, Key, Save, FolderPlus, CheckCircle2, Upload, Image as ImageIcon, X, Copy, Check, Receipt, Users, Utensils } from 'lucide-react';
 
 export default function YonetimSayfasi() {
   const yonlendir = useRouter();
@@ -38,9 +38,122 @@ export default function YonetimSayfasi() {
 
   const [yeniSifre, setYeniSifre] = useState('');
 
+  // Garson Yönetimi State'leri
+  const [garsonlar, setGarsonlar] = useState([]);
+  const [garsonAd, setGarsonAd] = useState('');
+  const [garsonPin, setGarsonPin] = useState('');
+  const [garsonTel, setGarsonTel] = useState('');
+
+  // Masa Yönetimi State'leri
+  const [masalar, setMasalar] = useState([]);
+  const [yeniMasaAd, setYeniMasaAd] = useState('');
+  const [yeniMasaBolum, setYeniMasaBolum] = useState('salon');
+
   const bildirimGoster = (mesaj) => {
     setBildirim(mesaj);
     setTimeout(() => setBildirim(''), 3000);
+  };
+
+  const garsonYukle = async () => {
+    try {
+      const cev = await fetch('/api/pos/waiters');
+      const veri = await cev.json();
+      if (veri.basarili) setGarsonlar(veri.waiters || []);
+    } catch (hata) {}
+  };
+
+  const garsonEkle = async (e) => {
+    e.preventDefault();
+    if (!garsonAd) return;
+    try {
+      const cev = await fetch('/api/pos/waiters', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          islem: 'garson_ekle',
+          waiter: { name: garsonAd, pin: garsonPin || '0000', phone: garsonTel }
+        })
+      });
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setGarsonlar(veri.waiters);
+        setGarsonAd('');
+        setGarsonPin('');
+        setGarsonTel('');
+        bildirimGoster('Garson eklendi');
+      }
+    } catch (hata) {}
+  };
+
+  const garsonSil = async (id) => {
+    if (!confirm('Garson silinsin mi?')) return;
+    try {
+      const cev = await fetch('/api/pos/waiters', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          islem: 'garson_sil',
+          waiter: { id }
+        })
+      });
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setGarsonlar(veri.waiters);
+        bildirimGoster('Garson silindi');
+      }
+    } catch (hata) {}
+  };
+
+  const masaYukle = async () => {
+    try {
+      const cev = await fetch('/api/pos/tables');
+      const veri = await cev.json();
+      if (veri.basarili) setMasalar(veri.tables || []);
+    } catch (hata) {}
+  };
+
+  const masaEkle = async (e) => {
+    e.preventDefault();
+    if (!yeniMasaAd) return;
+    try {
+      const cev = await fetch('/api/pos/tables', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          islem: 'yeni_masa',
+          yeniMasa: { name: yeniMasaAd, section: yeniMasaBolum }
+        })
+      });
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setMasalar(veri.tables);
+        setYeniMasaAd('');
+        bildirimGoster('Masa eklendi');
+      } else {
+        alert(veri.mesaj);
+      }
+    } catch (hata) {}
+  };
+
+  const masaSil = async (masaId) => {
+    if (!confirm('Masa silinsin mi?')) return;
+    try {
+      const cev = await fetch('/api/pos/tables', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          islem: 'masa_sil',
+          masaId
+        })
+      });
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setMasalar(veri.tables);
+        bildirimGoster('Masa silindi');
+      } else {
+        alert(veri.mesaj);
+      }
+    } catch (hata) {}
   };
 
   const girisYap = async (e) => {
@@ -57,6 +170,8 @@ export default function YonetimSayfasi() {
         setGirisYapildi(true);
         menuYukle();
         gorselYukle();
+        garsonYukle();
+        masaYukle();
         bildirimGoster('Hos geldiniz!');
       } else {
         setGirisHatasi(veri.mesaj || 'Hatali sifre');
@@ -291,8 +406,8 @@ export default function YonetimSayfasi() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-cafe-50 p-4">
         <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-xl border border-stone-200/80 text-center">
-          <div className="w-14 h-14 bg-cafe-100 text-cafe-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-cafe-200">
-            <Lock className="w-7 h-7" />
+          <div className="w-16 h-16 bg-stone-900 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-stone-800 p-1.5 overflow-hidden">
+            <img src="/logo.png" alt="CAFE SIR Logo" className="w-full h-full object-contain rounded-xl" />
           </div>
           <h2 className="text-xl font-bold text-stone-900 mb-1">CAFE SIR Yonetici Girisi</h2>
           <p className="text-xs text-stone-500 mb-6">Menuyu duzenlemek icin sifrenizi girin.</p>
@@ -344,8 +459,8 @@ export default function YonetimSayfasi() {
       <header className="bg-stone-900 text-white py-5 px-4 shadow-lg border-b border-stone-800 sticky top-0 z-40  backdrop-blur-sm">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-stone-800 rounded-xl">
-              <Coffee className="w-6 h-6 text-cafe-400" />
+            <div className="p-1.5 bg-stone-950 rounded-full border border-gold-500/80 overflow-hidden shadow-sm flex items-center justify-center">
+              <img src="/logo.png" alt="CAFE SIR Logo" className="w-8 h-8 object-contain" />
             </div>
             <div>
               <h1 className="text-lg font-bold">CAFE SIR</h1>
@@ -822,6 +937,68 @@ export default function YonetimSayfasi() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </section>
+
+        <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
+            <div className="flex items-center space-x-2">
+              <Utensils className="w-5 h-5 text-cafe-500" />
+              <h2 className="text-base font-bold text-stone-900">Masa Yonetimi (Masa Ekle & Cikar)</h2>
+            </div>
+            <span className="text-xs font-semibold text-stone-400 bg-stone-100 px-2.5 py-1 rounded-full">
+              {masalar.length} Masa Kayitli
+            </span>
+          </div>
+
+          <form onSubmit={masaEkle} className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+            <input
+              type="text"
+              value={yeniMasaAd}
+              onChange={(e) => setYeniMasaAd(e.target.value)}
+              placeholder="Masa Adı (orn: Masa 6 veya Teras 3)"
+              required
+              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+            />
+            <select
+              value={yeniMasaBolum}
+              onChange={(e) => setYeniMasaBolum(e.target.value)}
+              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+            >
+              <option value="salon">Salon</option>
+              <option value="bahce">Bahçe</option>
+              <option value="teras">Teras</option>
+              <option value="paket">Paket Servis</option>
+            </select>
+            <button
+              type="submit"
+              className="bg-cafe-600 hover:bg-cafe-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center justify-center space-x-1"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Masa Ekle</span>
+            </button>
+          </form>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {masalar.map((m) => (
+              <div
+                key={m.id}
+                className="flex items-center justify-between p-3 bg-stone-50 rounded-2xl border border-stone-200/80 text-xs"
+              >
+                <div>
+                  <p className="font-extrabold text-stone-900">{m.name}</p>
+                  <p className="text-[10px] text-stone-400 capitalize">{m.section}</p>
+                </div>
+
+                <button
+                  onClick={() => masaSil(m.id)}
+                  className="p-1.5 text-rose-600 hover:bg-rose-100 rounded-xl transition-colors"
+                  title="Masayı Sil"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
           </div>
         </section>
 

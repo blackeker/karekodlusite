@@ -1,15 +1,19 @@
 import { NextResponse } from 'next/server';
 import { posOku, posYaz } from '../../../../lib/posDb';
 
-export async function GET() {
+export async function GET(istek) {
   try {
+    const { searchParams } = new URL(istek.url);
+    const seciliTarih = searchParams.get('tarih');
+
     const pos = await posOku();
     const transactions = pos.transactions || [];
 
-    // Bugünün başlangıcı
-    const bugunStr = new Date().toISOString().split('T')[0];
+    const simdi = new Date();
+    const bugunStr = simdi.toISOString().split('T')[0];
+    const hedefTarih = seciliTarih || bugunStr;
 
-    const bugunkuIslemler = transactions.filter(t => t.timestamp && t.timestamp.startsWith(bugunStr));
+    const hedefIslemler = transactions.filter(t => t.timestamp && t.timestamp.startsWith(hedefTarih));
 
     let nakitToplam = 0;
     let kartToplam = 0;
@@ -18,7 +22,7 @@ export async function GET() {
     let toplamIndirim = 0;
     let urunSatisMiktari = {};
 
-    bugunkuIslemler.forEach(t => {
+    hedefIslemler.forEach(t => {
       const paid = parseFloat(t.totalPaid || 0);
       toplamIndirim += parseFloat(t.discount || 0);
 
@@ -32,7 +36,13 @@ export async function GET() {
         t.items.forEach(item => {
           if (item.status !== 'cancelled') {
             const key = item.name;
-            urunSatisMiktari[key] = (urunSatisMiktari[key] || 0) + (item.quantity || 1);
+            const q = item.quantity || 1;
+            const p = parseFloat(item.price || 0) * q;
+            if (!urunSatisMiktari[key]) {
+              urunSatisMiktari[key] = { count: 0, amount: 0 };
+            }
+            urunSatisMiktari[key].count += q;
+            urunSatisMiktari[key].amount += p;
           }
         });
       }
@@ -40,27 +50,26 @@ export async function GET() {
 
     const toplamCiro = nakitToplam + kartToplam + yemekKartiToplam + veresiyeToplam;
 
-    // En çok satan ilk 5 ürün
-    const cokSatanlar = Object.entries(urunSatisMiktari)
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 5);
+    const urunDetaylari = Object.entries(urunSatisMiktari)
+      .map(([name, data]) => ({ name, count: data.count, amount: data.amount }))
+      .sort((a, b) => b.count - a.count);
 
     return NextResponse.json({
       basarili: true,
       rapor: {
-        tarih: bugunStr,
-        islemSayisi: bugunkuIslemler.length,
+        tarih: hedefTarih,
+        islemSayisi: hedefIslemler.length,
         toplamCiro,
         nakitToplam,
         kartToplam,
         yemekKartiToplam,
         veresiyeToplam,
         toplamIndirim,
-        cokSatanlar,
+        urunDetaylari,
+        cokSatanlar: urunDetaylari.slice(0, 5),
         aktifMasaSayisi: Object.keys(pos.orders || {}).length
       },
-      islemler: bugunkuIslemler,
+      islemler: hedefIslemler,
       zReports: pos.z_reports || []
     });
   } catch (hata) {
@@ -75,11 +84,14 @@ export async function POST(istek) {
     const pos = await posOku();
 
     if (islem === 'z_kapat') {
-      const bugunStr = new Date().toISOString().split('T')[0];
+      const simdi = new Date();
+      const bugunStr = simdi.toISOString().split('T')[0];
       const transactions = pos.transactions || [];
       const bugunkuIslemler = transactions.filter(t => t.timestamp && t.timestamp.startsWith(bugunStr));
 
       let nakit = 0, kart = 0, yemek = 0, veresiye = 0, indirim = 0;
+      let urunSatisMiktari = {};
+
       bugunkuIslemler.forEach(t => {
         const paid = parseFloat(t.totalPaid || 0);
         indirim += parseFloat(t.discount || 0);
@@ -88,12 +100,33 @@ export async function POST(istek) {
         else if (t.paymentType === 'yemek_karti') yemek += paid;
         else if (t.paymentType === 'veresiye') veresiye += paid;
         else nakit += paid;
+
+        if (t.items && Array.isArray(t.items)) {
+          t.items.forEach(item => {
+            if (item.status !== 'cancelled') {
+              const key = item.name;
+              const q = item.quantity || 1;
+              const p = parseFloat(item.price || 0) * q;
+              if (!urunSatisMiktari[key]) {
+                urunSatisMiktari[key] = { count: 0, amount: 0 };
+              }
+              urunSatisMiktari[key].count += q;
+              urunSatisMiktari[key].amount += p;
+            }
+          });
+        }
       });
+
+      const zNo = `Z-${bugunStr.replace(/-/g, '')}-${String((pos.z_reports?.length || 0) + 1).padStart(3, '0')}`;
+      const urunDetaylari = Object.entries(urunSatisMiktari)
+        .map(([name, data]) => ({ name, count: data.count, amount: data.amount }))
+        .sort((a, b) => b.count - a.count);
 
       const zRaporu = {
         id: 'z_' + Date.now(),
+        zNo,
         date: bugunStr,
-        closedAt: new Date().toISOString(),
+        closedAt: simdi.toISOString(),
         totalSales: nakit + kart + yemek + veresiye,
         nakit,
         kart,
@@ -101,7 +134,8 @@ export async function POST(istek) {
         veresiye,
         indirim,
         transactionCount: bugunkuIslemler.length,
-        note: note || 'Gün sonu Z Raporu kapatıldı'
+        itemsBreakdown: urunDetaylari,
+        note: note || 'Gün sonu Z Raporu başarıyla kapatıldı'
       };
 
       if (!pos.z_reports) pos.z_reports = [];
@@ -109,7 +143,7 @@ export async function POST(istek) {
 
       pos.register = {
         status: 'open',
-        openedAt: new Date().toISOString(),
+        openedAt: simdi.toISOString(),
         openingBalance: pos.register?.openingBalance || 1000
       };
 
@@ -122,4 +156,3 @@ export async function POST(istek) {
     return NextResponse.json({ basarili: false, mesaj: 'Sunucu hatası' }, { status: 500 });
   }
 }
-

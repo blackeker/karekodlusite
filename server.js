@@ -17,8 +17,7 @@ app.prepare()
   .then(() => {
     server.listen(port, (err) => {
       if (err) throw err;
-      console.log(`> CAFE SIR Next.js Server is running on port ${port}`);
-      console.log(`> CAFE SIR Express & Next.js Sunucusu ${port} portunda çalışıyor.`);
+      console.log(`> Website aktif : ${port}`);
     });
   })
   .catch((err) => {

@@ -6,7 +6,7 @@ import {
   Coffee, Users, Utensils, CreditCard, DollarSign, Receipt,
   Clock, CheckCircle2, AlertCircle, RefreshCw, ArrowLeftRight,
   Plus, Minus, Trash2, Send, ChevronRight, X, Printer,
-  FileText, Search, Sparkles, Filter, ShieldAlert, Award, ChevronDown
+  FileText, Search, Sparkles, Filter, ShieldAlert, Award, ChevronDown, Calendar
 } from 'lucide-react';
 
 const HAZIR_NOTLAR = ['Az Şekerli', 'Şekersiz', 'Buzlu', 'Buzsuz', 'Sütlü', 'Acısız', 'Tuzsuz', 'Ekstra Sos', 'Paket Olsun'];
@@ -52,7 +52,11 @@ export default function PosSayfasi() {
   const [fisModal, setFisModal] = useState(null);
 
   // Z-Raporu Verileri
+  // Z-Raporu & Geçmiş Günler Verileri
   const [raporVerisi, setRaporVerisi] = useState(null);
+  const [seciliZRaporuModal, setSeciliZRaporuModal] = useState(null);
+  const [seciliTarihRapor, setSeciliTarihRapor] = useState('');
+  const [raporAltSekme, setRaporAltSekme] = useState('bugun'); // bugun, urun_detay, gecmis_z
 
   // Bildirim ve Yüklenme
   const [bildirim, setBildirim] = useState('');
@@ -114,8 +118,11 @@ export default function PosSayfasi() {
   };
 
   const raporYukle = async () => {
+  const raporYukle = async (tarih = '') => {
     try {
       const cev = await fetch('/api/pos/reports');
+      const url = tarih ? `/api/pos/reports?tarih=${tarih}` : '/api/pos/reports';
+      const cev = await fetch(url);
       const veri = await cev.json();
       if (veri.basarili) {
         setRaporVerisi(veri);
@@ -345,9 +352,18 @@ export default function PosSayfasi() {
       const veri = await cev.json();
       if (veri.basarili) {
         bildirimGoster('Z Raporu kapatıldı!');
+        bildirimGoster('Z Raporu başarıyla kapatıldı!');
+        if (veri.zRaporu) {
+          setSeciliZRaporuModal(veri.zRaporu);
+        }
         raporYukle();
+      } else {
+        bildirimGoster(veri.mesaj || 'Z-Raporu kapatılamadı');
       }
     } catch (hata) {}
+    } catch (hata) {
+      bildirimGoster('Bağlantı hatası oluştu');
+    }
   };
 
   // Masa hesapla
@@ -384,10 +400,10 @@ export default function PosSayfasi() {
           <div className="flex items-center space-x-3">
             <button
               onClick={() => yonlendir.push('/admin')}
-              className="p-2 bg-stone-800 hover:bg-stone-700 rounded-xl transition-colors"
+              className="p-1 bg-stone-800 hover:bg-stone-700 rounded-xl transition-colors overflow-hidden border border-stone-700"
               title="Yönetime Dön"
             >
-              <Coffee className="w-6 h-6 text-cafe-400" />
+              <img src="/logo.png" alt="CAFE SIR Logo" className="w-7 h-7 object-contain rounded-lg" />
             </button>
             <div>
               <h1 className="text-base font-extrabold tracking-wide text-white leading-tight">
@@ -500,28 +516,6 @@ export default function PosSayfasi() {
         {/* ==================== 1. MASA HARİTASI SEKME ==================== */}
         {aktifSekme === 'masalar' && (
           <div className="space-y-4">
-            {/* Bölüm Filtreleri */}
-            <div className="flex space-x-2 overflow-x-auto pb-1">
-              {[
-                { id: 'all', label: 'Tüm Masalar' },
-                { id: 'salon', label: 'Salon' },
-                { id: 'bahce', label: 'Bahçe' },
-                { id: 'teras', label: 'Teras' },
-                { id: 'paket', label: 'Paket Servis' }
-              ].map(b => (
-                <button
-                  key={b.id}
-                  onClick={() => setSeciliBolum(b.id)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                    seciliBolum === b.id
-                      ? 'bg-stone-900 text-white shadow-sm'
-                      : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-50'
-                  }`}
-                >
-                  {b.label}
-                </button>
-              ))}
-            </div>
 
             {/* Masalar Izgarası (Grid) */}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
@@ -1064,89 +1058,252 @@ export default function PosSayfasi() {
           </div>
         )}
 
-        {/* ==================== 5. GÜN SONU & Z-RAPORU ==================== */}
+        {/* ==================== 5. GÜN SONU & Z-RAPORU & GEÇMİŞ ARŞİV ==================== */}
         {aktifSekme === 'raporlar' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            {/* Üst Başlık & Tarih Seçici & Z Kapat */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
               <div>
-                <h3 className="font-black text-stone-900 text-lg">Gün Sonu Finansal Özeti & Z-Raporu</h3>
-                <p className="text-xs text-stone-500">Tarih: {raporVerisi?.rapor?.tarih || 'Bugün'}</p>
+                <h3 className="font-black text-stone-900 text-lg flex items-center gap-2">
+                  <Receipt className="w-5 h-5 text-cafe-600" />
+                  Gün Sonu Z-Raporu & Finansal Arşiv
+                </h3>
+                <p className="text-xs text-stone-500 mt-0.5">
+                  Tarih: <strong>{raporVerisi?.rapor?.tarih || 'Bugün'}</strong> | Aktif Masa: {raporVerisi?.rapor?.aktifMasaSayisi || 0}
+                </p>
               </div>
 
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Tarih Seçici */}
+                <div className="flex items-center space-x-1.5 bg-stone-100 p-1.5 rounded-xl border border-stone-200">
+                  <Calendar className="w-4 h-4 text-stone-500 ml-1" />
+                  <input
+                    type="date"
+                    value={seciliTarihRapor}
+                    onChange={(e) => {
+                      setSeciliTarihRapor(e.target.value);
+                      raporYukle(e.target.value);
+                    }}
+                    className="bg-transparent text-xs font-bold text-stone-800 focus:outline-none cursor-pointer"
+                  />
+                  {seciliTarihRapor && (
+                    <button
+                      onClick={() => {
+                        setSeciliTarihRapor('');
+                        raporYukle('');
+                      }}
+                      className="text-[10px] bg-stone-200 hover:bg-stone-300 text-stone-700 px-1.5 py-0.5 rounded"
+                      title="Bugüne Dön"
+                    >
+                      Bugün
+                    </button>
+                  )}
+                </div>
+
+                {/* Z Kapat Butonu */}
+                <button
+                  onClick={zRaporuKapat}
+                  className="flex items-center space-x-1.5 bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-xs font-black shadow-md transition-all active:scale-95"
+                >
+                  <ShieldAlert className="w-4 h-4" />
+                  <span>Günü Kapat & Z-Raporu Al</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Rapor Alt Sekmeleri (Özet, Satılan Ürünler, Geçmiş Z-Raporları) */}
+            <div className="flex border-b border-stone-200 space-x-2">
               <button
-                onClick={zRaporuKapat}
-                className="flex items-center space-x-1.5 bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-xs font-black shadow-md transition-all active:scale-95"
+                onClick={() => setRaporAltSekme('bugun')}
+                className={`pb-2.5 px-4 text-xs font-black transition-colors border-b-2 ${
+                  raporAltSekme === 'bugun'
+                    ? 'border-cafe-600 text-cafe-700'
+                    : 'border-transparent text-stone-400 hover:text-stone-700'
+                }`}
               >
-                <ShieldAlert className="w-4 h-4" />
-                <span>Günü Kapat & Z-Raporu Al</span>
+                📊 Günlük Finans Özet
+              </button>
+              <button
+                onClick={() => setRaporAltSekme('urun_detay')}
+                className={`pb-2.5 px-4 text-xs font-black transition-colors border-b-2 ${
+                  raporAltSekme === 'urun_detay'
+                    ? 'border-cafe-600 text-cafe-700'
+                    : 'border-transparent text-stone-400 hover:text-stone-700'
+                }`}
+              >
+                ☕ Satılan Ürün Detayları
+              </button>
+              <button
+                onClick={() => setRaporAltSekme('gecmis_z')}
+                className={`pb-2.5 px-4 text-xs font-black transition-colors border-b-2 ${
+                  raporAltSekme === 'gecmis_z'
+                    ? 'border-cafe-600 text-cafe-700'
+                    : 'border-transparent text-stone-400 hover:text-stone-700'
+                }`}
+              >
+                🗂️ Geçmiş Z-Raporları ({raporVerisi?.zReports?.length || 0})
               </button>
             </div>
 
-            {/* Ciro Kartları */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                <span className="text-[11px] font-bold text-stone-400">Toplam Ciro</span>
-                <p className="text-2xl font-black text-emerald-600 mt-1">
-                  {raporVerisi?.rapor?.toplamCiro || 0} TL
-                </p>
+            {/* 1. SEKMELİ İÇERİK: Günlük Özet */}
+            {raporAltSekme === 'bugun' && (
+              <div className="space-y-6">
+                {/* Ciro Kartları */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+                    <span className="text-[11px] font-bold text-stone-400">Toplam Ciro</span>
+                    <p className="text-2xl font-black text-emerald-600 mt-1">
+                      {raporVerisi?.rapor?.toplamCiro || 0} TL
+                    </p>
+                  </div>
+                  <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+                    <span className="text-[11px] font-bold text-stone-400">Nakit Tahsilat</span>
+                    <p className="text-2xl font-black text-stone-900 mt-1">
+                      {raporVerisi?.rapor?.nakitToplam || 0} TL
+                    </p>
+                  </div>
+                  <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+                    <span className="text-[11px] font-bold text-stone-400">Kredi Kartı</span>
+                    <p className="text-2xl font-black text-blue-600 mt-1">
+                      {raporVerisi?.rapor?.kartToplam || 0} TL
+                    </p>
+                  </div>
+                  <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+                    <span className="text-[11px] font-bold text-stone-400">Yemek Kartı / Veresiye</span>
+                    <p className="text-2xl font-black text-purple-600 mt-1">
+                      {(raporVerisi?.rapor?.yemekKartiToplam || 0) + (raporVerisi?.rapor?.veresiyeToplam || 0)} TL
+                    </p>
+                  </div>
+                </div>
+
+                {/* Ödeme İşlemleri Tablosu */}
+                <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm space-y-3">
+                  <h4 className="font-extrabold text-stone-900 text-sm">
+                    Ödeme İşlemleri ({raporVerisi?.islemler?.length || 0})
+                  </h4>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="bg-stone-50 border-b border-stone-200 text-stone-500">
+                          <th className="p-2.5">Saat</th>
+                          <th className="p-2.5">Masa</th>
+                          <th className="p-2.5">Garson</th>
+                          <th className="p-2.5">Ödeme Yöntemi</th>
+                          <th className="p-2.5 text-right">Tutar</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-stone-100">
+                        {(raporVerisi?.islemler || []).map(t => (
+                          <tr key={t.id} className="hover:bg-stone-50">
+                            <td className="p-2.5 font-semibold text-stone-600">
+                              {t.timestamp ? new Date(t.timestamp).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '-'}
+                            </td>
+                            <td className="p-2.5 font-bold text-stone-900">{t.tableName}</td>
+                            <td className="p-2.5 text-stone-600">{t.waiterName}</td>
+                            <td className="p-2.5 capitalize font-semibold text-cafe-700">{t.paymentType?.replace('_', ' ')}</td>
+                            <td className="p-2.5 font-black text-right text-emerald-600">{t.totalPaid} TL</td>
+                          </tr>
+                        ))}
+                        {(!raporVerisi?.islemler || raporVerisi.islemler.length === 0) && (
+                          <tr>
+                            <td colSpan={5} className="p-6 text-center text-stone-400">Bu tarihe ait henüz bir işlem kaydı yok.</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
+            )}
 
-              <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                <span className="text-[11px] font-bold text-stone-400">Nakit Tahsilat</span>
-                <p className="text-2xl font-black text-stone-900 mt-1">
-                  {raporVerisi?.rapor?.nakitToplam || 0} TL
-                </p>
-              </div>
-
-              <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                <span className="text-[11px] font-bold text-stone-400">Kredi Kartı</span>
-                <p className="text-2xl font-black text-blue-600 mt-1">
-                  {raporVerisi?.rapor?.kartToplam || 0} TL
-                </p>
-              </div>
-
-              <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                <span className="text-[11px] font-bold text-stone-400">Yemek Kartı / Veresiye</span>
-                <p className="text-2xl font-black text-purple-600 mt-1">
-                  {(raporVerisi?.rapor?.yemekKartiToplam || 0) + (raporVerisi?.rapor?.veresiyeToplam || 0)} TL
-                </p>
-              </div>
-            </div>
-
-            {/* İşlem Geçmişi Tablosu */}
-            <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm space-y-3">
-              <h4 className="font-extrabold text-stone-900 text-sm">Bugünkü Ödeme İşlemleri ({raporVerisi?.islemler?.length || 0})</h4>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="bg-stone-50 border-b border-stone-200 text-stone-500">
-                      <th className="p-2.5">Saat</th>
-                      <th className="p-2.5">Masa</th>
-                      <th className="p-2.5">Garson</th>
-                      <th className="p-2.5">Ödeme Yöntemi</th>
-                      <th className="p-2.5 text-right">Tutar</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-stone-100">
-                    {(raporVerisi?.islemler || []).map(t => (
-                      <tr key={t.id} className="hover:bg-stone-50">
-                        <td className="p-2.5 font-semibold text-stone-600">
-                          {t.timestamp ? new Date(t.timestamp).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '-'}
-                        </td>
-                        <td className="p-2.5 font-bold text-stone-900">{t.tableName}</td>
-                        <td className="p-2.5 text-stone-600">{t.waiterName}</td>
-                        <td className="p-2.5 capitalize font-semibold text-cafe-700">{t.paymentType.replace('_', ' ')}</td>
-                        <td className="p-2.5 font-black text-right text-emerald-600">{t.totalPaid} TL</td>
+            {/* 2. SEKMELİ İÇERİK: Satılan Ürün Detayları */}
+            {raporAltSekme === 'urun_detay' && (
+              <div className="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm space-y-4">
+                <h4 className="font-extrabold text-stone-900 text-sm">Seçilen Tarihte Satılan Ürün Miktarları</h4>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-stone-50 border-b border-stone-200 text-stone-500">
+                        <th className="p-2.5">Ürün Adı</th>
+                        <th className="p-2.5 text-center">Satış Adedi</th>
+                        <th className="p-2.5 text-right">Elde Edilen Tutar</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-stone-100">
+                      {(raporVerisi?.rapor?.urunDetaylari || []).map((u, i) => (
+                        <tr key={i} className="hover:bg-stone-50">
+                          <td className="p-2.5 font-bold text-stone-900">{u.name}</td>
+                          <td className="p-2.5 text-center font-black text-stone-700">{u.count} Adet</td>
+                          <td className="p-2.5 text-right font-black text-emerald-600">{u.amount} TL</td>
+                        </tr>
+                      ))}
+                      {(!raporVerisi?.rapor?.urunDetaylari || raporVerisi.rapor.urunDetaylari.length === 0) && (
+                        <tr>
+                          <td colSpan={3} className="p-6 text-center text-stone-400">Ürün satış verisi bulunamadı.</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
+            )}
+
+            {/* 3. SEKMELİ İÇERİK: Geçmiş Z-Raporları Arşivi */}
+            {raporAltSekme === 'gecmis_z' && (
+              <div className="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm space-y-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-extrabold text-stone-900 text-sm">Arşivlenmiş Tüm Z-Raporları</h4>
+                  <span className="text-xs text-stone-400">Toplam {raporVerisi?.zReports?.length || 0} Gün Kapanışı</span>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-stone-50 border-b border-stone-200 text-stone-500">
+                        <th className="p-2.5">Z-No</th>
+                        <th className="p-2.5">Kapanış Tarihi</th>
+                        <th className="p-2.5">Toplam Ciro</th>
+                        <th className="p-2.5">Nakit</th>
+                        <th className="p-2.5">Kredi Kartı</th>
+                        <th className="p-2.5">İşlem Adedi</th>
+                        <th className="p-2.5 text-right">İşlem</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-stone-100">
+                      {(raporVerisi?.zReports || []).map((z) => (
+                        <tr key={z.id} className="hover:bg-stone-50">
+                          <td className="p-2.5 font-mono font-bold text-rose-600">{z.zNo || z.id}</td>
+                          <td className="p-2.5 text-stone-700 font-semibold">
+                            {z.date} ({new Date(z.closedAt || z.id).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })})
+                          </td>
+                          <td className="p-2.5 font-black text-emerald-600">{z.totalSales || 0} TL</td>
+                          <td className="p-2.5 font-medium text-stone-700">{z.nakit || 0} TL</td>
+                          <td className="p-2.5 font-medium text-blue-600">{z.kart || 0} TL</td>
+                          <td className="p-2.5 font-bold text-stone-600">{z.transactionCount || 0} Fiş</td>
+                          <td className="p-2.5 text-right">
+                            <button
+                              onClick={() => setSeciliZRaporuModal(z)}
+                              className="flex items-center space-x-1 ml-auto bg-stone-900 hover:bg-black text-white px-3 py-1.5 rounded-lg font-bold text-[11px] transition-all"
+                            >
+                              <Printer className="w-3.5 h-3.5 text-amber-400" />
+                              <span>Fiş Gör / Yazdır</span>
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                      {(!raporVerisi?.zReports || raporVerisi.zReports.length === 0) && (
+                        <tr>
+                          <td colSpan={7} className="p-8 text-center text-stone-400">Henüz arşivlenmiş bir Z-Raporu yok. "Günü Kapat & Z-Raporu Al" butonuyla ilk gün sonunuzu yapabilirsiniz.</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </div>
         )}
-
       </main>
 
       {/* ==================== MODALLAR ==================== */}
@@ -1260,7 +1417,82 @@ export default function PosSayfasi() {
           </div>
         </div>
       )}
+
+      {/* 4. Termal Z-Raporu Fiş Modal */}
+      {seciliZRaporuModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl p-6 max-w-sm w-full text-stone-900 font-mono text-xs shadow-2xl space-y-3">
+            <div className="text-center pb-2 border-b border-dashed border-stone-400 space-y-1">
+              <h3 className="font-black text-base tracking-widest uppercase">CAFE SIR</h3>
+              <p className="text-[11px] font-bold text-rose-600 uppercase tracking-wide">GÜN SONU Z-RAPORU</p>
+              <p className="text-[10px] text-stone-500 font-bold">{seciliZRaporuModal.zNo || seciliZRaporuModal.id}</p>
+              <p className="text-[9px] text-stone-400">Tarih: {seciliZRaporuModal.date} | {new Date(seciliZRaporuModal.closedAt || Date.now()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</p>
+            </div>
+
+            <div className="space-y-1.5 py-2 border-b border-dashed border-stone-300">
+              <div className="flex justify-between font-black text-sm">
+                <span>TOPLAM CİRO:</span>
+                <span className="text-emerald-600">{seciliZRaporuModal.totalSales || 0} TL</span>
+              </div>
+              <div className="flex justify-between pt-1">
+                <span>Nakit Tahsilat:</span>
+                <span className="font-bold">{seciliZRaporuModal.nakit || 0} TL</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Kredi Kartı:</span>
+                <span className="font-bold text-blue-600">{seciliZRaporuModal.kart || 0} TL</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Yemek K. / Veresiye:</span>
+                <span className="font-bold text-purple-600">{(seciliZRaporuModal.yemek || 0) + (seciliZRaporuModal.veresiye || 0)} TL</span>
+              </div>
+              {seciliZRaporuModal.indirim > 0 && (
+                <div className="flex justify-between text-rose-600 font-bold">
+                  <span>Toplam İndirim:</span>
+                  <span>-{seciliZRaporuModal.indirim} TL</span>
+                </div>
+              )}
+              <div className="flex justify-between text-stone-500 pt-1">
+                <span>Toplam Fiş Sayısı:</span>
+                <span className="font-bold">{seciliZRaporuModal.transactionCount || 0} İşlem</span>
+              </div>
+            </div>
+
+            {/* Satılan Ürünler Listesi */}
+            {seciliZRaporuModal.itemsBreakdown && seciliZRaporuModal.itemsBreakdown.length > 0 && (
+              <div className="py-2 border-b border-dashed border-stone-300 space-y-1">
+                <p className="font-bold text-[10px] text-stone-700 uppercase">SATILAN ÜRÜNLER:</p>
+                {seciliZRaporuModal.itemsBreakdown.map((item, idx) => (
+                  <div key={idx} className="flex justify-between text-[11px]">
+                    <span>{item.count}x {item.name}</span>
+                    <span>{item.amount || 0} TL</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {seciliZRaporuModal.note && (
+              <p className="text-[10px] text-stone-500 italic text-center pt-1">{seciliZRaporuModal.note}</p>
+            )}
+
+            <div className="pt-2 flex space-x-2 no-print">
+              <button
+                onClick={() => setSeciliZRaporuModal(null)}
+                className="flex-1 py-2.5 bg-stone-200 hover:bg-stone-300 font-bold rounded-xl text-stone-800 text-xs"
+              >
+                Kapat
+              </button>
+              <button
+                onClick={() => window.print()}
+                className="flex-1 py-2.5 bg-cafe-600 hover:bg-cafe-700 text-white font-black rounded-xl text-xs flex items-center justify-center space-x-1"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Yazdır</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-

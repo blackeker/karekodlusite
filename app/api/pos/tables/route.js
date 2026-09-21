@@ -18,7 +18,7 @@ export async function GET() {
 export async function POST(istek) {
   try {
     const govde = await istek.json();
-    const { islem, kaynakMasaId, hedefMasaId, yeniMasa } = govde;
+    const { islem, kaynakMasaId, hedefMasaId, yeniMasa, masaId, duzenlenenMasa } = govde;
     const pos = await posOku();
 
     if (islem === 'tasima') {
@@ -75,9 +75,44 @@ export async function POST(istek) {
         status: 'empty',
         total: 0
       };
+      if (!pos.tables) pos.tables = [];
       pos.tables.push(masaObj);
       await posYaz(pos);
       return NextResponse.json({ basarili: true, mesaj: 'Masa eklendi', tables: pos.tables });
+    }
+
+    if (islem === 'masa_sil') {
+      if (!masaId) {
+        return NextResponse.json({ basarili: false, mesaj: 'Silinecek masa ID gerekli' }, { status: 400 });
+      }
+
+      if (pos.orders && pos.orders[masaId]) {
+        return NextResponse.json({ basarili: false, mesaj: 'Aktif adisyonu olan masa silinemez' }, { status: 400 });
+      }
+
+      pos.tables = (pos.tables || []).filter(t => t.id !== masaId);
+      await posYaz(pos);
+      return NextResponse.json({ basarili: true, mesaj: 'Masa silindi', tables: pos.tables });
+    }
+
+    if (islem === 'masa_duzenle') {
+      if (!duzenlenenMasa || !duzenlenenMasa.id) {
+        return NextResponse.json({ basarili: false, mesaj: 'Masa bilgisi eksik' }, { status: 400 });
+      }
+
+      pos.tables = (pos.tables || []).map(t => {
+        if (t.id === duzenlenenMasa.id) {
+          return {
+            ...t,
+            name: duzenlenenMasa.name || t.name,
+            section: duzenlenenMasa.section || t.section
+          };
+        }
+        return t;
+      });
+
+      await posYaz(pos);
+      return NextResponse.json({ basarili: true, mesaj: 'Masa güncellendi', tables: pos.tables });
     }
 
     return NextResponse.json({ basarili: false, mesaj: 'Geçersiz işlem' }, { status: 400 });
