@@ -15,8 +15,8 @@ const GARSONLAR = ['Ahmet (Garson)', 'Mehmet (Garson)', 'Ayşe (Garson)', 'Kasa 
 export default function PosSayfasi() {
   const yonlendir = useRouter();
 
-  // State'ler
-  const [aktifSekme, setAktifSekme] = useState('masalar'); // masalar, adisyon, kasa, mutfak, raporlar
+  
+  const [aktifSekme, setAktifSekme] = useState('masalar'); 
   const [garsonlarListesi, setGarsonlarListesi] = useState(GARSONLAR.map(name => ({ id: name, name })));
   const [seciliGarson, setSeciliGarson] = useState(GARSONLAR[0]);
 
@@ -27,20 +27,20 @@ export default function PosSayfasi() {
   const [seciliMasa, setSeciliMasa] = useState(null);
   const [seciliKategori, setSeciliKategori] = useState('all');
   const [aramaMetni, setAramaMetni] = useState('');
-  const [seciliBolum, setSeciliBolum] = useState('all'); // all, salon, bahce, teras, paket
+  const [seciliBolum, setSeciliBolum] = useState('all'); 
 
-  // Sepet / Geçici Adisyon Sipariş Durumu
+  
   const [taslakKalemler, setTaslakKalemler] = useState([]);
   const [adisyonNotu, setAdisyonNotu] = useState('');
-  const [gosterNotModal, setGosterNotModal] = useState(null); // kalemin uniqueId'si
+  const [gosterNotModal, setGosterNotModal] = useState(null); 
 
-  // Masa Taşıma / Birleştirme
+  
   const [tasimaModal, setTasimaModal] = useState(false);
   const [hedefMasaId, setHedefMasaId] = useState('');
 
-  // Kasa / Ödeme Modal
+  
   const [odemeModal, setOdemeModal] = useState(false);
-  const [odemeTuru, setOdemeTuru] = useState('nakit'); // nakit, kredi_karti, yemek_karti, veresiye
+  const [odemeTuru, setOdemeTuru] = useState('nakit'); 
   const [verilenNakit, setVerilenNakit] = useState('');
   const [indirimTutar, setIndirimTutar] = useState(0);
   const [indirimNot, setIndirimNot] = useState('');
@@ -48,28 +48,28 @@ export default function PosSayfasi() {
   const [parcaliTutar, setParcaliTutar] = useState('');
   const [isParcali, setIsParcali] = useState(false);
 
-  // Fiş / Yazdır Modal
+  
   const [fisModal, setFisModal] = useState(null);
 
-  // Z-Raporu Verileri
-  // Z-Raporu & Geçmiş Günler Verileri
+  
+  
   const [raporVerisi, setRaporVerisi] = useState(null);
   const [seciliZRaporuModal, setSeciliZRaporuModal] = useState(null);
   const [seciliTarihRapor, setSeciliTarihRapor] = useState('');
-  const [raporAltSekme, setRaporAltSekme] = useState('bugun'); // bugun, urun_detay, gecmis_z
+  const [raporAltSekme, setRaporAltSekme] = useState('bugun'); 
 
-  // Bildirim ve Yüklenme
+  
   const [bildirim, setBildirim] = useState('');
   const [yukleniyor, setYukleniyor] = useState(false);
 
-  // Otomatik Yenileme
+  
   useEffect(() => {
     veriYukle();
     menuYukle();
     garsonlarıYukle();
     const timer = setInterval(() => {
       posVerileriYukle();
-    }, 4000); // 4 saniyede bir eşitle
+    }, 4000); 
     return () => clearInterval(timer);
   }, []);
 
@@ -128,7 +128,7 @@ export default function PosSayfasi() {
     } catch (hata) {}
   };
 
-  // Masa Seç ve Adisyon Aç
+  
   const masaSec = (masa) => {
     setSeciliMasa(masa);
     const mevcutOrder = orders[masa.id];
@@ -142,7 +142,7 @@ export default function PosSayfasi() {
     setAktifSekme('adisyon');
   };
 
-  // Sepete Ürün Ekle
+  
   const urunSepeteEkle = (urun) => {
     setTaslakKalemler(onceki => {
       const varIdx = onceki.findIndex(i => i.id === urun.id && !i.note);
@@ -188,7 +188,7 @@ export default function PosSayfasi() {
     setGosterNotModal(null);
   };
 
-  // Siparişi Mutfağa / Veritabanına Gönder
+  
   const siparisMutfigaGonder = async () => {
     if (!seciliMasa) return;
     if (taslakKalemler.length === 0) {
@@ -225,7 +225,7 @@ export default function PosSayfasi() {
     }
   };
 
-  // Adisyondan Kalem İptal Et (Garson/Kasa yetkisi)
+  
   const kalemiIptalEt = async (uniqueId) => {
     if (!seciliMasa) return;
     const sebep = prompt('İptal sebebi (opsiyonel):', 'Müşteri vazgeçti');
@@ -251,7 +251,7 @@ export default function PosSayfasi() {
     } catch (hata) {}
   };
 
-  // Masa Taşıma / Birleştirme
+  
   const masaTasiBirles = async () => {
     if (!seciliMasa || !hedefMasaId) return;
     try {
@@ -277,7 +277,7 @@ export default function PosSayfasi() {
     } catch (hata) {}
   };
 
-  // Mutfak Durum Güncelle
+  
   const mutfakDurumGuncelle = async (tableId, itemId, yeniDurum) => {
     try {
       const cev = await fetch('/api/pos/orders', {
@@ -298,7 +298,7 @@ export default function PosSayfasi() {
     } catch (hata) {}
   };
 
-  // Ödeme Al & Hesabı Kapat
+  
   const odemeAl = async () => {
     if (!seciliMasa) return;
     const mevcutOrder = orders[seciliMasa.id];
@@ -338,7 +338,7 @@ export default function PosSayfasi() {
     }
   };
 
-  // Z-Raporu Kapat
+  
   const zRaporuKapat = async () => {
     if (!confirm('Gün sonu yapılıp Z-Raporu kapatılsın mı? Bu işlem bugünkü kasa devrini arşivler.')) return;
     try {
@@ -362,19 +362,23 @@ export default function PosSayfasi() {
     }
   };
 
-  // Masa hesapla
+  
   const aktifOrder = seciliMasa ? orders[seciliMasa.id] : null;
   const araToplam = (aktifOrder?.subtotal || 0) + taslakKalemler.reduce((acc, i) => acc + (i.price * i.quantity), 0);
   const geneltoplam = Math.max(0, araToplam - indirimTutar);
 
-  // Süzülen ürünler
+  
   const suzulenUrunler = (menuVerisi?.items || []).filter(u => {
     const katEsit = seciliKategori === 'all' || u.category === seciliKategori;
-    const aramaEsit = u.name.toLowerCase().includes(aramaMetni.toLowerCase());
-    return katEsit && aramaEsit;
+    if (!katEsit) return false;
+    if (!aramaMetni) return true;
+    const q = aramaMetni.toLocaleLowerCase('tr-TR').trim();
+    const isimMatch = (u.name || '').toLocaleLowerCase('tr-TR').includes(q);
+    const tagMatch = (u.tags || []).some(t => t.toLocaleLowerCase('tr-TR').includes(q));
+    return isimMatch || tagMatch;
   });
 
-  // Masalar Süzme
+  
   const suzulenMasalar = masalar.filter(m => {
     if (seciliBolum === 'all') return true;
     return m.section === seciliBolum;
@@ -382,7 +386,7 @@ export default function PosSayfasi() {
 
   return (
     <div className="min-h-screen bg-stone-100 flex flex-col font-sans select-none pb-12">
-      {/* Toast Bildirimi */}
+      {}
       {bildirim && (
         <div className="fixed bottom-6 right-6 z-50 bg-stone-900 text-white px-5 py-3 rounded-2xl text-xs font-bold shadow-2xl flex items-center space-x-2 border border-stone-800 animate-bounce">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -390,7 +394,7 @@ export default function PosSayfasi() {
         </div>
       )}
 
-      {/* Üst Header */}
+      {}
       <header className="bg-stone-900 text-stone-100 py-3 px-4 shadow-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-3">
@@ -409,7 +413,7 @@ export default function PosSayfasi() {
             </div>
           </div>
 
-          {/* Garson Değiştirici & Yenile */}
+          {}
           <div className="flex items-center space-x-2">
             <div className="relative">
               <select
@@ -435,7 +439,7 @@ export default function PosSayfasi() {
         </div>
       </header>
 
-      {/* Sekme Gezinme Çubuğu */}
+      {}
       <nav className="bg-white border-b border-stone-200 sticky top-12 z-30 shadow-sm">
         <div className="max-w-7xl mx-auto flex overflow-x-auto no-scrollbar">
           <button
@@ -506,14 +510,14 @@ export default function PosSayfasi() {
         </div>
       </nav>
 
-      {/* İçerik Alanı */}
+      {}
       <main className="max-w-7xl mx-auto w-full p-4 flex-1">
 
-        {/* ==================== 1. MASA HARİTASI SEKME ==================== */}
+        {}
         {aktifSekme === 'masalar' && (
           <div className="space-y-4">
 
-            {/* Masalar Izgarası (Grid) */}
+            {}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
               {suzulenMasalar.map(m => {
                 const isDolu = m.status === 'occupied';
@@ -569,13 +573,13 @@ export default function PosSayfasi() {
           </div>
         )}
 
-        {/* ==================== 2. ADİSYON SİPARİŞ ERKAN ==================== */}
+        {}
         {aktifSekme === 'adisyon' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             
-            {/* Sol Panel: Ürün Kataloğu ve Kategori Çipleri (lg:col-span-7) */}
+            {}
             <div className="lg:col-span-7 space-y-3">
-              {/* Masa Seçici ve Masa Taşı Butonu */}
+              {}
               <div className="bg-white rounded-2xl p-3 border border-stone-200 flex items-center justify-between shadow-sm">
                 <div className="flex items-center space-x-2">
                   <span className="text-xs font-bold text-stone-500">Masa:</span>
@@ -606,7 +610,7 @@ export default function PosSayfasi() {
                 )}
               </div>
 
-              {/* Kategori Çipleri ve Arama */}
+              {}
               <div className="bg-white rounded-2xl p-3 border border-stone-200 shadow-sm space-y-2">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
@@ -647,7 +651,7 @@ export default function PosSayfasi() {
                 </div>
               </div>
 
-              {/* Ürün Listesi Grid */}
+              {}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[520px] overflow-y-auto pr-1">
                 {suzulenUrunler.map(u => (
                   <button
@@ -671,7 +675,7 @@ export default function PosSayfasi() {
               </div>
             </div>
 
-            {/* Sağ Panel: Aktif Adisyon & Sepet (lg:col-span-5) */}
+            {}
             <div className="lg:col-span-5 bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex flex-col justify-between min-h-[580px]">
               <div>
                 <div className="flex items-center justify-between pb-3 border-b border-stone-200">
@@ -692,7 +696,7 @@ export default function PosSayfasi() {
                   )}
                 </div>
 
-                {/* Kayıtlı Sipariş Kalemleri */}
+                {}
                 {aktifOrder && (
                   <div className="mt-3 space-y-2">
                     <h4 className="text-[11px] font-extrabold text-stone-400 uppercase tracking-wider">
@@ -737,7 +741,7 @@ export default function PosSayfasi() {
                   </div>
                 )}
 
-                {/* Henüz Gönderilmemiş Taslak Kalemler */}
+                {}
                 <div className="mt-4">
                   <h4 className="text-[11px] font-extrabold text-cafe-600 uppercase tracking-wider mb-2">
                     Yeni Eklenecek Kalemler ({taslakKalemler.length})
@@ -757,7 +761,7 @@ export default function PosSayfasi() {
                           </div>
 
                           <div className="flex items-center justify-between pt-1">
-                            {/* Adet Butonları */}
+                            {}
                             <div className="flex items-center space-x-1.5 bg-white rounded-lg border border-stone-200 px-1 py-0.5">
                               <button
                                 onClick={() => sepettedenMiktarDegistir(item.uniqueId, -1)}
@@ -774,7 +778,7 @@ export default function PosSayfasi() {
                               </button>
                             </div>
 
-                            {/* Not Butonu */}
+                            {}
                             <button
                               onClick={() => setGosterNotModal(item.uniqueId)}
                               className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-1 rounded-lg border border-amber-200"
@@ -789,7 +793,7 @@ export default function PosSayfasi() {
                 </div>
               </div>
 
-              {/* Alt Butonlar & Mutfağa Gönder */}
+              {}
               <div className="pt-4 border-t border-stone-200 space-y-3 mt-4">
                 <div className="flex items-center justify-between text-base font-black text-stone-900">
                   <span>Toplam Adisyon Tutarı:</span>
@@ -822,11 +826,11 @@ export default function PosSayfasi() {
           </div>
         )}
 
-        {/* ==================== 3. KASA & HESAP KAPATMA ==================== */}
+        {}
         {aktifSekme === 'kasa' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             
-            {/* Sol Panel: Açık Hesaplar Listesi */}
+            {}
             <div className="lg:col-span-5 bg-white rounded-2xl p-4 border border-stone-200 shadow-sm space-y-3">
               <h3 className="font-black text-stone-900 text-sm flex items-center space-x-2">
                 <Receipt className="w-4 h-4 text-cafe-600" />
@@ -869,7 +873,7 @@ export default function PosSayfasi() {
               </div>
             </div>
 
-            {/* Sağ Panel: Seçili Adisyon Detayı & Ödeme Al Paneli */}
+            {}
             <div className="lg:col-span-7 bg-white rounded-2xl p-5 border border-stone-200 shadow-sm flex flex-col justify-between min-h-[520px]">
               {seciliMasa && orders[seciliMasa.id] ? (
                 <div>
@@ -888,7 +892,7 @@ export default function PosSayfasi() {
                     </button>
                   </div>
 
-                  {/* Ürün Listesi */}
+                  {}
                   <div className="space-y-2 max-h-60 overflow-y-auto mb-4">
                     {orders[seciliMasa.id].items.map(item => (
                       <div key={item.uniqueId} className="flex items-center justify-between p-2 bg-stone-50 rounded-xl text-xs border border-stone-100">
@@ -898,7 +902,7 @@ export default function PosSayfasi() {
                     ))}
                   </div>
 
-                  {/* İndirim ve İkram Seçeneği */}
+                  {}
                   <div className="bg-stone-50 p-3 rounded-xl border border-stone-200 space-y-2 mb-4">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-stone-700">İndirim / İkram Uygula (TL):</span>
@@ -912,15 +916,13 @@ export default function PosSayfasi() {
                     </div>
                   </div>
 
-                  {/* Ödeme Türü Seçimi */}
+                  {}
                   <div className="space-y-2">
                     <label className="block text-xs font-bold text-stone-700">Ödeme Yöntemi Seçin:</label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div className="grid grid-cols-2 gap-2">
                       {[
                         { id: 'nakit', label: '💵 Nakit' },
-                        { id: 'kredi_karti', label: '💳 Kredi Kartı' },
-                        { id: 'yemek_karti', label: '🎫 Yemek Kartı' },
-                        { id: 'veresiye', label: '📖 Veresiye / Cari' }
+                        { id: 'kredi_karti', label: '💳 Kredi Kartı' }
                       ].map(t => (
                         <button
                           key={t.id}
@@ -937,7 +939,7 @@ export default function PosSayfasi() {
                     </div>
                   </div>
 
-                  {/* Nakit Para Üstü Hesaplayıcı */}
+                  {}
                   {odemeTuru === 'nakit' && (
                     <div className="mt-3 p-3 bg-amber-50/70 border border-amber-200 rounded-xl flex items-center justify-between text-xs">
                       <div>
@@ -968,7 +970,7 @@ export default function PosSayfasi() {
                 </div>
               )}
 
-              {/* Alt Tutar ve Ödemeyi Tamamla Butonu */}
+              {}
               {seciliMasa && orders[seciliMasa.id] && (
                 <div className="pt-4 border-t border-stone-200 space-y-3 mt-4">
                   <div className="flex items-center justify-between text-base font-black text-stone-900">
@@ -990,7 +992,7 @@ export default function PosSayfasi() {
           </div>
         )}
 
-        {/* ==================== 4. MUTFAK EKRANI (KDS) ==================== */}
+        {}
         {aktifSekme === 'mutfak' && (
           <div className="space-y-4">
             <h3 className="font-black text-stone-900 text-base">Mutfak & Bar Sipariş Takip Ekranı</h3>
@@ -1054,10 +1056,10 @@ export default function PosSayfasi() {
           </div>
         )}
 
-        {/* ==================== 5. GÜN SONU & Z-RAPORU & GEÇMİŞ ARŞİV ==================== */}
+        {}
         {aktifSekme === 'raporlar' && (
           <div className="space-y-6">
-            {/* Üst Başlık & Tarih Seçici & Z Kapat */}
+            {}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
               <div>
                 <h3 className="font-black text-stone-900 text-lg flex items-center gap-2">
@@ -1070,7 +1072,7 @@ export default function PosSayfasi() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                {/* Tarih Seçici */}
+                {}
                 <div className="flex items-center space-x-1.5 bg-stone-100 p-1.5 rounded-xl border border-stone-200">
                   <Calendar className="w-4 h-4 text-stone-500 ml-1" />
                   <input
@@ -1096,7 +1098,7 @@ export default function PosSayfasi() {
                   )}
                 </div>
 
-                {/* Z Kapat Butonu */}
+                {}
                 <button
                   onClick={zRaporuKapat}
                   className="flex items-center space-x-1.5 bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-xs font-black shadow-md transition-all active:scale-95"
@@ -1107,7 +1109,7 @@ export default function PosSayfasi() {
               </div>
             </div>
 
-            {/* Rapor Alt Sekmeleri (Özet, Satılan Ürünler, Geçmiş Z-Raporları) */}
+            {}
             <div className="flex border-b border-stone-200 space-x-2">
               <button
                 onClick={() => setRaporAltSekme('bugun')}
@@ -1141,11 +1143,11 @@ export default function PosSayfasi() {
               </button>
             </div>
 
-            {/* 1. SEKMELİ İÇERİK: Günlük Özet */}
+            {}
             {raporAltSekme === 'bugun' && (
               <div className="space-y-6">
-                {/* Ciro Kartları */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
                     <span className="text-[11px] font-bold text-stone-400">Toplam Ciro</span>
                     <p className="text-2xl font-black text-emerald-600 mt-1">
@@ -1161,18 +1163,12 @@ export default function PosSayfasi() {
                   <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
                     <span className="text-[11px] font-bold text-stone-400">Kredi Kartı</span>
                     <p className="text-2xl font-black text-blue-600 mt-1">
-                      {raporVerisi?.rapor?.kartToplam || 0} TL
-                    </p>
-                  </div>
-                  <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                    <span className="text-[11px] font-bold text-stone-400">Yemek Kartı / Veresiye</span>
-                    <p className="text-2xl font-black text-purple-600 mt-1">
-                      {(raporVerisi?.rapor?.yemekKartiToplam || 0) + (raporVerisi?.rapor?.veresiyeToplam || 0)} TL
+                      {(raporVerisi?.rapor?.kartToplam || 0) + (raporVerisi?.rapor?.yemekKartiToplam || 0) + (raporVerisi?.rapor?.veresiyeToplam || 0)} TL
                     </p>
                   </div>
                 </div>
 
-                {/* Ödeme İşlemleri Tablosu */}
+                {}
                 <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm space-y-3">
                   <h4 className="font-extrabold text-stone-900 text-sm">
                     Ödeme İşlemleri ({raporVerisi?.islemler?.length || 0})
@@ -1213,7 +1209,7 @@ export default function PosSayfasi() {
               </div>
             )}
 
-            {/* 2. SEKMELİ İÇERİK: Satılan Ürün Detayları */}
+            {}
             {raporAltSekme === 'urun_detay' && (
               <div className="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm space-y-4">
                 <h4 className="font-extrabold text-stone-900 text-sm">Seçilen Tarihte Satılan Ürün Miktarları</h4>
@@ -1245,7 +1241,7 @@ export default function PosSayfasi() {
               </div>
             )}
 
-            {/* 3. SEKMELİ İÇERİK: Geçmiş Z-Raporları Arşivi */}
+            {}
             {raporAltSekme === 'gecmis_z' && (
               <div className="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm space-y-4">
                 <div className="flex items-center justify-between">
@@ -1302,9 +1298,9 @@ export default function PosSayfasi() {
         )}
       </main>
 
-      {/* ==================== MODALLAR ==================== */}
+      {}
 
-      {/* 1. Hızlı Not Modal */}
+      {}
       {gosterNotModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl p-5 max-w-sm w-full space-y-3">
@@ -1330,7 +1326,7 @@ export default function PosSayfasi() {
         </div>
       )}
 
-      {/* 2. Masa Taşıma / Birleştirme Modal */}
+      {}
       {tasimaModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl p-5 max-w-sm w-full space-y-4">
@@ -1371,7 +1367,7 @@ export default function PosSayfasi() {
         </div>
       )}
 
-      {/* 3. Fiş / Thermal Print Modal */}
+      {}
       {fisModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl p-6 max-w-xs w-full text-stone-900 font-mono text-xs shadow-2xl space-y-3">
@@ -1414,7 +1410,7 @@ export default function PosSayfasi() {
         </div>
       )}
 
-      {/* 4. Termal Z-Raporu Fiş Modal */}
+      {}
       {seciliZRaporuModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl p-6 max-w-sm w-full text-stone-900 font-mono text-xs shadow-2xl space-y-3">
@@ -1436,11 +1432,7 @@ export default function PosSayfasi() {
               </div>
               <div className="flex justify-between">
                 <span>Kredi Kartı:</span>
-                <span className="font-bold text-blue-600">{seciliZRaporuModal.kart || 0} TL</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Yemek K. / Veresiye:</span>
-                <span className="font-bold text-purple-600">{(seciliZRaporuModal.yemek || 0) + (seciliZRaporuModal.veresiye || 0)} TL</span>
+                <span className="font-bold text-blue-600">{(seciliZRaporuModal.kart || 0) + (seciliZRaporuModal.yemek || 0) + (seciliZRaporuModal.veresiye || 0)} TL</span>
               </div>
               {seciliZRaporuModal.indirim > 0 && (
                 <div className="flex justify-between text-rose-600 font-bold">
@@ -1454,7 +1446,7 @@ export default function PosSayfasi() {
               </div>
             </div>
 
-            {/* Satılan Ürünler Listesi */}
+            {}
             {seciliZRaporuModal.itemsBreakdown && seciliZRaporuModal.itemsBreakdown.length > 0 && (
               <div className="py-2 border-b border-dashed border-stone-300 space-y-1">
                 <p className="font-bold text-[10px] text-stone-700 uppercase">SATILAN ÜRÜNLER:</p>

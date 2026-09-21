@@ -21,14 +21,14 @@ export async function POST(istek) {
       const nihaiTutar = Math.max(0, (order.subtotal || 0) - indirim);
       const simdi = new Date().toISOString();
 
-      // Ödeme Kaydı (Transaction Log)
+      
       const islemKaydi = {
         id: 'trx_' + Date.now(),
         orderId: order.id,
         tableId,
         tableName: pos.tables.find(t => t.id === tableId)?.name || tableId,
         waiterName: order.waiterName || 'Garson',
-        paymentType: paymentType || 'nakit', // nakit, kredi_karti, yemek_karti, veresiye
+        paymentType: paymentType || 'nakit', 
         subtotal: order.subtotal,
         discount: indirim,
         discountNote: discountNote || '',
@@ -42,7 +42,7 @@ export async function POST(istek) {
       if (!pos.transactions) pos.transactions = [];
       pos.transactions.unshift(islemKaydi);
 
-      // Adisyonu kapat ve Masayı boşalt
+      
       delete pos.orders[tableId];
 
       pos.tables = pos.tables.map(t => {
@@ -76,7 +76,7 @@ export async function POST(istek) {
       const paidVal = parseFloat(amountPaid);
       const simdi = new Date().toISOString();
 
-      // Parçalı ödeme kaydı
+      
       const islemKaydi = {
         id: 'trx_part_' + Date.now(),
         orderId: order.id,
@@ -94,13 +94,13 @@ export async function POST(istek) {
       if (!pos.transactions) pos.transactions = [];
       pos.transactions.unshift(islemKaydi);
 
-      // Kalan tutarı adisyondan düş
+      
       const yeniTotal = Math.max(0, order.total - paidVal);
       order.total = yeniTotal;
       pos.orders[tableId] = order;
 
       if (yeniTotal === 0) {
-        // Tamamı bitti ise masayı boşalt
+        
         delete pos.orders[tableId];
         pos.tables = pos.tables.map(t => {
           if (t.id === tableId) return { ...t, status: 'empty', total: 0 };
