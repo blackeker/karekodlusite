@@ -6,7 +6,7 @@ import {
   Coffee, Users, Utensils, CreditCard, DollarSign, Receipt,
   Clock, CheckCircle2, AlertCircle, RefreshCw, ArrowLeftRight,
   Plus, Minus, Trash2, Send, ChevronRight, X, Printer,
-  FileText, Search, Sparkles, Filter, ShieldAlert, Award, ChevronDown, Calendar
+  FileText, Search, Sparkles, Filter, ShieldAlert, Award, ChevronDown, Calendar, Lock
 } from 'lucide-react';
 
 const HAZIR_NOTLAR = ['Az Şekerli', 'Şekersiz', 'Buzlu', 'Buzsuz', 'Sütlü', 'Acısız', 'Tuzsuz', 'Ekstra Sos', 'Paket Olsun'];
@@ -61,6 +61,62 @@ export default function PosSayfasi() {
   
   const [bildirim, setBildirim] = useState('');
   const [yukleniyor, setYukleniyor] = useState(false);
+
+  const [adminOnayli, setAdminOnayli] = useState(false);
+  const [adminModalAcik, setAdminModalAcik] = useState(false);
+  const [adminSifre, setAdminSifre] = useState('');
+  const [adminHata, setAdminHata] = useState('');
+  const [adminHedef, setAdminHedef] = useState('');
+
+  const adminIstekKontrol = (hedef) => {
+    if (adminOnayli) {
+      if (hedef === 'raporlar') {
+        raporYukle();
+        setAktifSekme('raporlar');
+      } else if (hedef === 'odeme') {
+        odemeAl();
+      } else if (hedef === 'z_kapat') {
+        zRaporuKapat();
+      }
+      return;
+    }
+    setAdminHedef(hedef);
+    setAdminSifre('');
+    setAdminHata('');
+    setAdminModalAcik(true);
+  };
+
+  const adminGirisDogrula = async (e) => {
+    if (e) e.preventDefault();
+    setAdminHata('');
+    try {
+      const cev = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sifre: adminSifre })
+      });
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setAdminOnayli(true);
+        setAdminModalAcik(false);
+        const hedef = adminHedef;
+        setAdminHedef('');
+        bildirimGoster('Admin yetkisi doğrulandı!');
+        if (hedef === 'raporlar') {
+          raporYukle();
+          setAktifSekme('raporlar');
+        } else if (hedef === 'odeme') {
+          odemeAl();
+        } else if (hedef === 'z_kapat') {
+          zRaporuKapat();
+        }
+      } else {
+        setAdminHata(veri.mesaj || 'Hatalı yönetici şifresi');
+      }
+    } catch (hata) {
+      setAdminHata('Bağlantı hatası');
+    }
+  };
 
   
   useEffect(() => {
@@ -429,6 +485,27 @@ export default function PosSayfasi() {
             </div>
 
             <button
+              onClick={() => {
+                if (adminOnayli) {
+                  setAdminOnayli(false);
+                  if (aktifSekme === 'raporlar') setAktifSekme('masalar');
+                  bildirimGoster('Admin yetkisi kilitlendi');
+                } else {
+                  adminIstekKontrol('kilidi_ac');
+                }
+              }}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                adminOnayli
+                  ? 'bg-emerald-950/80 border-emerald-500/50 text-emerald-300'
+                  : 'bg-stone-800 border-stone-700 text-stone-400 hover:text-white'
+              }`}
+              title={adminOnayli ? 'Admin Yetkisi Aktif (Kilitlemek için Tıklayın)' : 'Admin Girişi Yap'}
+            >
+              <Lock className={`w-3.5 h-3.5 ${adminOnayli ? 'text-emerald-400' : 'text-amber-400'}`} />
+              <span className="hidden sm:inline">{adminOnayli ? 'Admin Yetkili' : 'Kasa Kilitli'}</span>
+            </button>
+
+            <button
               onClick={veriYukle}
               className={`p-2 bg-stone-800 hover:bg-stone-700 text-stone-300 rounded-xl transition-all ${yukleniyor ? 'animate-spin' : ''}`}
               title="Verileri Yenile"
@@ -494,17 +571,14 @@ export default function PosSayfasi() {
           </button>
 
           <button
-            onClick={() => {
-              raporYukle();
-              setAktifSekme('raporlar');
-            }}
+            onClick={() => adminIstekKontrol('raporlar')}
             className={`flex items-center space-x-2 px-5 py-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors ${
               aktifSekme === 'raporlar'
                 ? 'border-cafe-600 text-cafe-600 bg-cafe-50/40'
                 : 'border-transparent text-stone-600 hover:text-stone-900'
             }`}
           >
-            <FileText className="w-4 h-4" />
+            <Lock className={`w-3.5 h-3.5 ${adminOnayli ? 'text-emerald-500' : 'text-amber-500'}`} />
             <span>Gün Sonu & Z-Raporu</span>
           </button>
         </div>
@@ -979,12 +1053,12 @@ export default function PosSayfasi() {
                   </div>
 
                   <button
-                    onClick={odemeAl}
+                    onClick={() => adminIstekKontrol('odeme')}
                     disabled={yukleniyor}
-                    className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-sm transition-all shadow-md flex items-center justify-center space-x-2 active:scale-95"
+                    className="w-full py-3.5 bg-stone-900 hover:bg-black text-white font-black rounded-xl text-sm transition-all shadow-md flex items-center justify-center space-x-2 active:scale-95 border border-stone-800"
                   >
-                    <CheckCircle2 className="w-5 h-5" />
-                    <span>Hesabı Kapat & Ödemeyi Onayla</span>
+                    <Lock className={`w-4 h-4 ${adminOnayli ? 'text-emerald-400' : 'text-amber-400'}`} />
+                    <span>{adminOnayli ? 'Hesabı Kapat & Ödemeyi Onayla' : 'Hesabı Kapat (Admin Onayı Gerekli)'}</span>
                   </button>
                 </div>
               )}
@@ -1478,6 +1552,66 @@ export default function PosSayfasi() {
                 <span>Yazdır</span>
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {adminModalAcik && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 backdrop-blur-md p-4">
+          <div className="bg-white rounded-2xl p-6 max-w-sm w-full text-stone-900 space-y-4 shadow-2xl border border-stone-200">
+            <div className="flex items-center justify-between pb-3 border-b border-stone-100">
+              <div className="flex items-center space-x-2 text-stone-900">
+                <div className="p-2 rounded-xl bg-amber-100 text-amber-900 border border-amber-300">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-black text-sm">Admin Onayı Gerekli</h3>
+                  <p className="text-[11px] text-stone-500">Kasa kapatma ve Z-Raporu için admin şifresini girin</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setAdminModalAcik(false)}
+                className="text-stone-400 hover:text-stone-700 p-1"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={adminGirisDogrula} className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-stone-700 mb-1">Yönetici Şifresi:</label>
+                <input
+                  type="password"
+                  value={adminSifre}
+                  onChange={(e) => setAdminSifre(e.target.value)}
+                  placeholder="Admin şifrenizi girin..."
+                  autoFocus
+                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                />
+              </div>
+
+              {adminHata && (
+                <p className="text-xs text-rose-600 font-bold bg-rose-50 p-2 rounded-lg border border-rose-200">
+                  {adminHata}
+                </p>
+              )}
+
+              <div className="flex space-x-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setAdminModalAcik(false)}
+                  className="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 font-bold rounded-xl text-xs text-stone-700"
+                >
+                  İptal
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 py-2.5 bg-stone-900 hover:bg-black text-white font-black rounded-xl text-xs shadow-md"
+                >
+                  Onayla ve Aç
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
