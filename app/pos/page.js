@@ -117,10 +117,8 @@ export default function PosSayfasi() {
     setYukleniyor(false);
   };
 
-  const raporYukle = async () => {
   const raporYukle = async (tarih = '') => {
     try {
-      const cev = await fetch('/api/pos/reports');
       const url = tarih ? `/api/pos/reports?tarih=${tarih}` : '/api/pos/reports';
       const cev = await fetch(url);
       const veri = await cev.json();
@@ -351,7 +349,6 @@ export default function PosSayfasi() {
       });
       const veri = await cev.json();
       if (veri.basarili) {
-        bildirimGoster('Z Raporu kapatıldı!');
         bildirimGoster('Z Raporu başarıyla kapatıldı!');
         if (veri.zRaporu) {
           setSeciliZRaporuModal(veri.zRaporu);
@@ -360,7 +357,6 @@ export default function PosSayfasi() {
       } else {
         bildirimGoster(veri.mesaj || 'Z-Raporu kapatılamadı');
       }
-    } catch (hata) {}
     } catch (hata) {
       bildirimGoster('Bağlantı hatası oluştu');
     }
