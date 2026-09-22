@@ -19,7 +19,7 @@
     {
       "id": "bitki-caylari",
       "name": "Çaylar & Bitki Çayları",
-      "icon": "images/turk_kahvesi.jpg"
+      "icon": "🍵"
     },
     {
       "id": "tatlilar",
@@ -29,7 +29,7 @@
     {
       "id": "atistirmaliklar",
       "name": "Atıştırmalıklar & Tostlar",
-      "icon": "images/izgara_kofte.jpg"
+      "icon": "🥪"
     },
     {
       "id": "soguk-icecekler",
@@ -43,7 +43,7 @@
       "name": "Espresso Sır Spesiyal",
       "category": "kahveler",
       "price": 65,
-      "image": "http://111.235.150.203:5050/images/yuklenen_1789733756783_jcic.png",
+      "image": "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=600&q=80",
       "tags": [
         "İmza Lezzet",
         "Yoğun"
@@ -64,7 +64,7 @@
       "name": "Geleneksel Türk Kahvesi",
       "category": "kahveler",
       "price": 60,
-      "image": "images/turk_kahvesi.jpg",
+      "image": "/images/turk_kahvesi.jpg",
       "tags": [
         "Köpüklü",
         "Klasik"
@@ -96,7 +96,7 @@
       "name": "Spesiyal Gurme Burger",
       "category": "atistirmaliklar",
       "price": 260,
-      "image": "images/gurme_burger.jpg",
+      "image": "/images/gurme_burger.jpg",
       "tags": [
         "Favori"
       ]
@@ -117,7 +117,7 @@
       "name": "Antep Fıstıklı Künefe",
       "category": "tatlilar",
       "price": 160,
-      "image": "images/kunefe_tatlisi.jpg",
+      "image": "/images/kunefe_tatlisi.jpg",
       "tags": [
         "Sıcak Tatlı"
       ]
@@ -144,12 +144,13 @@
     },
     {
       "id": 11,
-      "name": "test",
+      "name": "Filtre Kahve",
       "category": "kahveler",
-      "price": 100,
-      "image": "images/yuklenen_1789720824589.png",
+      "price": 80,
+      "image": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80",
       "tags": [
-        "Sicak Sicak"
+        "Sıcak",
+        "Taze Çekim"
       ]
     }
   ],
