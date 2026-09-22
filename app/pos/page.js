@@ -10,15 +10,13 @@ import {
 } from 'lucide-react';
 
 const HAZIR_NOTLAR = ['Az Şekerli', 'Şekersiz', 'Buzlu', 'Buzsuz', 'Sütlü', 'Acısız', 'Tuzsuz', 'Ekstra Sos', 'Paket Olsun'];
-const GARSONLAR = ['Ahmet (Garson)', 'Mehmet (Garson)', 'Ayşe (Garson)', 'Kasa / Yönetim'];
 
 export default function PosSayfasi() {
   const yonlendir = useRouter();
 
-  
   const [aktifSekme, setAktifSekme] = useState('masalar'); 
-  const [garsonlarListesi, setGarsonlarListesi] = useState(GARSONLAR.map(name => ({ id: name, name })));
-  const [seciliGarson, setSeciliGarson] = useState(GARSONLAR[0]);
+  const [garsonlarListesi, setGarsonlarListesi] = useState([]);
+  const [seciliGarson, setSeciliGarson] = useState('');
 
   const [masalar, setMasalar] = useState([]);
   const [orders, setOrders] = useState({});
@@ -133,10 +131,14 @@ export default function PosSayfasi() {
     try {
       const cev = await fetch('/api/pos/waiters');
       const veri = await cev.json();
-      if (veri.basarili && veri.waiters && veri.waiters.length > 0) {
+      if (veri.basarili && Array.isArray(veri.waiters)) {
         setGarsonlarListesi(veri.waiters);
-        if (!seciliGarson || !veri.waiters.some(w => w.name === seciliGarson)) {
-          setSeciliGarson(veri.waiters[0].name);
+        if (veri.waiters.length > 0) {
+          if (!seciliGarson || !veri.waiters.some(w => w.name === seciliGarson)) {
+            setSeciliGarson(veri.waiters[0].name);
+          }
+        } else {
+          setSeciliGarson('');
         }
       }
     } catch (hata) {}
@@ -477,9 +479,13 @@ export default function PosSayfasi() {
                 onChange={(e) => setSeciliGarson(e.target.value)}
                 className="bg-stone-800 border border-stone-700 text-stone-200 text-xs font-bold px-3 py-1.5 rounded-xl appearance-none pr-7 focus:outline-none cursor-pointer"
               >
-                {garsonlarListesi.map((g, i) => (
-                  <option key={g.id || i} value={g.name}>{g.name}</option>
-                ))}
+                {garsonlarListesi.length === 0 ? (
+                  <option value="">Garson Tanımlanmadı</option>
+                ) : (
+                  garsonlarListesi.map((g, i) => (
+                    <option key={g.id || i} value={g.name}>{g.name}</option>
+                  ))
+                )}
               </select>
               <ChevronDown className="w-3.5 h-3.5 text-stone-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>

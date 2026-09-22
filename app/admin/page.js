@@ -38,13 +38,15 @@ export default function YonetimSayfasi() {
 
   const [yeniSifre, setYeniSifre] = useState('');
 
-  // Garson Yönetimi State'leri
+  
   const [garsonlar, setGarsonlar] = useState([]);
   const [garsonAd, setGarsonAd] = useState('');
   const [garsonPin, setGarsonPin] = useState('');
+  const [garsonEmail, setGarsonEmail] = useState('');
   const [garsonTel, setGarsonTel] = useState('');
+  const [duzenlenenGarsonId, setDuzenlenenGarsonId] = useState(null);
 
-  // Masa Yönetimi State'leri
+  
   const [masalar, setMasalar] = useState([]);
   const [yeniMasaAd, setYeniMasaAd] = useState('');
   const [yeniMasaBolum, setYeniMasaBolum] = useState('salon');
@@ -52,6 +54,14 @@ export default function YonetimSayfasi() {
   const bildirimGoster = (mesaj) => {
     setBildirim(mesaj);
     setTimeout(() => setBildirim(''), 3000);
+  };
+
+  const garsonFormSifirla = () => {
+    setGarsonAd('');
+    setGarsonPin('');
+    setGarsonEmail('');
+    setGarsonTel('');
+    setDuzenlenenGarsonId(null);
   };
 
   const garsonYukle = async () => {
@@ -62,27 +72,44 @@ export default function YonetimSayfasi() {
     } catch (hata) {}
   };
 
-  const garsonEkle = async (e) => {
+  const garsonKaydet = async (e) => {
     e.preventDefault();
     if (!garsonAd) return;
     try {
+      const islem = duzenlenenGarsonId ? 'garson_duzenle' : 'garson_ekle';
+      const waiterData = {
+        id: duzenlenenGarsonId,
+        name: garsonAd,
+        pin: garsonPin || '0000',
+        email: garsonEmail,
+        phone: garsonTel
+      };
+
       const cev = await fetch('/api/pos/waiters', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          islem: 'garson_ekle',
-          waiter: { name: garsonAd, pin: garsonPin || '0000', phone: garsonTel }
+          islem,
+          waiter: waiterData
         })
       });
       const veri = await cev.json();
       if (veri.basarili) {
         setGarsonlar(veri.waiters);
-        setGarsonAd('');
-        setGarsonPin('');
-        setGarsonTel('');
-        bildirimGoster('Garson eklendi');
+        garsonFormSifirla();
+        bildirimGoster(duzenlenenGarsonId ? 'Garson güncellendi' : 'Garson eklendi');
+      } else {
+        alert(veri.mesaj);
       }
     } catch (hata) {}
+  };
+
+  const garsonDuzenle = (g) => {
+    setDuzenlenenGarsonId(g.id);
+    setGarsonAd(g.name || '');
+    setGarsonPin(g.pin || '');
+    setGarsonEmail(g.email || '');
+    setGarsonTel(g.phone || '');
   };
 
   const garsonSil = async (id) => {
@@ -937,6 +964,93 @@ export default function YonetimSayfasi() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </section>
+
+        <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
+            <div className="flex items-center space-x-2">
+              <Users className="w-5 h-5 text-cafe-500" />
+              <h2 className="text-base font-bold text-stone-900">Garson Yönetimi (E-posta & İlk Şifre / PIN Atama)</h2>
+            </div>
+            <span className="text-xs font-semibold text-stone-400 bg-stone-100 px-2.5 py-1 rounded-full">
+              {garsonlar.length} Garson Kayıtlı
+            </span>
+          </div>
+
+          <form onSubmit={garsonKaydet} className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6">
+            <input
+              type="text"
+              value={garsonAd}
+              onChange={(e) => setGarsonAd(e.target.value)}
+              placeholder="Garson Adı Soyadı"
+              required
+              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+            />
+            <input
+              type="email"
+              value={garsonEmail}
+              onChange={(e) => setGarsonEmail(e.target.value)}
+              placeholder="E-posta Adresi (İsteğe Bağlı)"
+              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+            />
+            <input
+              type="password"
+              value={garsonPin}
+              onChange={(e) => setGarsonPin(e.target.value)}
+              placeholder="İlk Şifre / PIN (Örn: 1234)"
+              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+            />
+            <div className="flex space-x-2">
+              <button
+                type="submit"
+                className="flex-1 bg-cafe-600 hover:bg-cafe-700 text-white px-3 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center justify-center space-x-1"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{duzenlenenGarsonId ? 'Güncelle' : 'Garson Ekle'}</span>
+              </button>
+              {duzenlenenGarsonId && (
+                <button
+                  type="button"
+                  onClick={garsonFormSifirla}
+                  className="px-3 py-2.5 bg-stone-200 hover:bg-stone-300 text-stone-700 rounded-xl text-xs font-bold"
+                >
+                  İptal
+                </button>
+              )}
+            </div>
+          </form>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            {garsonlar.map((g) => (
+              <div
+                key={g.id}
+                className="flex items-center justify-between p-3 bg-stone-50 rounded-2xl border border-stone-200/80 text-xs"
+              >
+                <div>
+                  <p className="font-extrabold text-stone-900">{g.name}</p>
+                  {g.email && <p className="text-[10px] text-stone-500">{g.email}</p>}
+                  <p className="text-[10px] font-mono text-cafe-600 font-bold">PIN / Şifre: {g.pin || '0000'}</p>
+                </div>
+
+                <div className="flex items-center space-x-1">
+                  <button
+                    onClick={() => garsonDuzenle(g)}
+                    className="p-1.5 text-stone-600 hover:bg-stone-200 rounded-xl transition-colors"
+                    title="Düzenle"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => garsonSil(g.id)}
+                    className="p-1.5 text-rose-600 hover:bg-rose-100 rounded-xl transition-colors"
+                    title="Sil"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 

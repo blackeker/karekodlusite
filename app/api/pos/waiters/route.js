@@ -16,10 +16,18 @@ export async function GET() {
 export async function POST(istek) {
   try {
     const govde = await istek.json();
-    const { islem, waiter } = govde;
+    const { islem, waiter, waiterId, pin, oldPin, newPin, email } = govde;
     const pos = await posOku();
 
     if (!pos.waiters) pos.waiters = [];
+
+    if (islem === 'garson_login') {
+      const g = pos.waiters.find(w => (w.id === waiterId || w.name === waiterId) && (w.pin === pin || (!w.pin && pin === '0000')));
+      if (g) {
+        return NextResponse.json({ basarili: true, mesaj: 'Giriş başarılı', waiter: g });
+      }
+      return NextResponse.json({ basarili: false, mesaj: 'Hatalı PIN şifresi' }, { status: 400 });
+    }
 
     if (islem === 'garson_ekle') {
       if (!waiter || !waiter.name) {
@@ -30,8 +38,10 @@ export async function POST(istek) {
         id: 'w_' + Date.now(),
         name: waiter.name,
         pin: waiter.pin || '0000',
+        email: waiter.email || '',
         phone: waiter.phone || '',
-        active: true
+        active: true,
+        createdAt: new Date().toISOString()
       };
 
       pos.waiters.push(yeniGarson);
@@ -50,6 +60,7 @@ export async function POST(istek) {
             ...w,
             name: waiter.name || w.name,
             pin: waiter.pin !== undefined ? waiter.pin : w.pin,
+            email: waiter.email !== undefined ? waiter.email : w.email,
             phone: waiter.phone !== undefined ? waiter.phone : w.phone,
             active: waiter.active !== undefined ? waiter.active : w.active
           };
@@ -59,6 +70,29 @@ export async function POST(istek) {
 
       await posYaz(pos);
       return NextResponse.json({ basarili: true, mesaj: 'Garson güncellendi', waiters: pos.waiters });
+    }
+
+    if (islem === 'garson_sifre_degistir') {
+      if (!waiterId || !newPin) {
+        return NextResponse.json({ basarili: false, mesaj: 'Garson ve yeni şifre gerekli' }, { status: 400 });
+      }
+
+      let hedefGarson = pos.waiters.find(w => w.id === waiterId || w.name === waiterId);
+      if (!hedefGarson) {
+        return NextResponse.json({ basarili: false, mesaj: 'Garson bulunamadı' }, { status: 404 });
+      }
+
+      if (oldPin && hedefGarson.pin && hedefGarson.pin !== oldPin) {
+        return NextResponse.json({ basarili: false, mesaj: 'Mevcut şifreniz hatalı' }, { status: 400 });
+      }
+
+      hedefGarson.pin = newPin;
+      if (email !== undefined) hedefGarson.email = email;
+
+      pos.waiters = pos.waiters.map(w => (w.id === hedefGarson.id ? hedefGarson : w));
+      await posYaz(pos);
+
+      return NextResponse.json({ basarili: true, mesaj: 'Şifreniz ve profiliniz güncellendi', waiter: hedefGarson, waiters: pos.waiters });
     }
 
     if (islem === 'garson_sil') {
