@@ -6,8 +6,11 @@ import {
   Coffee, Users, Utensils, Send, Plus, Minus, Trash2, Clock,
   CheckCircle2, RefreshCw, ArrowLeftRight, ChevronRight, X,
   Search, Sparkles, Filter, ChevronDown, Receipt, Bell, ShieldAlert,
-  Key, Mail, UserCheck, Lock, LogOut, Award, DollarSign
+  Key, Mail, UserCheck, Lock, LogOut, Award, DollarSign,
+  Printer, Edit3, Gift, Download
 } from 'lucide-react';
+import ThermalReceiptModal from '../../components/ThermalReceiptModal';
+import ItemCancelModal from '../../components/ItemCancelModal';
 
 const HAZIR_NOTLAR = ['Az Şekerli', 'Şekersiz', 'Buzlu', 'Buzsuz', 'Sütlü', 'Acısız', 'Tuzsuz', 'Ekstra Sos', 'Paket Olsun'];
 const GARSONLAR = ['Ahmet (Garson)', 'Mehmet (Garson)', 'Ayşe (Garson)', 'Kasa / Yönetim'];
@@ -18,6 +21,9 @@ export default function GarsonSayfasi() {
   const [aktifSekme, setAktifSekme] = useState('masalar');
   const [garsonlarListesi, setGarsonlarListesi] = useState([]);
   const [aktifGarson, setAktifGarson] = useState(null);
+  const [fisModal, setFisModal] = useState(null);
+  const [duzenleItemModal, setDuzenleItemModal] = useState(null);
+  const [pwaPrompt, setPwaPrompt] = useState(null);
 
   const [girisSeciliId, setGirisSeciliId] = useState('');
   const [girisPin, setGirisPin] = useState('');
@@ -64,11 +70,20 @@ export default function GarsonSayfasi() {
       } catch (e) {}
     }
 
+    const pwaHandler = (e) => {
+      e.preventDefault();
+      setPwaPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', pwaHandler);
+
     const timer = setInterval(() => {
       posVerileriYukle();
       raporYukle();
     }, 4000);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('beforeinstallprompt', pwaHandler);
+    };
   }, []);
 
   const trKucuk = (metin) => {
@@ -729,9 +744,18 @@ export default function GarsonSayfasi() {
 
                 {aktifOrder && (
                   <div className="mt-3 space-y-2 max-h-56 overflow-y-auto pr-1">
-                    <p className="text-[10px] font-black tracking-wider uppercase text-zinc-500 border-b border-zinc-800 pb-1">
-                      Kayıtlı Siparişler (Mutfağa Gidenler)
-                    </p>
+                    <div className="flex items-center justify-between border-b border-zinc-800 pb-1">
+                      <p className="text-[10px] font-black tracking-wider uppercase text-zinc-500">
+                        Kayıtlı Siparişler (Mutfağa Gidenler)
+                      </p>
+                      <button
+                        onClick={() => setFisModal(aktifOrder)}
+                        className="text-[10px] font-bold text-gold-400 hover:text-gold-300 flex items-center space-x-1"
+                      >
+                        <Printer className="w-3 h-3" />
+                        <span>Fiş Yazdır</span>
+                      </button>
+                    </div>
                     {aktifOrder.items.map((item) => (
                       <div
                         key={item.uniqueId}
@@ -742,12 +766,33 @@ export default function GarsonSayfasi() {
                         }`}
                       >
                         <div>
-                          <p className="font-bold">{item.quantity}x {item.name}</p>
+                          <p className="font-bold flex items-center space-x-1.5">
+                            <span>{item.quantity}x {item.name}</span>
+                            {item.isComplimentary && (
+                              <span className="text-[9px] bg-purple-950 text-purple-300 border border-purple-800 px-1 py-0.5 rounded font-black">
+                                İKRAM
+                              </span>
+                            )}
+                          </p>
                           {item.note && <p className="text-[10px] text-gold-400 italic">Not: {item.note}</p>}
+                          {item.cancelReason && <p className="text-[10px] text-rose-400 font-bold">İptal: {item.cancelReason}</p>}
                         </div>
-                        <div className="text-right">
-                          <span className="font-black">{item.price * item.quantity} TL</span>
-                          <p className="text-[9px] text-zinc-500 uppercase font-bold">{item.status}</p>
+                        <div className="flex items-center space-x-2 text-right">
+                          <div>
+                            <span className="font-black">
+                              {item.isComplimentary ? '0 TL' : `${item.price * item.quantity} TL`}
+                            </span>
+                            <p className="text-[9px] text-zinc-500 uppercase font-bold">{item.status}</p>
+                          </div>
+                          {item.status !== 'cancelled' && (
+                            <button
+                              onClick={() => setDuzenleItemModal({ item, tableId: seciliMasa.id, tableName: seciliMasa.name })}
+                              className="p-1 text-zinc-400 hover:text-rose-400 hover:bg-zinc-800 rounded-lg transition-colors"
+                              title="İptal / İkram / Düzenle"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -831,6 +876,16 @@ export default function GarsonSayfasi() {
                     <span>Hesap İste</span>
                   </button>
                 </div>
+
+                {aktifOrder && (
+                  <button
+                    onClick={() => setFisModal(aktifOrder)}
+                    className="w-full py-2.5 bg-zinc-800 hover:bg-zinc-700 text-gold-400 font-extrabold rounded-xl text-xs flex items-center justify-center space-x-2 transition-colors border border-zinc-700 shadow-sm"
+                  >
+                    <Printer className="w-4 h-4" />
+                    <span>Masa Fişini Önizle & Yazdır</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -972,6 +1027,67 @@ export default function GarsonSayfasi() {
                 Aktar / Birleştir
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Termal Fiş Modalı */}
+      <ThermalReceiptModal
+        data={fisModal}
+        tables={masalar}
+        onClose={() => setFisModal(null)}
+      />
+
+      {/* Kalem İptal & Düzenleme Modalı */}
+      {duzenleItemModal && (
+        <ItemCancelModal
+          item={duzenleItemModal.item}
+          tableId={duzenleItemModal.tableId}
+          tableName={duzenleItemModal.tableName}
+          onClose={() => setDuzenleItemModal(null)}
+          onCancelSuccess={() => {
+            posVerileriYukle();
+            setBildirim('İşlem kaydedildi');
+          }}
+          onIkramSuccess={() => {
+            posVerileriYukle();
+            setBildirim('İkram durumu güncellendi');
+          }}
+          onNoteUpdateSuccess={() => {
+            posVerileriYukle();
+            setBildirim('Sipariş notu güncellendi');
+          }}
+        />
+      )}
+
+      {/* PWA Kurulum Çubuğu */}
+      {pwaPrompt && (
+        <div className="fixed bottom-4 left-4 right-4 z-40 max-w-md mx-auto bg-stone-900 border border-gold-500/50 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between space-x-3">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center font-black">
+              📲
+            </div>
+            <div>
+              <p className="text-xs font-black text-white">Uygulama Olarak Yükle</p>
+              <p className="text-[10px] text-stone-400">Ana ekrandan hızlıca sipariş alın</p>
+            </div>
+          </div>
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={() => {
+                pwaPrompt.prompt();
+                setPwaPrompt(null);
+              }}
+              className="px-3 py-1.5 bg-gold-500 hover:bg-gold-600 text-stone-950 font-black rounded-xl text-xs transition-colors"
+            >
+              Yükle
+            </button>
+            <button
+              onClick={() => setPwaPrompt(null)}
+              className="p-1 text-stone-400 hover:text-white"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
         </div>
       )}

@@ -1,0 +1,53 @@
+{
+  "name": "CAFE SIR - Restoran & POS Sistemi",
+  "short_name": "CAFE SIR",
+  "description": "CAFE SIR QR Menü, Garson Terminali ve Kasa POS Sistemi",
+  "start_url": "/pos",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#09090b",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Garson Terminali",
+      "short_name": "Garson",
+      "description": "Garson sipariş alma ve masa takip ekranı",
+      "url": "/garson",
+      "icons": [{ "src": "/logo.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Kasa & POS",
+      "short_name": "Kasa POS",
+      "description": "Kasa, adisyon kapatma ve masa yönetimi",
+      "url": "/pos",
+      "icons": [{ "src": "/logo.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Müşteri QR Menü",
+      "short_name": "QR Menü",
+      "description": "Müşteri dijital karekodlu menü",
+      "url": "/",
+      "icons": [{ "src": "/logo.png", "sizes": "192x192" }]
+    }
+  ]
+}

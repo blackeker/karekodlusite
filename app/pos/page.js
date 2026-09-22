@@ -6,8 +6,11 @@ import {
   Coffee, Users, Utensils, CreditCard, DollarSign, Receipt,
   Clock, CheckCircle2, AlertCircle, RefreshCw, ArrowLeftRight,
   Plus, Minus, Trash2, Send, ChevronRight, X, Printer,
-  FileText, Search, Sparkles, Filter, ShieldAlert, Award, ChevronDown, Calendar, Lock
+  FileText, Search, Sparkles, Filter, ShieldAlert, Award, ChevronDown, Calendar, Lock,
+  Gift, Edit3
 } from 'lucide-react';
+import ThermalReceiptModal from '../../components/ThermalReceiptModal';
+import ItemCancelModal from '../../components/ItemCancelModal';
 
 const HAZIR_NOTLAR = ['Az Şekerli', 'Şekersiz', 'Buzlu', 'Buzsuz', 'Sütlü', 'Acısız', 'Tuzsuz', 'Ekstra Sos', 'Paket Olsun'];
 
@@ -17,6 +20,8 @@ export default function PosSayfasi() {
   const [aktifSekme, setAktifSekme] = useState('masalar'); 
   const [garsonlarListesi, setGarsonlarListesi] = useState([]);
   const [seciliGarson, setSeciliGarson] = useState('');
+  const [duzenleItemModal, setDuzenleItemModal] = useState(null);
+  const [pwaPrompt, setPwaPrompt] = useState(null);
 
   const [masalar, setMasalar] = useState([]);
   const [orders, setOrders] = useState({});
@@ -121,10 +126,20 @@ export default function PosSayfasi() {
     veriYukle();
     menuYukle();
     garsonlarıYukle();
+
+    const pwaHandler = (e) => {
+      e.preventDefault();
+      setPwaPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', pwaHandler);
+
     const timer = setInterval(() => {
       posVerileriYukle();
     }, 4000); 
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('beforeinstallprompt', pwaHandler);
+    };
   }, []);
 
   const garsonlarıYukle = async () => {
@@ -284,29 +299,23 @@ export default function PosSayfasi() {
   };
 
   
-  const kalemiIptalEt = async (uniqueId) => {
-    if (!seciliMasa) return;
-    const sebep = prompt('İptal sebebi (opsiyonel):', 'Müşteri vazgeçti');
-    if (sebep === null) return;
-
+  const masaIptalEt = async (tableId) => {
+    if (!confirm('Bu masanın siparişini tamamen iptal edip masayı boşaltmak istediğinize emin misiniz?')) return;
     try {
       const cev = await fetch('/api/pos/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          islem: 'urun_iptal',
-          tableId: seciliMasa.id,
-          itemId: uniqueId,
-          cancelReason: sebep
-        })
+        body: JSON.stringify({ islem: 'masa_iptal', tableId })
       });
       const veri = await cev.json();
       if (veri.basarili) {
         setOrders(veri.orders);
         setMasalar(veri.tables);
-        bildirimGoster('Kalem iptal edildi');
+        bildirimGoster('Masa siparişi tamamen iptal edildi');
       }
-    } catch (hata) {}
+    } catch (hata) {
+      alert('Bağlantı hatası');
+    }
   };
 
   
@@ -794,7 +803,14 @@ export default function PosSayfasi() {
                           }`}
                         >
                           <div className="flex-1">
-                            <span className="font-bold">{item.quantity}x {item.name}</span>
+                            <span className="font-bold flex items-center space-x-1">
+                              <span>{item.quantity}x {item.name}</span>
+                              {item.isComplimentary && (
+                                <span className="text-[9px] bg-purple-100 text-purple-700 font-black px-1.5 py-0.5 rounded border border-purple-200">
+                                  İKRAM
+                                </span>
+                              )}
+                            </span>
                             {item.note && (
                               <span className="block text-[10px] text-amber-700 font-semibold">Not: {item.note}</span>
                             )}
@@ -804,14 +820,16 @@ export default function PosSayfasi() {
                           </div>
 
                           <div className="flex items-center space-x-2">
-                            <span className="font-extrabold text-stone-900">{item.price * item.quantity} TL</span>
+                            <span className="font-extrabold text-stone-900">
+                              {item.isComplimentary ? '0 TL' : `${item.price * item.quantity} TL`}
+                            </span>
                             {item.status !== 'cancelled' && (
                               <button
-                                onClick={() => kalemiIptalEt(item.uniqueId)}
-                                className="p-1 text-rose-500 hover:bg-rose-100 rounded-lg transition-colors"
-                                title="İptal Et"
+                                onClick={() => setDuzenleItemModal({ item, tableId: seciliMasa.id, tableName: seciliMasa.name })}
+                                className="p-1 text-stone-500 hover:text-rose-600 hover:bg-stone-200 rounded-lg transition-colors"
+                                title="Düzenle / İptal / İkram"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Edit3 className="w-3.5 h-3.5" />
                               </button>
                             )}
                           </div>
@@ -901,6 +919,26 @@ export default function PosSayfasi() {
                     <span>Hesap Kapat</span>
                   </button>
                 </div>
+
+                {aktifOrder && (
+                  <div className="flex space-x-2 pt-1">
+                    <button
+                      onClick={() => setFisModal(aktifOrder)}
+                      className="flex-1 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold rounded-xl text-xs flex items-center justify-center space-x-1.5 transition-colors border border-stone-200"
+                    >
+                      <Printer className="w-3.5 h-3.5 text-stone-600" />
+                      <span>Fiş / Adisyon Yazdır</span>
+                    </button>
+                    <button
+                      onClick={() => masaIptalEt(seciliMasa.id)}
+                      className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl text-xs flex items-center justify-center space-x-1 transition-colors border border-rose-200"
+                      title="Masayı Sıfırla / İptal Et"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Masayı Sıfırla</span>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -1447,47 +1485,35 @@ export default function PosSayfasi() {
         </div>
       )}
 
-      {}
-      {fisModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-xs w-full text-stone-900 font-mono text-xs shadow-2xl space-y-3">
-            <div className="text-center pb-2 border-b border-dashed border-stone-300 space-y-1">
-              <h3 className="font-black text-base tracking-widest uppercase">CAFE SIR</h3>
-              <p className="text-[10px] text-stone-500">Masa Fişi & Adisyon</p>
-              <p className="text-[9px] text-stone-400">{new Date().toLocaleString('tr-TR')}</p>
-            </div>
+      {/* Termal Fiş Modalı */}
+      <ThermalReceiptModal
+        data={fisModal}
+        tables={masalar}
+        onClose={() => setFisModal(null)}
+      />
 
-            <div className="space-y-1 py-2 border-b border-dashed border-stone-300">
-              {(fisModal.items || []).map((item, i) => (
-                <div key={i} className="flex justify-between">
-                  <span>{item.quantity}x {item.name}</span>
-                  <span>{item.price * item.quantity} TL</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="space-y-1 text-right font-black">
-              {fisModal.discount > 0 && <p className="text-rose-600">İndirim: -{fisModal.discount} TL</p>}
-              <p className="text-sm">TOPLAM: {fisModal.totalPaid || fisModal.total} TL</p>
-            </div>
-
-            <div className="pt-2 flex space-x-2 no-print">
-              <button
-                onClick={() => setFisModal(null)}
-                className="flex-1 py-2 bg-stone-200 hover:bg-stone-300 font-bold rounded-xl text-stone-800 text-xs"
-              >
-                Kapat
-              </button>
-              <button
-                onClick={() => window.print()}
-                className="flex-1 py-2 bg-cafe-600 hover:bg-cafe-700 text-white font-black rounded-xl text-xs flex items-center justify-center space-x-1"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                <span>Yazdır</span>
-              </button>
-            </div>
-          </div>
-        </div>
+      {/* Kalem İptal & Düzenleme Modalı */}
+      {duzenleItemModal && (
+        <ItemCancelModal
+          item={duzenleItemModal.item}
+          tableId={duzenleItemModal.tableId}
+          tableName={duzenleItemModal.tableName}
+          onClose={() => setDuzenleItemModal(null)}
+          onCancelSuccess={(veri) => {
+            setOrders(veri.orders);
+            setMasalar(veri.tables);
+            bildirimGoster('İşlem kaydedildi');
+          }}
+          onIkramSuccess={(veri) => {
+            setOrders(veri.orders);
+            setMasalar(veri.tables);
+            bildirimGoster('İkram durumu güncellendi');
+          }}
+          onNoteUpdateSuccess={(veri) => {
+            setOrders(veri.orders);
+            bildirimGoster('Sipariş notu güncellendi');
+          }}
+        />
       )}
 
       {}
@@ -1618,6 +1644,38 @@ export default function PosSayfasi() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* PWA Kurulum Çubuğu */}
+      {pwaPrompt && (
+        <div className="fixed bottom-4 left-4 right-4 z-40 max-w-md mx-auto bg-stone-900 border border-amber-500/50 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between space-x-3 no-print">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-black">
+              💼
+            </div>
+            <div>
+              <p className="text-xs font-black text-white">POS Terminalini Yükle</p>
+              <p className="text-[10px] text-stone-400">Ana ekrandan tam ekran POS terminali olarak kullanın</p>
+            </div>
+          </div>
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={() => {
+                pwaPrompt.prompt();
+                setPwaPrompt(null);
+              }}
+              className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-stone-950 font-black rounded-xl text-xs transition-colors"
+            >
+              Yükle
+            </button>
+            <button
+              onClick={() => setPwaPrompt(null)}
+              className="p-1 text-stone-400 hover:text-white"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
         </div>
       )}
