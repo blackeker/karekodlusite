@@ -8,8 +8,8 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 })
 
 export const metadata = {
-  title: 'CAFE SIR - Restoran & POS Sistemi',
-  description: 'Karekodlu Dijital QR Menü, Garson Terminali ve Kasa POS Sistemi.',
+  title: 'CAFE SIR ',
+  description: 'Made By Yusuf Kaymaz',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,

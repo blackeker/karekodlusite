@@ -195,6 +195,9 @@ export default function YonetimSayfasi() {
       const veri = await cev.json();
       if (veri.basarili) {
         setGirisYapildi(true);
+        try {
+          sessionStorage.setItem('cafesir_pos_oturum', '1');
+        } catch (e) {}
         menuYukle();
         gorselYukle();
         garsonYukle();
@@ -511,6 +514,12 @@ export default function YonetimSayfasi() {
             </button>
             <button
               onClick={() => setGirisYapildi(false)}
+              onClick={() => {
+                setGirisYapildi(false);
+                try {
+                  sessionStorage.removeItem('cafesir_pos_oturum');
+                } catch (e) {}
+              }}
               className="bg-rose-900/40 hover:bg-rose-900/70 text-rose-300 px-3.5 py-2 rounded-xl text-xs font-semibold border border-rose-800/50 transition-all"
             >
               Cikis

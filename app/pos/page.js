@@ -7,6 +7,7 @@ import {
   Clock, CheckCircle2, AlertCircle, RefreshCw, ArrowLeftRight,
   Plus, Minus, Trash2, Send, ChevronRight, X, Printer,
   FileText, Search, Sparkles, Filter, ShieldAlert, Award, ChevronDown, Calendar, Lock,
+  Gift, Edit3
   Gift, Edit3, ArrowLeft, LogOut
 } from 'lucide-react';
 import ThermalReceiptModal from '../../components/ThermalReceiptModal';
@@ -123,7 +124,64 @@ export default function PosSayfasi() {
   };
 
   
+  const [sifre, setSifre] = useState('');
+  const [girisYapildi, setGirisYapildi] = useState(false);
+  const [girisHatasi, setGirisHatasi] = useState('');
+  const [girisYukleniyor, setGirisYukleniyor] = useState(false);
+  const [oturumKontrolEdildi, setOturumKontrolEdildi] = useState(false);
+
   useEffect(() => {
+    try {
+      const kayitliOturum = sessionStorage.getItem('cafesir_pos_oturum');
+      if (kayitliOturum === '1') {
+        setGirisYapildi(true);
+        setAdminOnayli(true);
+      }
+    } catch (e) {}
+    setOturumKontrolEdildi(true);
+  }, []);
+
+  const posGirisYap = async (e) => {
+    if (e) e.preventDefault();
+    if (!sifre) return;
+    setGirisHatasi('');
+    setGirisYukleniyor(true);
+    try {
+      const cev = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sifre, tip: 'pos' })
+      });
+      const veri = await cev.json();
+      if (veri.basarili) {
+        setGirisYapildi(true);
+        setAdminOnayli(true);
+        try {
+          sessionStorage.setItem('cafesir_pos_oturum', '1');
+        } catch (err) {}
+        bildirimGoster('POS Terminaline hoş geldiniz!');
+      } else {
+        setGirisHatasi(veri.mesaj || 'Hatalı şifre');
+      }
+    } catch (hata) {
+      setGirisHatasi('Bağlantı hatası');
+    } finally {
+      setGirisYukleniyor(false);
+    }
+  };
+
+  const posCikisYap = () => {
+    try {
+      sessionStorage.removeItem('cafesir_pos_oturum');
+    } catch (e) {}
+    setGirisYapildi(false);
+    setAdminOnayli(false);
+    setSifre('');
+  };
+
+  useEffect(() => {
+    if (!girisYapildi) return;
+
     veriYukle();
     menuYukle();
     garsonlarıYukle();
@@ -142,6 +200,7 @@ export default function PosSayfasi() {
       window.removeEventListener('beforeinstallprompt', pwaHandler);
     };
   }, []);
+  }, [girisYapildi]);
 
   const garsonlarıYukle = async () => {
     try {
@@ -452,6 +511,70 @@ export default function PosSayfasi() {
     return m.section === seciliBolum;
   });
 
+  if (!oturumKontrolEdildi) {
+    return null;
+  }
+
+  if (!girisYapildi) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-stone-950 p-4">
+        <div className="bg-stone-900 rounded-3xl p-8 max-w-sm w-full shadow-2xl border border-stone-800 text-center">
+          <div className="w-16 h-16 bg-stone-950 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-stone-800 p-1.5 overflow-hidden shadow-inner">
+            <img src="/logo.png" alt="CAFE SIR Logo" className="w-full h-full object-contain rounded-xl" />
+          </div>
+          <h2 className="text-xl font-bold text-white mb-1">CAFE SIR Kasa & POS</h2>
+          <p className="text-xs text-stone-400 mb-6">Adisyon ve kasa terminaline erişmek için şifrenizi girin.</p>
+
+          <form onSubmit={posGirisYap} className="space-y-4">
+            <div>
+              <input
+                type="password"
+                value={sifre}
+                onChange={(e) => setSifre(e.target.value)}
+                placeholder="POS & Kasa Şifresi"
+                required
+                autoFocus
+                className="w-full px-4 py-3 bg-stone-800/80 border border-stone-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30 text-center text-white placeholder-stone-500 font-bold tracking-wider"
+              />
+            </div>
+
+            {girisHatasi && (
+              <p className="text-xs font-semibold text-rose-400 bg-rose-950/40 border border-rose-800/60 p-2.5 rounded-xl">
+                {girisHatasi}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={girisYukleniyor}
+              className="w-full bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-bold py-3.5 rounded-xl text-sm transition-all shadow-md active:scale-95 disabled:opacity-50 flex items-center justify-center space-x-2"
+            >
+              <Lock className="w-4 h-4" />
+              <span>{girisYukleniyor ? 'Giriş Yapılıyor...' : 'Giriş Yap'}</span>
+            </button>
+          </form>
+
+          <div className="mt-6 pt-4 border-t border-stone-800/80 flex items-center justify-between text-xs text-stone-400">
+            <button
+              onClick={() => yonlendir.push('/')}
+              className="inline-flex items-center text-stone-400 hover:text-white transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 mr-1" />
+              Menüye Dön
+            </button>
+            <button
+              onClick={() => yonlendir.push('/admin')}
+              className="inline-flex items-center text-stone-400 hover:text-amber-400 transition-colors"
+            >
+              <span>Yönetici Paneli</span>
+              <ChevronRight className="w-3.5 h-3.5 ml-1" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!menuVerisi) {
     return (
       <LoadingScreen
@@ -537,6 +660,15 @@ export default function PosSayfasi() {
               title="Verileri Yenile"
             >
               <RefreshCw className="w-4 h-4" />
+            </button>
+
+            <button
+              onClick={posCikisYap}
+              className="flex items-center space-x-1 bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 px-3 py-1.5 rounded-xl text-xs font-bold border border-rose-800/60 transition-all shadow-sm active:scale-95"
+              title="POS Oturumunu Kapat"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Çıkış</span>
             </button>
           </div>
         </div>
