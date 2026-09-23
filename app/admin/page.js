@@ -1070,7 +1070,7 @@ export default function YonetimSayfasi() {
               type="text"
               value={yeniMasaAd}
               onChange={(e) => setYeniMasaAd(e.target.value)}
-              placeholder="Masa Adı (orn: Masa 6 veya Teras 3)"
+              placeholder="Masa Adı"
               required
               className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
             />
@@ -1080,9 +1080,6 @@ export default function YonetimSayfasi() {
               className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
             >
               <option value="salon">Salon</option>
-              <option value="bahce">Bahçe</option>
-              <option value="teras">Teras</option>
-              <option value="paket">Paket Servis</option>
             </select>
             <button
               type="submit"
