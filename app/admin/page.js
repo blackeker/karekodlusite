@@ -513,7 +513,6 @@ export default function YonetimSayfasi() {
               <span>Menüye Dön</span>
             </button>
             <button
-              onClick={() => setGirisYapildi(false)}
               onClick={() => {
                 setGirisYapildi(false);
                 try {
