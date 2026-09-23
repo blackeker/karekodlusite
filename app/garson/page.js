@@ -736,6 +736,7 @@ export default function GarsonSayfasi() {
                     </h3>
                     <p className="text-[11px] text-gold-500 font-bold">Garson: {seciliGarson}</p>
                     <p className="text-[11px] text-gold-500 font-bold">Garson: {aktifGarson.name}</p>
+                    <p className="text-[11px] text-gold-500 font-bold">Garson: {aktifGarson?.name}</p>
                   </div>
                   {seciliMasa && (
                     <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${

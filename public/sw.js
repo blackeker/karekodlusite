@@ -1,4 +1,5 @@
 const CACHE_NAME = 'cafesir-cache-v1';
+const CACHE_NAME = 'cafesir-cache-v3';
 const STATIC_ASSETS = [
   '/',
   '/pos',
@@ -30,6 +31,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   // API veya dinamik Next istekleri için Network-first stratejisi
+  // 1. API İstekleri: Kesinlikle Network-First
   if (event.request.url.includes('/api/')) {
     event.respondWith(
       fetch(event.request).catch(() => {
@@ -42,6 +44,24 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Statik varlıklar için Stale-While-Revalidate
+  // 2. HTML Sayfa Gezintisi (Navigation): Network-First
+  // Yeni Vercel dağıtımlarında eski HTML chunk hash uyuşmazlığını önlemek için
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const clone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // 3. Statik Varlıklar (Görseller, CSS, ikonlar)
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       const fetchPromise = fetch(event.request).then((networkResponse) => {

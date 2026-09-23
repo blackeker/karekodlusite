@@ -11,7 +11,6 @@ export const metadata = {
   title: 'CAFE SIR - Restoran & POS Sistemi',
   description: 'Karekodlu Dijital QR Menü, Garson Terminali ve Kasa POS Sistemi.',
   manifest: '/manifest.json',
-  themeColor: '#d97706',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
@@ -36,6 +35,7 @@ export default function RootLayout({ children }) {
     <html lang="tr" className={plusJakartaSans.variable}>
       <head>
         <link rel="manifest" href="/manifest.json" />
+        <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       </head>
@@ -44,6 +44,19 @@ export default function RootLayout({ children }) {
         <script
           dangerouslySetInnerHTML={{
             __html: `
+              if (typeof window !== 'undefined') {
+                window.addEventListener('error', function(e) {
+                  if (/Loading chunk|ChunkLoadError/i.test((e && e.message) || '')) {
+                    var key = 'chunk_reload_ts';
+                    var last = sessionStorage.getItem(key);
+                    var now = Date.now();
+                    if (!last || now - parseInt(last, 10) > 10000) {
+                      sessionStorage.setItem(key, String(now));
+                      window.location.reload();
+                    }
+                  }
+                });
+              }
               if ('serviceWorker' in navigator) {
                 window.addEventListener('load', function() {
                   navigator.serviceWorker.register('/sw.js').catch(function() {});
