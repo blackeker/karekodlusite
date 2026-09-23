@@ -11,9 +11,9 @@ import {
 } from 'lucide-react';
 import ThermalReceiptModal from '../../components/ThermalReceiptModal';
 import ItemCancelModal from '../../components/ItemCancelModal';
+import LoadingScreen from '../../components/LoadingScreen';
 
 const HAZIR_NOTLAR = ['Az Şekerli', 'Şekersiz', 'Buzlu', 'Buzsuz', 'Sütlü', 'Acısız', 'Tuzsuz', 'Ekstra Sos', 'Paket Olsun'];
-const GARSONLAR = ['Ahmet (Garson)', 'Mehmet (Garson)', 'Ayşe (Garson)', 'Kasa / Yönetim'];
 
 export default function GarsonSayfasi() {
   const yonlendir = useRouter();
@@ -382,6 +382,16 @@ export default function GarsonSayfasi() {
     return m.section === seciliBolum;
   });
 
+  if (!menuVerisi) {
+    return (
+      <LoadingScreen
+        karanlikMod={true}
+        mesaj="Garson Terminali Yükleniyor"
+        altMesaj="Mobil Sipariş Sistemi Hazırlanıyor..."
+      />
+    );
+  }
+
   if (!aktifGarson) {
     return (
       <div className="min-h-screen bg-zinc-950 text-white flex items-center justify-center p-4">
@@ -566,26 +576,6 @@ export default function GarsonSayfasi() {
       <main className="max-w-5xl mx-auto w-full p-4 flex-1">
         {aktifSekme === 'masalar' && (
           <div className="space-y-4">
-            <div className="flex space-x-1.5 overflow-x-auto pb-1 no-scrollbar">
-              {[
-                { id: 'all', label: 'Tüm Masalar' },
-                { id: 'salon', label: 'Salon' },
-                { id: 'bahce', label: 'Bahçe' },
-                { id: 'teras', label: 'Teras' },
-                { id: 'paket', label: 'Paket / GelAl' }
-              ].map(b => (
-                <button
-                  key={b.id}
-                  onClick={() => setSeciliBolum(b.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all border ${
-                    seciliBolum === b.id
-                      ? 'bg-gold-500 text-stone-950 border-gold-500 font-black shadow-md'
-                      : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:bg-zinc-800'
-                  }`}
-                >
-                  {b.label}
-                </button>
-              ))}
             <div className="flex items-center justify-between px-1 pb-1">
               <span className="text-xs font-black uppercase tracking-wider text-gold-400">Salon Masaları ({masalar.length})</span>
             </div>

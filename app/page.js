@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Coffee, Search, QrCode, X, Printer, MapPin, Phone, Sun, Moon, Filter } from 'lucide-react';
+import LoadingScreen from '../components/LoadingScreen';
 
 export default function AnaSayfa() {
   const yonlendir = useRouter();
@@ -68,12 +69,11 @@ export default function AnaSayfa() {
 
   if (!menuVerisi) {
     return (
-      <div className={`min-h-screen flex items-center justify-center ${karanlikMod ? 'bg-zinc-950 text-white' : 'bg-zinc-50 text-zinc-900'}`}>
-        <div className="flex flex-col items-center space-y-3">
-          <Coffee className="w-10 h-10 animate-bounce text-zinc-400" />
-          <p className="font-medium tracking-wide text-sm text-zinc-400">Bekleyin...</p>
-        </div>
-      </div>
+      <LoadingScreen
+        karanlikMod={karanlikMod}
+        mesaj="Menü ve Lezzetler Yükleniyor"
+        altMesaj="Sırrı..."
+      />
     );
   }
 

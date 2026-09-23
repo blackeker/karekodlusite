@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import ThermalReceiptModal from '../../components/ThermalReceiptModal';
 import ItemCancelModal from '../../components/ItemCancelModal';
+import LoadingScreen from '../../components/LoadingScreen';
 
 const HAZIR_NOTLAR = ['Az Şekerli', 'Şekersiz', 'Buzlu', 'Buzsuz', 'Sütlü', 'Acısız', 'Tuzsuz', 'Ekstra Sos', 'Paket Olsun'];
 
@@ -450,6 +451,16 @@ export default function PosSayfasi() {
     if (seciliBolum === 'all') return true;
     return m.section === seciliBolum;
   });
+
+  if (!menuVerisi) {
+    return (
+      <LoadingScreen
+        karanlikMod={false}
+        mesaj="POS Terminali Başlatılıyor"
+        altMesaj="Masa ve Kasa Verileri Hazırlanıyor..."
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-stone-100 flex flex-col font-sans select-none pb-12">
