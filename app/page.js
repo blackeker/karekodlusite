@@ -397,6 +397,19 @@ export default function AnaSayfa() {
         >
           CAFE SIR
         </p>
+        <div className="pt-2">
+          <a
+            href="https://yusufkaymaz.com.tr"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide transition-all text-stone-400 hover:text-gold-400 hover:bg-gold-500/5 border border-transparent hover:border-gold-500/20"
+          >
+            <span>Made By</span>
+            <span className="font-extrabold text-gold-500 underline decoration-gold-500/40 underline-offset-4 hover:decoration-gold-500">
+              Yusuf Kaymaz
+            </span>
+          </a>
+        </div>
       </footer>
     </div>
   );

@@ -1139,6 +1139,20 @@ export default function YonetimSayfasi() {
         </section>
       </main>
 
+      <footer className="py-6 text-center text-xs text-stone-400 border-t border-stone-200 mt-8">
+        <a
+          href="https://yusufkaymaz.com.tr"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center space-x-1.5 hover:text-stone-700 transition-colors"
+        >
+          <span>Made By</span>
+          <span className="font-extrabold text-stone-800 underline decoration-stone-400 underline-offset-4 hover:decoration-stone-800">
+            Yusuf Kaymaz
+          </span>
+        </a>
+      </footer>
+
       {galeriAcik && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-3xl p-6 max-w-2xl w-full max-h-[85vh] flex flex-col relative shadow-2xl">

@@ -1416,6 +1416,20 @@ export default function PosSayfasi() {
         )}
       </main>
 
+      <footer className="text-center py-4 text-xs text-stone-400 no-print">
+        <a
+          href="https://yusufkaymaz.com.tr"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center space-x-1.5 hover:text-stone-700 transition-colors"
+        >
+          <span>Made By</span>
+          <span className="font-extrabold text-stone-700 underline decoration-stone-400 underline-offset-4 hover:decoration-stone-700">
+            Yusuf Kaymaz
+          </span>
+        </a>
+      </footer>
+
       {}
 
       {}

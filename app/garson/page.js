@@ -447,6 +447,20 @@ export default function GarsonSayfasi() {
           <p className="text-[10px] text-zinc-500 text-center">
             Sayın garsonlar. İlk şifrenizi alabilmek için lütfen müdürünüz ile iletişime geçin.
           </p>
+
+          <div className="pt-2 text-center">
+            <a
+              href="https://yusufkaymaz.com.tr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center space-x-1.5 text-[11px] font-semibold text-zinc-500 hover:text-gold-400 transition-colors"
+            >
+              <span>Made By</span>
+              <span className="font-extrabold text-gold-500 underline decoration-gold-500/40 underline-offset-4 hover:decoration-gold-500">
+                Yusuf Kaymaz
+              </span>
+            </a>
+          </div>
         </div>
       </div>
     );
@@ -552,6 +566,26 @@ export default function GarsonSayfasi() {
       <main className="max-w-5xl mx-auto w-full p-4 flex-1">
         {aktifSekme === 'masalar' && (
           <div className="space-y-4">
+            <div className="flex space-x-1.5 overflow-x-auto pb-1 no-scrollbar">
+              {[
+                { id: 'all', label: 'Tüm Masalar' },
+                { id: 'salon', label: 'Salon' },
+                { id: 'bahce', label: 'Bahçe' },
+                { id: 'teras', label: 'Teras' },
+                { id: 'paket', label: 'Paket / GelAl' }
+              ].map(b => (
+                <button
+                  key={b.id}
+                  onClick={() => setSeciliBolum(b.id)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all border ${
+                    seciliBolum === b.id
+                      ? 'bg-gold-500 text-stone-950 border-gold-500 font-black shadow-md'
+                      : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:bg-zinc-800'
+                  }`}
+                >
+                  {b.label}
+                </button>
+              ))}
             <div className="flex items-center justify-between px-1 pb-1">
               <span className="text-xs font-black uppercase tracking-wider text-gold-400">Salon Masaları ({masalar.length})</span>
             </div>
@@ -873,6 +907,20 @@ export default function GarsonSayfasi() {
           </div>
         )}
       </main>
+
+      <footer className="text-center py-4 text-xs text-zinc-500">
+        <a
+          href="https://yusufkaymaz.com.tr"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center space-x-1.5 hover:text-gold-400 transition-colors"
+        >
+          <span>Made By</span>
+          <span className="font-extrabold text-gold-500 underline decoration-gold-500/40 underline-offset-4 hover:decoration-gold-500">
+            Yusuf Kaymaz
+          </span>
+        </a>
+      </footer>
 
       {profilModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
