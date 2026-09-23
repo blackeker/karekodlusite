@@ -7,7 +7,7 @@ import {
   Clock, CheckCircle2, AlertCircle, RefreshCw, ArrowLeftRight,
   Plus, Minus, Trash2, Send, ChevronRight, X, Printer,
   FileText, Search, Sparkles, Filter, ShieldAlert, Award, ChevronDown, Calendar, Lock,
-  Gift, Edit3
+  Gift, Edit3, ArrowLeft, LogOut
 } from 'lucide-react';
 import ThermalReceiptModal from '../../components/ThermalReceiptModal';
 import ItemCancelModal from '../../components/ItemCancelModal';

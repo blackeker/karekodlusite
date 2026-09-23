@@ -283,7 +283,6 @@ export default function GarsonSayfasi() {
         body: JSON.stringify({
           islem: 'siparis_kaydet',
           tableId: seciliMasa.id,
-          waiterName: seciliGarson,
           waiterName: aktifGarson?.name || 'Garson',
           items: taslakKalemler,
           notes: adisyonNotu
@@ -734,8 +733,6 @@ export default function GarsonSayfasi() {
                     <h3 className="font-black text-white text-base">
                       {seciliMasa?.name || 'Masa Seçilmedi'} Adisyonu
                     </h3>
-                    <p className="text-[11px] text-gold-500 font-bold">Garson: {seciliGarson}</p>
-                    <p className="text-[11px] text-gold-500 font-bold">Garson: {aktifGarson.name}</p>
                     <p className="text-[11px] text-gold-500 font-bold">Garson: {aktifGarson?.name}</p>
                   </div>
                   {seciliMasa && (
