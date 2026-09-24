@@ -465,7 +465,7 @@ export default function YonetimSayfasi() {
                 placeholder="Yonetici Sifresi"
                 required
                 autoFocus
-                className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-cafe-500/30 text-center text-stone-800"
+                className="w-full px-4 py-3 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-cafe-500/30 text-center text-stone-800"
               />
             </div>
 
@@ -646,7 +646,7 @@ export default function YonetimSayfasi() {
                   value={kafeAd}
                   onChange={(e) => setKafeAd(e.target.value)}
                   required
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
               </div>
               <div>
@@ -655,7 +655,7 @@ export default function YonetimSayfasi() {
                   type="text"
                   value={kafeSlogan}
                   onChange={(e) => setKafeSlogan(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
               </div>
             </div>
@@ -667,7 +667,7 @@ export default function YonetimSayfasi() {
                   type="text"
                   value={kafeTel}
                   onChange={(e) => setKafeTel(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
               </div>
               <div>
@@ -676,7 +676,7 @@ export default function YonetimSayfasi() {
                   type="text"
                   value={kafeAdres}
                   onChange={(e) => setKafeAdres(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
               </div>
             </div>
@@ -714,7 +714,7 @@ export default function YonetimSayfasi() {
               placeholder="ID (orn: kahveler)"
               required
               disabled={!!duzenlenenKatId}
-              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30 disabled:opacity-60"
+              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30 disabled:opacity-60"
             />
             <input
               type="text"
@@ -722,7 +722,7 @@ export default function YonetimSayfasi() {
               onChange={(e) => setYeniKatAd(e.target.value)}
               placeholder="Kategori Adi"
               required
-              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
             />
             <div className="flex space-x-2">
               <input
@@ -730,7 +730,7 @@ export default function YonetimSayfasi() {
                 value={yeniKatIkon}
                 onChange={(e) => setYeniKatIkon(e.target.value)}
                 placeholder="Ikon/URL"
-                className="flex-1 px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium"
+                className="flex-1 px-3 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium"
               />
               <button
                 type="button"
@@ -811,7 +811,7 @@ export default function YonetimSayfasi() {
                   onChange={(e) => setUrunAd(e.target.value)}
                   placeholder="orn: Espresso"
                   required
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
               </div>
               <div>
@@ -820,7 +820,7 @@ export default function YonetimSayfasi() {
                   value={urunKat}
                   onChange={(e) => setUrunKat(e.target.value)}
                   required
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 >
                   {(menuVerisi?.categories || []).map((kat) => (
                     <option key={kat.id} value={kat.id}>
@@ -842,7 +842,7 @@ export default function YonetimSayfasi() {
                   required
                   min="0"
                   step="0.5"
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
               </div>
               
@@ -855,7 +855,7 @@ export default function YonetimSayfasi() {
                     onChange={(e) => setUrunGorsel(e.target.value)}
                     placeholder="URL veya yukleyin"
                     required
-                    className="flex-1 px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+                    className="flex-1 px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                   />
                   
                   <label className="cursor-pointer p-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl flex items-center justify-center border border-stone-200">
@@ -907,7 +907,7 @@ export default function YonetimSayfasi() {
                   value={urunAltKat}
                   onChange={(e) => setUrunAltKat(e.target.value)}
                   placeholder="orn: Yöresel Kahveler"
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
               </div>
               <div>
@@ -917,7 +917,7 @@ export default function YonetimSayfasi() {
                   value={urunEtiketler}
                   onChange={(e) => setUrunEtiketler(e.target.value)}
                   placeholder="orn: Sıcak, Glutensiz"
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
               </div>
             </div>
@@ -1032,21 +1032,21 @@ export default function YonetimSayfasi() {
               onChange={(e) => setGarsonAd(e.target.value)}
               placeholder="Garson Adı Soyadı"
               required
-              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
             />
             <input
               type="email"
               value={garsonEmail}
               onChange={(e) => setGarsonEmail(e.target.value)}
               placeholder="E-posta Adresi (İsteğe Bağlı)"
-              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
             />
             <input
               type="password"
               value={garsonPin}
               onChange={(e) => setGarsonPin(e.target.value)}
               placeholder="İlk Şifre / PIN (Örn: 1234)"
-              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
             />
             <div className="flex space-x-2">
               <button
@@ -1119,12 +1119,12 @@ export default function YonetimSayfasi() {
               onChange={(e) => setYeniMasaAd(e.target.value)}
               placeholder="Masa Adı"
               required
-              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
             />
             <select
               value={yeniMasaBolum}
               onChange={(e) => setYeniMasaBolum(e.target.value)}
-              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
             >
               <option value="salon">Salon</option>
             </select>
@@ -1174,7 +1174,7 @@ export default function YonetimSayfasi() {
               placeholder="Yeni Sifre"
               minLength={4}
               required
-              className="flex-1 px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+              className="flex-1 px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
             />
             <button
               type="submit"

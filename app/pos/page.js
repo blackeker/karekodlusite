@@ -857,7 +857,7 @@ export default function PosSayfasi() {
                     value={aramaMetni}
                     onChange={(e) => setAramaMetni(e.target.value)}
                     placeholder="Hızlı ürün ara..."
-                    className="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+                    className="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                   />
                 </div>
 
