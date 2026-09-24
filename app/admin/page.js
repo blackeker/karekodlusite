@@ -713,33 +713,56 @@ export default function YonetimSayfasi() {
               </div>
             </div>
 
-            {/* Z-Raporu E-Posta Bildirim Yönlendirmesi */}
-            <div className="bg-stone-900 text-white p-4.5 rounded-2xl border border-stone-800 space-y-3 mt-3 shadow-md">
-              <div className="flex items-center justify-between border-b border-stone-800 pb-2">
-                <span className="font-extrabold text-xs text-emerald-400 flex items-center space-x-1.5">
-                  <Key className="w-4 h-4 text-emerald-400" />
-                  <span>📧 GÜN SONU Z-RAPORU E-POSTA ALICI AYARI</span>
+            {/* Gmail Otomatik Z-Raporu ve Fiş Gönderim Servisi */}
+            <div className="bg-amber-50/70 p-5 rounded-2xl border border-amber-200 space-y-4 mt-4 shadow-sm text-stone-900">
+              <div className="flex items-center justify-between border-b border-amber-200/80 pb-3">
+                <span className="font-extrabold text-xs text-amber-900 flex items-center space-x-2">
+                  <Key className="w-4 h-4 text-amber-600" />
+                  <span>📧 GMAIL İLE OTOMATİK Z-RAPORU BİLDİRİM SERVİSİ</span>
                 </span>
-                <span className="text-[10px] font-bold px-2.5 py-0.5 bg-emerald-950 text-emerald-400 rounded-md border border-emerald-800">
-                  {aliciEmail ? '🟢 Mail Yönlendirmesi Aktif' : '⚪ Mail Girilmedi'}
+                <span className="text-[10px] font-bold px-2.5 py-1 bg-amber-100 text-amber-800 rounded-full border border-amber-300">
+                  {gmailAdresi && gmailSifre ? '🟢 Gmail Bağlı' : '⚪ Yapılandırılmadı'}
                 </span>
               </div>
 
-              <div>
-                <label className="block text-xs font-extrabold text-emerald-300 mb-1.5">
-                  🎯 Gün Sonu Z-Raporlarının Gönderileceği E-Posta Adresi:
-                </label>
-                <input
-                  type="email"
-                  value={aliciEmail}
-                  onChange={(e) => setAliciEmail(e.target.value)}
-                  placeholder="patron@gmail.com veya muhasebe@..."
-                  className="w-full px-4 py-2.5 bg-stone-950 border border-emerald-500/60 text-white placeholder:text-stone-600 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
-                />
-                <p className="text-[11px] text-stone-400 mt-1.5">
-                  Her gün dükkan kapatılıp Z-Raporu alındığında, finansal raporlar otomatik olarak buraya yazdığınız mail adresine iletilir.
-                </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-stone-800 mb-1">1. Gönderen Gmail Adresi:</label>
+                  <input
+                    type="email"
+                    value={gmailAdresi}
+                    onChange={(e) => setGmailAdresi(e.target.value)}
+                    placeholder="orneksistem@gmail.com"
+                    className="w-full px-3.5 py-2.5 bg-white border border-amber-300 text-stone-900 placeholder:text-stone-400 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-stone-800 mb-1">2. Gmail Uygulama Şifresi (16 Hane):</label>
+                  <input
+                    type="password"
+                    value={gmailSifre}
+                    onChange={(e) => setGmailSifre(e.target.value)}
+                    placeholder="xxxx xxxx xxxx xxxx"
+                    className="w-full px-3.5 py-2.5 bg-white border border-amber-300 text-stone-900 placeholder:text-stone-400 rounded-xl text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-extrabold text-emerald-800 mb-1">3. Raporun Gideceği Alıcı Mail:</label>
+                  <input
+                    type="email"
+                    value={aliciEmail}
+                    onChange={(e) => setAliciEmail(e.target.value)}
+                    placeholder="patron@gmail.com"
+                    className="w-full px-3.5 py-2.5 bg-emerald-50 border border-emerald-400 text-emerald-950 placeholder:text-emerald-700/60 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                  />
+                </div>
               </div>
+
+              <p className="text-[11px] text-stone-600 leading-relaxed pt-1">
+                📌 <strong>Uygulama Şifresi Nereye Konulur?</strong> 2. sıradaki <em>"Gmail Uygulama Şifresi"</em> kutusuna Google'dan aldığınız 16 haneli özel şifreyi yazacaksınız. Gün sonu yapıldığında raporlar otomatik olarak 3. kutudaki alıcı mailinize gidecektir.
+              </p>
             </div>
 
             <button
