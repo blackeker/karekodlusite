@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, Coffee, Plus, Trash2, Edit3, ArrowLeft, Key, Save, FolderPlus, CheckCircle2, Upload, Image as ImageIcon, X, Copy, Check, Receipt, Users, Utensils } from 'lucide-react';
+import { Lock, Coffee, Plus, Trash2, Edit3, ArrowLeft, Key, Save, FolderPlus, CheckCircle2, Upload, Image as ImageIcon, X, Copy, Check, Receipt, Users, Utensils, BookOpen } from 'lucide-react';
 
 export default function YonetimSayfasi() {
   const yonlendir = useRouter();
@@ -29,6 +29,7 @@ export default function YonetimSayfasi() {
   const [urunFiyat, setUrunFiyat] = useState('');
   const [urunGorsel, setUrunGorsel] = useState('');
   const [urunEtiketler, setUrunEtiketler] = useState('');
+  const [urunAltKat, setUrunAltKat] = useState('');
 
   const [yukleniyor, setYukleniyor] = useState(false);
   const [galeriAcik, setGaleriAcik] = useState(false);
@@ -110,6 +111,10 @@ export default function YonetimSayfasi() {
     setGarsonPin(g.pin || '');
     setGarsonEmail(g.email || '');
     setGarsonTel(g.phone || '');
+    const formEl = document.getElementById('garson-form-section');
+    if (formEl) {
+      formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   const garsonSil = async (id) => {
@@ -348,6 +353,10 @@ export default function YonetimSayfasi() {
     setYeniKatId(kat.id);
     setYeniKatAd(kat.name);
     setYeniKatIkon(kat.icon);
+    const formEl = document.getElementById('kat-form-section');
+    if (formEl) {
+      formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   const katFormSifirla = () => {
@@ -372,11 +381,11 @@ export default function YonetimSayfasi() {
 
     if (duzenlenenUrunId) {
       liste = liste.map((u) =>
-        u.id === duzenlenenUrunId ? { ...u, name: urunAd, category: urunKat, price: fiyat, image: urunGorsel, tags: etiketler } : u
+        u.id === duzenlenenUrunId ? { ...u, name: urunAd, category: urunKat, subcategory: urunAltKat, price: fiyat, image: urunGorsel, tags: etiketler } : u
       );
     } else {
       const yeniId = liste.length ? Math.max(...liste.map((i) => i.id)) + 1 : 1;
-      liste.push({ id: yeniId, name: urunAd, category: urunKat, price: fiyat, image: urunGorsel, tags: etiketler });
+      liste.push({ id: yeniId, name: urunAd, category: urunKat, subcategory: urunAltKat, price: fiyat, image: urunGorsel, tags: etiketler });
     }
 
     const guncel = { ...menuVerisi, items: liste };
@@ -388,10 +397,14 @@ export default function YonetimSayfasi() {
     setDuzenlenenUrunId(u.id);
     setUrunAd(u.name);
     setUrunKat(u.category);
+    setUrunAltKat(u.subcategory || '');
     setUrunFiyat(u.price);
     setUrunGorsel(u.image);
     setUrunEtiketler((u.tags || []).join(', '));
-    window.scrollTo({ top: 800, behavior: 'smooth' });
+    const formEl = document.getElementById('urun-form-section');
+    if (formEl) {
+      formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   const urunSil = (id) => {
@@ -410,6 +423,7 @@ export default function YonetimSayfasi() {
     setUrunAd('');
     setUrunFiyat('');
     setUrunGorsel('');
+    setUrunAltKat('');
     setUrunEtiketler('');
   };
 
@@ -498,6 +512,13 @@ export default function YonetimSayfasi() {
           </div>
 
           <div className="flex items-center space-x-2">
+            <button
+              onClick={() => yonlendir.push('/rehber')}
+              className="flex items-center space-x-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span className="hidden sm:inline">Kılavuz</span>
+            </button>
             <button
               onClick={() => yonlendir.push('/pos')}
               className="flex items-center space-x-1.5 bg-cafe-600 hover:bg-cafe-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95"
@@ -670,7 +691,7 @@ export default function YonetimSayfasi() {
           </form>
         </section>
 
-        <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
+        <section id="kat-form-section" className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
             <div className="flex items-center space-x-2">
               <FolderPlus className="w-5 h-5 text-cafe-500" />
@@ -765,7 +786,7 @@ export default function YonetimSayfasi() {
           </div>
         </section>
 
-        <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
+        <section id="urun-form-section" className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
             <div className="flex items-center space-x-2">
               <Plus className="w-5 h-5 text-cafe-500" />
@@ -878,15 +899,27 @@ export default function YonetimSayfasi() {
               </div>
             )}
 
-            <div>
-              <label className="block text-xs font-bold text-stone-700 mb-1">Etiketler</label>
-              <input
-                type="text"
-                value={urunEtiketler}
-                onChange={(e) => setUrunEtiketler(e.target.value)}
-                placeholder="orn: Sicak, Glutensiz"
-                className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-stone-700 mb-1">Alt Kategori / Filtre</label>
+                <input
+                  type="text"
+                  value={urunAltKat}
+                  onChange={(e) => setUrunAltKat(e.target.value)}
+                  placeholder="orn: Yöresel Kahveler"
+                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-stone-700 mb-1">Etiketler (Virgülle Ayırın)</label>
+                <input
+                  type="text"
+                  value={urunEtiketler}
+                  onChange={(e) => setUrunEtiketler(e.target.value)}
+                  placeholder="orn: Sıcak, Glutensiz"
+                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
+                />
+              </div>
             </div>
 
             <button
@@ -912,6 +945,7 @@ export default function YonetimSayfasi() {
                   <th className="p-3 rounded-l-xl">Gorsel</th>
                   <th className="p-3">Urun Adi</th>
                   <th className="p-3">Kategori</th>
+                  <th className="p-3">Alt Kat.</th>
                   <th className="p-3">Fiyat</th>
                   <th className="p-3">Etiketler</th>
                   <th className="p-3 rounded-r-xl text-right">Islemler</th>
@@ -944,6 +978,11 @@ export default function YonetimSayfasi() {
                         ))}
                       </select>
                     </td>
+                    <td className="p-3 font-semibold text-stone-600">
+                      {u.subcategory ? (
+                        <span className="bg-stone-100 text-stone-700 text-[10px] font-bold px-2 py-0.5 rounded-md">{u.subcategory}</span>
+                      ) : '-'}
+                    </td>
                     <td className="p-3 font-extrabold text-cafe-600">{u.price} TL</td>
                     <td className="p-3">
                       <div className="flex flex-wrap gap-1">
@@ -975,7 +1014,7 @@ export default function YonetimSayfasi() {
           </div>
         </section>
 
-        <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
+        <section id="garson-form-section" className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
             <div className="flex items-center space-x-2">
               <Users className="w-5 h-5 text-cafe-500" />

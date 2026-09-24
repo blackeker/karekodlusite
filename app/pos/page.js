@@ -7,8 +7,7 @@ import {
   Clock, CheckCircle2, AlertCircle, RefreshCw, ArrowLeftRight,
   Plus, Minus, Trash2, Send, ChevronRight, X, Printer,
   FileText, Search, Sparkles, Filter, ShieldAlert, Award, ChevronDown, Calendar, Lock,
-  Gift, Edit3
-  Gift, Edit3, ArrowLeft, LogOut
+  Gift, Edit3, ArrowLeft, LogOut, BookOpen
 } from 'lucide-react';
 import ThermalReceiptModal from '../../components/ThermalReceiptModal';
 import ItemCancelModal from '../../components/ItemCancelModal';
@@ -632,6 +631,14 @@ export default function PosSayfasi() {
               </select>
               <ChevronDown className="w-3.5 h-3.5 text-stone-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
+
+            <button
+              onClick={() => yonlendir.push('/rehber')}
+              className="p-1.5 bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors text-white"
+              title="Kullanım Kılavuzu"
+            >
+              <BookOpen className="w-4 h-4" />
+            </button>
 
             <button
               onClick={() => {
