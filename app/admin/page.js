@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, Coffee, Plus, Trash2, Edit3, ArrowLeft, Key, Save, FolderPlus, CheckCircle2, Upload, Image as ImageIcon, X, Copy, Check, Receipt, Users, Utensils, BookOpen } from 'lucide-react';
+import { Lock, Coffee, Plus, Trash2, Edit3, ArrowLeft, Key, Save, FolderPlus, CheckCircle2, Upload, Image as ImageIcon, X, Copy, Check, Receipt, Users, Utensils, BookOpen, QrCode, Smartphone, Radio, Send, RefreshCw, MessageSquare } from 'lucide-react';
+import { zRaporuWhatsappMetni, whatsappMesajGonder, VARSAYILAN_WHATSAPP_NUMARA } from '../../lib/whatsapp';
 
 export default function YonetimSayfasi() {
   const yonlendir = useRouter();
@@ -18,6 +19,12 @@ export default function YonetimSayfasi() {
   const [kafeTel, setKafeTel] = useState('');
   const [kafeAdres, setKafeAdres] = useState('');
   const [kafeWhatsapp, setKafeWhatsapp] = useState('+90 551 065 79 07');
+  const [kafeBotUrl, setKafeBotUrl] = useState('');
+  const [kafeBotToken, setKafeBotToken] = useState('');
+  const [waDurum, setWaDurum] = useState('bagli'); // 'bagli' | 'qr_bekliyor' | 'baglaniyor'
+  const [waInstanceId, setWaInstanceId] = useState('');
+  const [waApiToken, setWaApiToken] = useState('');
+  const [waQrYenileniyor, setWaQrYenileniyor] = useState(false);
 
   const [duzenlenenKatId, setDuzenlenenKatId] = useState(null);
   const [yeniKatId, setYeniKatId] = useState('');
@@ -229,6 +236,8 @@ export default function YonetimSayfasi() {
         setKafeTel(veri.restaurant.phone || '');
         setKafeAdres(veri.restaurant.address || '');
         setKafeWhatsapp(veri.restaurant.whatsapp || '+90 551 065 79 07');
+        setKafeBotUrl(veri.restaurant.botUrl || '');
+        setKafeBotToken(veri.restaurant.botToken || '');
       }
       if (veri.categories?.length > 0) {
         setUrunKat(veri.categories[0].id);
@@ -331,9 +340,17 @@ export default function YonetimSayfasi() {
     e.preventDefault();
     const guncel = {
       ...menuVerisi,
-      restaurant: { name: kafeAd, slogan: kafeSlogan, phone: kafeTel, address: kafeAdres, whatsapp: kafeWhatsapp },
+      restaurant: {
+        name: kafeAd,
+        slogan: kafeSlogan,
+        phone: kafeTel,
+        address: kafeAdres,
+        whatsapp: kafeWhatsapp,
+        botUrl: kafeBotUrl,
+        botToken: kafeBotToken
+      },
     };
-    sunucuyaKaydet(guncel, 'Kafe ve WhatsApp bilgileri guncellendi');
+    sunucuyaKaydet(guncel, 'Kafe ve Bot bilgileri güncellendi');
   };
 
   const katKaydet = (e) => {
@@ -702,7 +719,7 @@ export default function YonetimSayfasi() {
 
             <div>
               <label className="block text-xs font-bold text-emerald-800 mb-1">
-                💬 WhatsApp Fiş & Belge Alıcı Numarası (Varsayılan: +90 551 065 79 07)
+                Z raporu ve Fişler Kime Gidecek ? (Varsayılan: +90 551 065 79 07)
               </label>
               <input
                 type="text"
@@ -712,7 +729,46 @@ export default function YonetimSayfasi() {
                 className="w-full px-3.5 py-2.5 bg-emerald-50/70 border border-emerald-300 text-stone-900 font-bold rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
               />
               <p className="text-[11px] text-stone-500 mt-1">
-                Kapanan masaların adisyonları ve Gün Sonu Z-Raporu belgeleri bu numaraya otomatik yönlendirilir.
+                Kapanan masaların adisyonları ve Gün Sonu Z-Raporu belgeleri bu numaraya yönlendirilir.
+              </p>
+            </div>
+
+            {/* Özel WhatsApp Bot Entegrasyonu */}
+            <div className="bg-stone-900 text-white p-4 font-sans rounded-2xl border border-stone-800 space-y-3 mt-3 shadow-md">
+              <div className="flex items-center justify-between border-b border-stone-800 pb-2">
+                <span className="font-extrabold text-xs text-emerald-400 flex items-center space-x-1.5">
+                  <MessageSquare className="w-4 h-4 fill-emerald-500 text-stone-900" />
+                  <span>🤖 KENDİ WHATSAPP BOTUNUZU BAĞLAYIN (OTOMATİK ARKA PLAN GÖNDERİMİ)</span>
+                </span>
+                <span className="text-[10px] font-bold px-2 py-0.5 bg-emerald-950 text-emerald-400 rounded-md border border-emerald-800">
+                  {kafeBotUrl ? '🟢 Bot Aktif' : '⚪ Bot Pasif'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-stone-300 mb-1">Bot Webhook / Sunucu Endpoint URL:</label>
+                  <input
+                    type="text"
+                    value={kafeBotUrl}
+                    onChange={(e) => setKafeBotUrl(e.target.value)}
+                    placeholder="https://botunuz.com/send-message veya http://..."
+                    className="w-full px-3 py-2 bg-stone-950 border border-stone-700 text-white placeholder:text-stone-600 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-stone-300 mb-1">Bot Secret Key / Auth Token (Opsiyonel):</label>
+                  <input
+                    type="text"
+                    value={kafeBotToken}
+                    onChange={(e) => setKafeBotToken(e.target.value)}
+                    placeholder="bot_secret_token_123"
+                    className="w-full px-3 py-2 bg-stone-950 border border-stone-700 text-white placeholder:text-stone-600 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+                  />
+                </div>
+              </div>
+              <p className="text-[10px] text-stone-400">
+                Kendi yazdığınız veya kiraladığınız WhatsApp Botunun URL adresini girerseniz, masalar kapatıldığında ve Z-Raporu alındığında sistemimiz <strong>arka planda sessizce botunuza POST isteği atar</strong> ve mesajlarınız otomatik iletilir!
               </p>
             </div>
 

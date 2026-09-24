@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 import { posOku, posYaz } from '../../../../lib/posDb';
+import { menuOku } from '../../../../lib/db';
+import { zRaporuWhatsappMetni, ozelBotaOtomatikGonder } from '../../../../lib/whatsapp';
+import { arkaPlanEmailGonder } from '../../../../lib/email';
 
 export async function GET(istek) {
   try {
@@ -148,6 +151,19 @@ export async function POST(istek) {
       };
 
       await posYaz(pos);
+
+      // Kendi WhatsApp Botunuza Otomatik Arka Plan Z-Raporu Bildirimi Gönder
+      try {
+        const menu = await menuOku();
+        const botUrl = menu?.restaurant?.botUrl;
+        const botToken = menu?.restaurant?.botToken;
+        const targetNum = menu?.restaurant?.whatsapp || '905510657907';
+        if (botUrl) {
+          const metin = zRaporuWhatsappMetni(zRaporu);
+          ozelBotaOtomatikGonder({ botUrl, botToken, numara: targetNum, event: 'z_report', metin, payload: zRaporu }).catch(() => {});
+        }
+      } catch (err) {}
+
       return NextResponse.json({ basarili: true, mesaj: 'Z-Raporu oluşturuldu ve gün kapatıldı', zRaporu });
     }
 

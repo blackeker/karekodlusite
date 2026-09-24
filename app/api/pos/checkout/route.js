@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { posOku, posYaz } from '../../../../lib/posDb';
+import { menuOku } from '../../../../lib/db';
+import { adisyonWhatsappMetni, ozelBotaOtomatikGonder } from '../../../../lib/whatsapp';
 
 export async function POST(istek) {
   try {
@@ -53,6 +55,18 @@ export async function POST(istek) {
       });
 
       await posYaz(pos);
+
+      // Kendi WhatsApp Botunuza Otomatik Arka Plan Adisyon Fişi Gönder
+      try {
+        const menu = await menuOku();
+        const botUrl = menu?.restaurant?.botUrl;
+        const botToken = menu?.restaurant?.botToken;
+        const targetNum = menu?.restaurant?.whatsapp || '905510657907';
+        if (botUrl) {
+          const metin = adisyonWhatsappMetni(islemKaydi, pos.tables);
+          ozelBotaOtomatikGonder({ botUrl, botToken, numara: targetNum, event: 'receipt', metin, payload: islemKaydi }).catch(() => {});
+        }
+      } catch (err) {}
 
       return NextResponse.json({
         basarili: true,
