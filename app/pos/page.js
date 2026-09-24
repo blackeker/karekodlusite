@@ -490,7 +490,7 @@ export default function PosSayfasi() {
   
   const aktifOrder = seciliMasa ? orders[seciliMasa.id] : null;
   const araToplam = (aktifOrder?.subtotal || 0) + taslakKalemler.reduce((acc, i) => acc + (i.price * i.quantity), 0);
-  const geneltoplam = Math.max(0, araToplam - indirimTutar);
+  const geneltoplam = Math.max(0, araToplam - (parseFloat(indirimTutar) || 0));
 
   
   const suzulenUrunler = (menuVerisi?.items || []).filter(u => {
@@ -1175,10 +1175,11 @@ export default function PosSayfasi() {
                       <span className="text-xs font-bold text-stone-700">İndirim / İkram Uygula (TL):</span>
                       <input
                         type="number"
+                        step="0.01"
                         value={indirimTutar}
-                        onChange={(e) => setIndirimTutar(parseFloat(e.target.value) || 0)}
-                        placeholder="0"
-                        className="w-24 px-2 py-1 text-right bg-white border border-stone-300 rounded-lg text-xs font-black"
+                        onChange={(e) => setIndirimTutar(e.target.value)}
+                        placeholder="0.00"
+                        className="w-28 px-2.5 py-1.5 text-right bg-white border border-stone-300 rounded-lg text-xs font-black text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-900"
                       />
                     </div>
                   </div>
@@ -1608,38 +1609,59 @@ export default function PosSayfasi() {
       )}
 
       {}
+      {/* Masa Taşı / Birleştir Modalı */}
       {tasimaModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl p-5 max-w-sm w-full space-y-4">
-            <h4 className="font-black text-stone-900 text-base">Masa Taşı veya Birleştir</h4>
-            <p className="text-xs text-stone-500">
-              <strong>{seciliMasa?.name}</strong> adisyonu aktarılacak hedef masayı seçin:
+        <div
+          onClick={() => setTasimaModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/70 backdrop-blur-sm p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl border border-stone-200"
+          >
+            {/* Üst Başlık ve Çarpı (Kapat) Butonu */}
+            <div className="flex items-center justify-between pb-2 border-b border-stone-100">
+              <h4 className="font-black text-stone-950 text-base flex items-center space-x-2">
+                <ArrowLeftRight className="w-4 h-4 text-cafe-600" />
+                <span>Masa Taşı veya Birleştir</span>
+              </h4>
+              <button
+                onClick={() => setTasimaModal(false)}
+                className="p-1.5 text-stone-500 hover:text-stone-950 hover:bg-stone-100 rounded-xl transition-colors"
+                title="Kapat"
+              >
+                <X className="w-5 h-5 font-bold" />
+              </button>
+            </div>
+
+            <p className="text-xs text-stone-800 font-semibold leading-relaxed">
+              <span className="font-black text-stone-950 underline">{seciliMasa?.name}</span> adisyonu aktarılacak hedef masayı seçin:
             </p>
 
             <select
               value={hedefMasaId}
               onChange={(e) => setHedefMasaId(e.target.value)}
-              className="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-bold"
+              className="w-full p-3 bg-stone-100 border-2 border-stone-300 rounded-xl text-xs font-black text-stone-950 focus:outline-none focus:ring-2 focus:ring-stone-900 focus:border-stone-900 shadow-sm"
             >
-              <option value="">Hedef Masa Seçin...</option>
+              <option value="" className="text-stone-500 font-normal">-- Hedef Masa Seçin --</option>
               {masalar.filter(m => m.id !== seciliMasa?.id).map(m => (
-                <option key={m.id} value={m.id}>
+                <option key={m.id} value={m.id} className="text-stone-950 font-bold">
                   {m.name} ({m.status === 'empty' ? 'Boş' : 'Dolu - Birleşir'})
                 </option>
               ))}
             </select>
 
-            <div className="flex space-x-2">
+            <div className="flex space-x-2 pt-2">
               <button
                 onClick={() => setTasimaModal(false)}
-                className="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 font-bold rounded-xl text-xs"
+                className="flex-1 py-3 bg-stone-200 hover:bg-stone-300 text-stone-950 font-black rounded-xl text-xs transition-all active:scale-95"
               >
                 İptal
               </button>
               <button
                 onClick={masaTasiBirles}
                 disabled={!hedefMasaId}
-                className="flex-1 py-2.5 bg-cafe-600 hover:bg-cafe-700 disabled:opacity-50 text-white font-black rounded-xl text-xs"
+                className="flex-1 py-3 bg-stone-900 hover:bg-black disabled:opacity-40 text-white font-black rounded-xl text-xs transition-all shadow-md active:scale-95 border border-stone-800"
               >
                 Aktar / Birleştir
               </button>

@@ -1010,17 +1010,31 @@ export default function GarsonSayfasi() {
       )}
 
       {tasimaModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 max-w-sm w-full space-y-4">
-            <h4 className="font-black text-white text-base">Masa Taşı veya Birleştir</h4>
-            <p className="text-xs text-zinc-400">
-              <strong>{seciliMasa?.name}</strong> adisyonu aktarılacak hedef masayı seçin:
+        <div
+          onClick={() => setTasimaModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-zinc-900 border border-zinc-700 rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+              <h4 className="font-black text-white text-base">Masa Taşı veya Birleştir</h4>
+              <button
+                onClick={() => setTasimaModal(false)}
+                className="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-xs text-zinc-300">
+              <strong className="text-amber-400">{seciliMasa?.name}</strong> adisyonu aktarılacak hedef masayı seçin:
             </p>
 
             <select
               value={hedefMasaId}
               onChange={(e) => setHedefMasaId(e.target.value)}
-              className="w-full p-2.5 bg-black border border-zinc-700 rounded-xl text-xs font-bold text-white"
+              className="w-full p-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
             >
               <option value="">Hedef Masa Seçin...</option>
               {masalar.filter(m => m.id !== seciliMasa?.id).map(m => (
@@ -1040,7 +1054,7 @@ export default function GarsonSayfasi() {
               <button
                 onClick={masaTasiBirles}
                 disabled={!hedefMasaId}
-                className="flex-1 py-2.5 bg-gold-500 hover:bg-gold-600 disabled:opacity-50 text-stone-950 font-black rounded-xl text-xs"
+                className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-stone-950 font-black rounded-xl text-xs shadow-md transition-colors"
               >
                 Aktar / Birleştir
               </button>
