@@ -1,4 +1,3 @@
-const CACHE_NAME = 'cafesir-cache-v1';
 const CACHE_NAME = 'cafesir-cache-v3';
 const STATIC_ASSETS = [
   '/',
