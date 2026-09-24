@@ -17,7 +17,27 @@ export async function POST(istek) {
     const tampon = Buffer.from(bayt);
     const base64 = tampon.toString('base64');
 
-    // 1. VDS Sunucusuna Resim Yükle
+    // 1. Imgur'a Yükle (Birincil Hızlı Yükleme)
+    try {
+      const imgurForm = new FormData();
+      const nesne = new Blob([tampon], { type: dosya.type || 'image/jpeg' });
+      imgurForm.append('image', nesne);
+
+      const cev = await fetch('https://api.imgur.com/3/image', {
+        method: 'POST',
+        headers: { Authorization: 'Client-ID 54477642c1b5780' },
+        body: imgurForm,
+      });
+
+      if (cev.ok) {
+        const veri = await cev.json();
+        if (veri.success && veri.data?.link) {
+          return NextResponse.json({ basarili: true, url: veri.data.link, imgur: true });
+        }
+      }
+    } catch (hata) {}
+
+    // 2. VDS Sunucu (Yedek)
     if (vdsUrl) {
       try {
         const cev = await fetch(`${vdsUrl}/api/upload`, {
@@ -41,27 +61,7 @@ export async function POST(istek) {
       } catch (hata) {}
     }
 
-    // 2. Imgur Fallback
-    try {
-      const imgurForm = new FormData();
-      const nesne = new Blob([tampon], { type: dosya.type || 'image/jpeg' });
-      imgurForm.append('image', nesne);
-
-      const cev = await fetch('https://api.imgur.com/3/image', {
-        method: 'POST',
-        headers: { Authorization: 'Client-ID 54477642c1b5780' },
-        body: imgurForm,
-      });
-
-      if (cev.ok) {
-        const veri = await cev.json();
-        if (veri.success && veri.data?.link) {
-          return NextResponse.json({ basarili: true, url: veri.data.link });
-        }
-      }
-    } catch (hata) {}
-
-    // 3. Yerel Dosya Fallback
+    // 3. Yerel Dosya Fallback (Son Çare)
     const uzanti = path.extname(dosya.name || 'gorsel.jpg') || '.jpg';
     const dosyaAdi = `yuklenen_${Date.now()}${uzanti}`;
     const hedefKlasor = path.join(process.cwd(), 'public', 'images');

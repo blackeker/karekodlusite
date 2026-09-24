@@ -63,11 +63,37 @@ export default function RehberSayfasi() {
             </div>
             <h3 className="text-md font-bold text-stone-900">2. Yönetim Paneli (/admin)</h3>
           </div>
-          <ul className="list-disc pl-5 space-y-2 text-sm text-stone-600">
+          <ul className="list-disc pl-5 space-y-2 text-sm text-stone-600 mb-6">
             <li><strong>Şifre:</strong> Sisteme ilk giriş şifreniz <code className="bg-stone-100 px-1 py-0.5 rounded font-bold">sir1234</code>'tür. Bunu içeriden değiştirebilirsiniz.</li>
             <li>Kafenin tüm kontrol merkezidir. Yeni kategori ve ürün ekleme, fiyat değiştirme işlemleri buradan yapılır.</li>
             <li>Sisteme yeni <strong>Masa</strong> ekleyebilir ve <strong>Garsonlarınıza</strong> giriş yapabilmeleri için 4 haneli PIN kodları oluşturabilirsiniz.</li>
           </ul>
+
+          <div className="bg-stone-50 rounded-2xl p-4 border border-stone-200">
+            <h4 className="text-xs font-bold text-stone-800 mb-3 uppercase tracking-wider">Örnek Kullanım: Ürün Ekleme</h4>
+            <div className="flex flex-col sm:flex-row gap-4 items-start">
+              <div className="flex-1 bg-white p-3 rounded-xl border border-stone-200 shadow-sm w-full">
+                <div className="flex items-center space-x-2 mb-3 border-b border-stone-100 pb-2">
+                  <div className="w-4 h-4 bg-cafe-500 rounded-full flex items-center justify-center text-white text-[10px] font-bold">+</div>
+                  <span className="text-xs font-bold text-stone-900">Yeni Yemek / İçecek Ekle</span>
+                </div>
+                <div className="space-y-2">
+                  <div className="h-6 bg-stone-100 rounded-md w-full"></div>
+                  <div className="flex gap-2">
+                    <div className="h-6 bg-stone-100 rounded-md w-1/2"></div>
+                    <div className="h-6 bg-stone-100 rounded-md w-1/2"></div>
+                  </div>
+                  <div className="h-8 bg-cafe-600 rounded-md w-1/3 mt-2"></div>
+                </div>
+              </div>
+              <div className="flex-1 text-xs text-stone-600 space-y-2">
+                <p>1. <strong>Görsel Seçin:</strong> Önce üstteki galeriden resim yükleyip "Ürüne Atayınız" diyin.</p>
+                <p>2. <strong>Bilgileri Girin:</strong> Ürün adı, fiyatı ve kategorisini yazın.</p>
+                <p>3. <strong>Alt Kategori:</strong> Gerekirse "Etiketler" veya "Alt Kategori" kısmını doldurun.</p>
+                <p>4. <strong>Kaydedin:</strong> "Ekle" veya "Kaydet" tuşuna basarak işlemi bitirin.</p>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
@@ -77,12 +103,34 @@ export default function RehberSayfasi() {
             </div>
             <h3 className="text-md font-bold text-stone-900">3. Kasa Ekranı (/pos)</h3>
           </div>
-          <ul className="list-disc pl-5 space-y-2 text-sm text-stone-600">
+          <ul className="list-disc pl-5 space-y-2 text-sm text-stone-600 mb-6">
             <li>Kasiyerin masaları (dolu/boş) takip edip ödeme aldığı ana ekrandır.</li>
             <li>Masaların üzerine tıklayıp sipariş ekleyebilir, adisyon yazdırabilirsiniz.</li>
             <li>Hesap alırken "Nakit" veya "Kredi Kartı" seçerek tahsilatı tamamlarsınız ve masa tekrar boş (yeşil) duruma geçer.</li>
             <li>Gece dükkanı kapatırken <strong>"Z-Raporu Al"</strong> butonuna basarak kasanızı sıfırlar ve günlük cironuzu kaydedersiniz.</li>
           </ul>
+
+          <div className="bg-emerald-50/50 rounded-2xl p-4 border border-emerald-100">
+            <h4 className="text-xs font-bold text-emerald-800 mb-3 uppercase tracking-wider">Örnek Kullanım: Hesap Alma</h4>
+            <div className="flex flex-col sm:flex-row gap-4 items-start">
+              <div className="flex-1 bg-white p-3 rounded-xl border border-stone-200 shadow-sm w-full">
+                 <div className="flex justify-between items-center mb-2">
+                   <span className="text-xs font-bold">Masa 4</span>
+                   <span className="text-[10px] bg-rose-100 text-rose-700 px-2 rounded-full font-bold">Dolu - 125₺</span>
+                 </div>
+                 <div className="flex gap-2 mt-4">
+                   <div className="h-7 bg-emerald-600 rounded-md w-1/2 flex items-center justify-center text-[10px] text-white font-bold">Nakit</div>
+                   <div className="h-7 bg-blue-600 rounded-md w-1/2 flex items-center justify-center text-[10px] text-white font-bold">Kredi Kartı</div>
+                 </div>
+              </div>
+              <div className="flex-1 text-xs text-stone-600 space-y-2">
+                <p>1. <strong>Masaya Tıklayın:</strong> Rengi kırmızı olan (dolu) masanın üzerine tıklayın.</p>
+                <p>2. <strong>Adisyonu İnceleyin:</strong> Sağ tarafta açılan listeden siparişlerin doğruluğunu teyit edin.</p>
+                <p>3. <strong>Ödeme Yöntemi:</strong> Müşterinin ödeme şekline göre Nakit veya Kart butonuna basın.</p>
+                <p>4. <strong>Tamamlandı:</strong> Masa otomatik kapanır ve yeşil renge dönerek tekrar boş durumuna geçer.</p>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
@@ -92,12 +140,32 @@ export default function RehberSayfasi() {
             </div>
             <h3 className="text-md font-bold text-stone-900">4. Garson Ekranı (/garson)</h3>
           </div>
-          <ul className="list-disc pl-5 space-y-2 text-sm text-stone-600">
+          <ul className="list-disc pl-5 space-y-2 text-sm text-stone-600 mb-6">
             <li>Garsonlarınızın cep telefonundan sipariş almak için kullanacağı mobil ekrandır.</li>
             <li>Yönetici olarak onlara verdiğiniz 4 haneli PIN ile sisteme girerler.</li>
             <li>Müşterinin yanına gittiklerinde, masayı seçip ürünleri tıklayarak "Siparişi Gönder" tuşuna basarlar.</li>
             <li>Gönderilen sipariş, anında kasa ekranına ve (varsa) mutfaktaki ekrana/yazıcıya düşer.</li>
           </ul>
+
+          <div className="bg-blue-50/50 rounded-2xl p-4 border border-blue-100">
+            <h4 className="text-xs font-bold text-blue-800 mb-3 uppercase tracking-wider">Örnek Kullanım: Sipariş Gönderme</h4>
+            <div className="flex flex-col sm:flex-row gap-4 items-start">
+              <div className="flex-1 bg-white p-3 rounded-xl border border-stone-200 shadow-sm w-full">
+                 <div className="flex justify-between items-center mb-3">
+                   <span className="text-xs font-bold">Filtre Kahve</span>
+                   <span className="text-xs font-bold">+ 1 -</span>
+                 </div>
+                 <div className="h-6 bg-stone-100 rounded-md w-full mb-3 text-[10px] flex items-center px-2 text-stone-500">Not: Az sütlü olsun</div>
+                 <div className="h-8 bg-cafe-600 rounded-md w-full flex items-center justify-center text-[10px] text-white font-bold">Siparişi Kasa/Mutfak'a Gönder</div>
+              </div>
+              <div className="flex-1 text-xs text-stone-600 space-y-2">
+                <p>1. <strong>Masa Seçin:</strong> Ana ekrandan müşterinin oturduğu masayı seçin.</p>
+                <p>2. <strong>Ürünleri Ekleyin:</strong> Müşterinin istediği ürünlere dokunun.</p>
+                <p>3. <strong>Not Düşün:</strong> Özel bir istek varsa (örn: Az şekerli), ürünün yanındaki not alanına yazın.</p>
+                <p>4. <strong>Gönderin:</strong> "Siparişi Gönder" butonuna bastığınızda, sipariş kasaya kırmızı (yeni) uyarı olarak düşer.</p>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="bg-cafe-50 rounded-3xl p-6 shadow-sm border border-cafe-200/80">

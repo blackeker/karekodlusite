@@ -152,6 +152,17 @@
         "Sıcak",
         "Taze Çekim"
       ]
+    },
+    {
+      "id": 12,
+      "name": "Test",
+      "category": "bitki-caylari",
+      "subcategory": "",
+      "price": 100,
+      "image": "images/yuklenen_1790254281633.png",
+      "tags": [
+        "İmza Lezzet"
+      ]
     }
   ],
   "admin": {

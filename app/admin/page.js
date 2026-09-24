@@ -32,6 +32,7 @@ export default function YonetimSayfasi() {
   const [urunAltKat, setUrunAltKat] = useState('');
 
   const [yukleniyor, setYukleniyor] = useState(false);
+  const [islemDurumu, setIslemDurumu] = useState('');
   const [galeriAcik, setGaleriAcik] = useState(false);
   const [gorseller, setGorseller] = useState([]);
   const [galeriHedefi, setGaleriHedefi] = useState('urun');
@@ -242,6 +243,7 @@ export default function YonetimSayfasi() {
   };
 
   const sunucuyaKaydet = async (guncelVeri, mesaj = 'Kaydedildi') => {
+    setIslemDurumu('Değişiklikler kaydediliyor...');
     try {
       const cev = await fetch('/api/menu', {
         method: 'POST',
@@ -257,6 +259,8 @@ export default function YonetimSayfasi() {
       }
     } catch (hata) {
       alert('Sunucu hatasi');
+    } finally {
+      setIslemDurumu('');
     }
   };
 
@@ -265,6 +269,7 @@ export default function YonetimSayfasi() {
     if (!dosya) return;
 
     setYukleniyor(true);
+    setIslemDurumu('Görsel Yükleniyor...');
     const form = new FormData();
     form.append('file', dosya);
 
@@ -287,6 +292,7 @@ export default function YonetimSayfasi() {
       alert('Hata olustu');
     } finally {
       setYukleniyor(false);
+      setIslemDurumu('');
     }
   };
 
@@ -491,8 +497,20 @@ export default function YonetimSayfasi() {
     );
   }
 
+  const mevcutAltKategoriler = Array.from(new Set((menuVerisi?.items || []).map(u => u.subcategory).filter(Boolean)));
+  const mevcutEtiketler = Array.from(new Set((menuVerisi?.items || []).flatMap(u => u.tags || []).filter(Boolean)));
+
   return (
     <div className="min-h-screen bg-stone-100 pb-16">
+      {islemDurumu && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 backdrop-blur-sm transition-all duration-300">
+          <div className="bg-white px-6 py-4 rounded-2xl shadow-2xl flex items-center space-x-3 transform scale-100 animate-in fade-in zoom-in duration-200">
+            <div className="w-6 h-6 border-2 border-stone-200 border-t-cafe-600 rounded-full animate-spin"></div>
+            <span className="text-sm font-bold text-stone-800 tracking-tight">{islemDurumu}</span>
+          </div>
+        </div>
+      )}
+      
       {bildirim && (
         <div className="fixed bottom-6 right-6 z-50 bg-stone-900 text-white px-5 py-3 rounded-2xl text-xs font-bold shadow-2xl flex items-center space-x-2 border border-stone-800">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -904,21 +922,53 @@ export default function YonetimSayfasi() {
                 <label className="block text-xs font-bold text-stone-700 mb-1">Alt Kategori / Filtre</label>
                 <input
                   type="text"
+                  list="altKategorilerList"
                   value={urunAltKat}
                   onChange={(e) => setUrunAltKat(e.target.value)}
                   placeholder="orn: Yöresel Kahveler"
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
+                <datalist id="altKategorilerList">
+                  {mevcutAltKategoriler.map((kat, idx) => (
+                    <option key={idx} value={kat} />
+                  ))}
+                </datalist>
               </div>
               <div>
                 <label className="block text-xs font-bold text-stone-700 mb-1">Etiketler (Virgülle Ayırın)</label>
                 <input
                   type="text"
+                  list="etiketlerList"
                   value={urunEtiketler}
                   onChange={(e) => setUrunEtiketler(e.target.value)}
                   placeholder="orn: Sıcak, Glutensiz"
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
+                <datalist id="etiketlerList">
+                  {mevcutEtiketler.map((etiket, idx) => (
+                    <option key={idx} value={etiket} />
+                  ))}
+                </datalist>
+                
+                {urunEtiketler.trim().length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-2">
+                    {urunEtiketler.split(',').map(e => e.trim()).filter(Boolean).map((et, i) => (
+                      <span key={i} className="inline-flex items-center space-x-1 bg-stone-100 text-stone-700 border border-stone-200 px-2 py-1 rounded-lg text-[10px] font-bold">
+                        <span>{et}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const mevcut = urunEtiketler.split(',').map(x => x.trim()).filter(Boolean);
+                            setUrunEtiketler(mevcut.filter(x => x !== et).join(', '));
+                          }}
+                          className="text-stone-400 hover:text-rose-500 transition-colors focus:outline-none p-0.5 rounded-full hover:bg-rose-50"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
