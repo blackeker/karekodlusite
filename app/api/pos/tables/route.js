@@ -21,7 +21,7 @@ export async function POST(istek) {
     const { islem, kaynakMasaId, hedefMasaId, yeniMasa, masaId, duzenlenenMasa } = govde;
     const pos = await posOku();
 
-    if (islem === 'tasima') {
+    if (islem === 'tasima' || islem === 'masa_tasi') {
       if (!kaynakMasaId || !hedefMasaId) {
         return NextResponse.json({ basarili: false, mesaj: 'Kaynak ve hedef masa seçiniz' }, { status: 400 });
       }

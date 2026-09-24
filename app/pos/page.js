@@ -7,11 +7,12 @@ import {
   Clock, CheckCircle2, AlertCircle, RefreshCw, ArrowLeftRight,
   Plus, Minus, Trash2, Send, ChevronRight, X, Printer,
   FileText, Search, Sparkles, Filter, ShieldAlert, Award, ChevronDown, Calendar, Lock,
-  Gift, Edit3, ArrowLeft, LogOut, BookOpen
+  Gift, Edit3, ArrowLeft, LogOut, BookOpen, MessageSquare
 } from 'lucide-react';
 import ThermalReceiptModal from '../../components/ThermalReceiptModal';
 import ItemCancelModal from '../../components/ItemCancelModal';
 import LoadingScreen from '../../components/LoadingScreen';
+import { zRaporuWhatsappMetni, whatsappMesajGonder, VARSAYILAN_WHATSAPP_NUMARA } from '../../lib/whatsapp';
 
 const HAZIR_NOTLAR = ['Az Şekerli', 'Şekersiz', 'Buzlu', 'Buzsuz', 'Sütlü', 'Acısız', 'Tuzsuz', 'Ekstra Sos', 'Paket Olsun'];
 
@@ -198,7 +199,7 @@ export default function PosSayfasi() {
       clearInterval(timer);
       window.removeEventListener('beforeinstallprompt', pwaHandler);
     };
-  }, []);
+  }, [girisYapildi]);
 
   const garsonlarıYukle = async () => {
     try {
@@ -1732,20 +1733,33 @@ export default function PosSayfasi() {
               <p className="text-[10px] text-stone-500 italic text-center pt-1">{seciliZRaporuModal.note}</p>
             )}
 
-            <div className="pt-2 flex space-x-2 no-print">
+            <div className="pt-2 space-y-2 no-print">
               <button
-                onClick={() => setSeciliZRaporuModal(null)}
-                className="flex-1 py-2.5 bg-stone-200 hover:bg-stone-300 font-bold rounded-xl text-stone-800 text-xs"
+                onClick={() => {
+                  const metin = zRaporuWhatsappMetni(seciliZRaporuModal);
+                  whatsappMesajGonder(metin, menuVerisi?.restaurant?.whatsapp || VARSAYILAN_WHATSAPP_NUMARA);
+                }}
+                className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow-md active:scale-95 border border-emerald-400/40"
               >
-                Kapat
+                <MessageSquare className="w-4 h-4 fill-white" />
+                <span>WhatsApp Belge Olarak Gönder (+90 551 065 79 07)</span>
               </button>
-              <button
-                onClick={() => window.print()}
-                className="flex-1 py-2.5 bg-cafe-600 hover:bg-cafe-700 text-white font-black rounded-xl text-xs flex items-center justify-center space-x-1"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                <span>Yazdır</span>
-              </button>
+
+              <div className="flex space-x-2">
+                <button
+                  onClick={() => setSeciliZRaporuModal(null)}
+                  className="flex-1 py-2 bg-stone-200 hover:bg-stone-300 font-bold rounded-xl text-stone-800 text-xs"
+                >
+                  Kapat
+                </button>
+                <button
+                  onClick={() => window.print()}
+                  className="flex-1 py-2 bg-stone-800 hover:bg-stone-900 text-white font-bold rounded-xl text-xs flex items-center justify-center space-x-1"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Yazdır</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

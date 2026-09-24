@@ -17,6 +17,7 @@ export default function YonetimSayfasi() {
   const [kafeSlogan, setKafeSlogan] = useState('');
   const [kafeTel, setKafeTel] = useState('');
   const [kafeAdres, setKafeAdres] = useState('');
+  const [kafeWhatsapp, setKafeWhatsapp] = useState('+90 551 065 79 07');
 
   const [duzenlenenKatId, setDuzenlenenKatId] = useState(null);
   const [yeniKatId, setYeniKatId] = useState('');
@@ -227,6 +228,7 @@ export default function YonetimSayfasi() {
         setKafeSlogan(veri.restaurant.slogan || '');
         setKafeTel(veri.restaurant.phone || '');
         setKafeAdres(veri.restaurant.address || '');
+        setKafeWhatsapp(veri.restaurant.whatsapp || '+90 551 065 79 07');
       }
       if (veri.categories?.length > 0) {
         setUrunKat(veri.categories[0].id);
@@ -329,9 +331,9 @@ export default function YonetimSayfasi() {
     e.preventDefault();
     const guncel = {
       ...menuVerisi,
-      restaurant: { name: kafeAd, slogan: kafeSlogan, phone: kafeTel, address: kafeAdres },
+      restaurant: { name: kafeAd, slogan: kafeSlogan, phone: kafeTel, address: kafeAdres, whatsapp: kafeWhatsapp },
     };
-    sunucuyaKaydet(guncel, 'Kafe bilgileri guncellendi');
+    sunucuyaKaydet(guncel, 'Kafe ve WhatsApp bilgileri guncellendi');
   };
 
   const katKaydet = (e) => {
@@ -696,6 +698,22 @@ export default function YonetimSayfasi() {
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
                 />
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-emerald-800 mb-1">
+                💬 WhatsApp Fiş & Belge Alıcı Numarası (Varsayılan: +90 551 065 79 07)
+              </label>
+              <input
+                type="text"
+                value={kafeWhatsapp}
+                onChange={(e) => setKafeWhatsapp(e.target.value)}
+                placeholder="+90 551 065 79 07"
+                className="w-full px-3.5 py-2.5 bg-emerald-50/70 border border-emerald-300 text-stone-900 font-bold rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              />
+              <p className="text-[11px] text-stone-500 mt-1">
+                Kapanan masaların adisyonları ve Gün Sonu Z-Raporu belgeleri bu numaraya otomatik yönlendirilir.
+              </p>
             </div>
 
             <button

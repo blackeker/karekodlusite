@@ -1,22 +1,8 @@
 {
   "tables": [
     {
-      "id": "s1",
-      "name": "Masa 1",
-      "section": "salon",
-      "status": "empty",
-      "total": 0
-    },
-    {
       "id": "s2",
       "name": "Masa 2",
-      "section": "salon",
-      "status": "empty",
-      "total": 0
-    },
-    {
-      "id": "s3",
-      "name": "Masa 3",
       "section": "salon",
       "status": "empty",
       "total": 0
@@ -34,15 +20,186 @@
       "section": "salon",
       "status": "empty",
       "total": 0
+    },
+    {
+      "id": "m_1790259383224",
+      "name": "Masa 6",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "m_1790267291487",
+      "name": "Masa 1",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
     }
   ],
   "orders": {},
-  "transactions": [],
-  "z_reports": [],
-  "waiters": [],
+  "transactions": [
+    {
+      "id": "trx_1790267950231",
+      "orderId": "ord_1790259876669",
+      "tableId": "m_1790259383224",
+      "tableName": "Masa 6",
+      "waiterName": "Yusuf kaymaz",
+      "paymentType": "nakit",
+      "subtotal": 60,
+      "discount": 0,
+      "discountNote": "",
+      "totalPaid": 60,
+      "changeGiven": 0,
+      "customerName": "",
+      "items": [
+        {
+          "uniqueId": "item_1790259876669_hkcn7",
+          "id": 9,
+          "name": "Ev Yapımı Buzlu Çay",
+          "price": 60,
+          "quantity": 1,
+          "category": "soguk-icecekler",
+          "note": "",
+          "status": "kitchen_sent",
+          "sentAt": "2026-09-24T14:24:36.669Z",
+          "isComplimentary": false
+        }
+      ],
+      "timestamp": "2026-09-24T16:39:10.231Z"
+    },
+    {
+      "id": "trx_1790188295022",
+      "orderId": "ord_1790187902485",
+      "tableId": "s1",
+      "tableName": "Masa 1",
+      "waiterName": "Yusuf kaymaz",
+      "paymentType": "nakit",
+      "subtotal": 0,
+      "discount": 0,
+      "discountNote": "",
+      "totalPaid": 0,
+      "changeGiven": 0,
+      "customerName": "",
+      "items": [
+        {
+          "uniqueId": "item_1790187902485_thez0",
+          "id": 1,
+          "name": "Espresso Sır Spesiyal",
+          "price": 65,
+          "quantity": 1,
+          "category": "kahveler",
+          "note": "",
+          "status": "cancelled",
+          "sentAt": "2026-09-23T18:25:02.485Z",
+          "isComplimentary": false,
+          "cancelReason": "Müşteri Vazgeçti",
+          "cancelledAt": "2026-09-23T18:30:58.504Z"
+        },
+        {
+          "uniqueId": "item_canc_1790188246174_zuv1",
+          "id": 1,
+          "name": "Espresso Sır Spesiyal",
+          "price": 65,
+          "quantity": 1,
+          "category": "kahveler",
+          "note": "",
+          "status": "cancelled",
+          "sentAt": "2026-09-23T18:25:02.485Z",
+          "isComplimentary": false,
+          "cancelReason": "Müşteri Vazgeçti",
+          "cancelledAt": "2026-09-23T18:30:46.174Z"
+        }
+      ],
+      "timestamp": "2026-09-23T18:31:35.022Z"
+    },
+    {
+      "id": "trx_1790185485635",
+      "orderId": "ord_1790185398766",
+      "tableId": "s1",
+      "tableName": "Masa 1",
+      "waiterName": "Yusuf kaymaz",
+      "paymentType": "nakit",
+      "subtotal": 175,
+      "discount": 0,
+      "discountNote": "",
+      "totalPaid": 175,
+      "changeGiven": 0,
+      "customerName": "",
+      "items": [
+        {
+          "uniqueId": "item_1790185398766_h3ohw",
+          "id": 7,
+          "name": "San Sebastian Cheesecake",
+          "price": 175,
+          "quantity": 1,
+          "category": "tatlilar",
+          "note": "",
+          "status": "ready",
+          "sentAt": "2026-09-23T17:43:18.766Z",
+          "isComplimentary": false
+        }
+      ],
+      "timestamp": "2026-09-23T17:44:45.635Z"
+    }
+  ],
+  "z_reports": [
+    {
+      "id": "z_1790185551959",
+      "zNo": "Z-20260923-002",
+      "date": "2026-09-23",
+      "closedAt": "2026-09-23T17:45:51.959Z",
+      "totalSales": 175,
+      "nakit": 175,
+      "kart": 0,
+      "yemek": 0,
+      "veresiye": 0,
+      "indirim": 0,
+      "transactionCount": 1,
+      "itemsBreakdown": [
+        {
+          "name": "San Sebastian Cheesecake",
+          "count": 1,
+          "amount": 175
+        }
+      ],
+      "note": "Gün sonu Z Raporu başarıyla kapatıldı"
+    },
+    {
+      "id": "z_1790185546826",
+      "zNo": "Z-20260923-001",
+      "date": "2026-09-23",
+      "closedAt": "2026-09-23T17:45:46.825Z",
+      "totalSales": 175,
+      "nakit": 175,
+      "kart": 0,
+      "yemek": 0,
+      "veresiye": 0,
+      "indirim": 0,
+      "transactionCount": 1,
+      "itemsBreakdown": [
+        {
+          "name": "San Sebastian Cheesecake",
+          "count": 1,
+          "amount": 175
+        }
+      ],
+      "note": "Gün sonu Z Raporu başarıyla kapatıldı"
+    }
+  ],
+  "waiters": [
+    {
+      "id": "w_1790184904342",
+      "name": "Yusuf kaymaz",
+      "pin": "1234",
+      "email": "",
+      "phone": "",
+      "active": true,
+      "createdAt": "2026-09-23T17:35:04.342Z"
+    }
+  ],
   "register": {
     "status": "open",
-    "openedAt": "2026-09-22T18:12:25.108Z",
-    "openingBalance": 0
+    "openedAt": "2026-09-23T17:45:51.959Z",
+    "openingBalance": 1000
   }
 }

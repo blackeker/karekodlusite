@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Printer, X, FileText, CheckCircle2, Utensils, Receipt } from 'lucide-react';
+import { Printer, X, FileText, CheckCircle2, Utensils, Receipt, Send, MessageSquare } from 'lucide-react';
+import { adisyonWhatsappMetni, whatsappMesajGonder, VARSAYILAN_WHATSAPP_NUMARA } from '../lib/whatsapp';
 
-export default function ThermalReceiptModal({ data, tables = [], onClose }) {
+export default function ThermalReceiptModal({ data, tables = [], onClose, targetWhatsapp = VARSAYILAN_WHATSAPP_NUMARA }) {
   const [ruloGenislik, setRuloGenislik] = useState('80mm');
   const [fisTuru, setFisTuru] = useState('hesap'); // 'hesap' | 'mutfak'
 
@@ -25,19 +26,24 @@ export default function ThermalReceiptModal({ data, tables = [], onClose }) {
   const total = data.totalPaid || data.total || Math.max(0, subtotal - discount);
   const kdvTutar = (total * 0.1).toFixed(2); // %10 KDV dahildir
 
+  const handleWhatsappGonder = () => {
+    const metin = adisyonWhatsappMetni(data, tables);
+    whatsappMesajGonder(metin, targetWhatsapp);
+  };
+
   const handlePrint = () => {
     window.print();
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-stone-900 border border-stone-800 rounded-3xl p-5 max-w-md w-full shadow-2xl space-y-4 my-auto">
+      <div className="bg-stone-900 border border-stone-800 rounded-3xl p-5 max-w-md w-full shadow-2xl space-y-4 my-auto text-white">
         
         {/* Başlık ve Kapat Butonu */}
         <div className="flex items-center justify-between pb-3 border-b border-stone-800 no-print">
           <div className="flex items-center space-x-2">
-            <Printer className="w-5 h-5 text-gold-500" />
-            <h3 className="font-black text-white text-sm">Termal Fiş Önizleme</h3>
+            <Receipt className="w-5 h-5 text-emerald-400" />
+            <h3 className="font-black text-white text-sm">Dijital Fiş / Adisyon Belgesi</h3>
           </div>
           <button
             onClick={onClose}
@@ -54,7 +60,7 @@ export default function ThermalReceiptModal({ data, tables = [], onClose }) {
               onClick={() => setFisTuru('hesap')}
               className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1 ${
                 fisTuru === 'hesap'
-                  ? 'bg-gold-500 text-stone-950 font-black'
+                  ? 'bg-emerald-500 text-stone-950 font-black'
                   : 'text-stone-400 hover:text-white'
               }`}
             >
@@ -65,7 +71,7 @@ export default function ThermalReceiptModal({ data, tables = [], onClose }) {
               onClick={() => setFisTuru('mutfak')}
               className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1 ${
                 fisTuru === 'mutfak'
-                  ? 'bg-gold-500 text-stone-950 font-black'
+                  ? 'bg-emerald-500 text-stone-950 font-black'
                   : 'text-stone-400 hover:text-white'
               }`}
             >
@@ -98,10 +104,8 @@ export default function ThermalReceiptModal({ data, tables = [], onClose }) {
           </div>
         </div>
 
-        {/* ========================================================
-            TERMAL FİŞ ALANI (BASKI VE EKRAN ÖNİZLEMESİ)
-            ======================================================== */}
-        <div className="bg-stone-950 p-3 rounded-2xl border border-stone-800 max-h-[380px] overflow-y-auto flex justify-center">
+        {/* TERMAL FİŞ ALANI */}
+        <div className="bg-stone-950 p-3 rounded-2xl border border-stone-800 max-h-[360px] overflow-y-auto flex justify-center">
           <div
             id="termal-fis-alani"
             className={`bg-white text-black p-4 font-mono shadow-md w-full transition-all ${
@@ -113,7 +117,7 @@ export default function ThermalReceiptModal({ data, tables = [], onClose }) {
             <div className="text-center pb-2 border-b border-dashed border-black/80 space-y-0.5">
               <h2 className="font-black text-base tracking-widest uppercase">CAFE SIR</h2>
               <p className="text-[10px] font-bold text-stone-700">Sırrı Lezzetinde Gizli...</p>
-              <p className="text-[9px] text-stone-600">Tel: +90 (555) 747 00 00 • Elazığ</p>
+              <p className="text-[9px] text-stone-600">WhatsApp: +90 (551) 065 79 07</p>
               <div className="pt-1">
                 <span className="inline-block px-2 py-0.5 border border-black font-black text-[10px] uppercase">
                   {fisTuru === 'mutfak' ? '🍳 MUTFAK SİPARİŞ FİŞİ' : '🧾 ADİSYON / HESAP FİŞİ'}
@@ -185,7 +189,7 @@ export default function ThermalReceiptModal({ data, tables = [], onClose }) {
               </tbody>
             </table>
 
-            {/* Mali Toplamlar (Sadece Hesap Fişinde) */}
+            {/* Mali Toplamlar */}
             {fisTuru !== 'mutfak' && (
               <div className="pt-1 pb-2 border-t border-b border-dashed border-black/80 space-y-0.5 text-[10.5px]">
                 <div className="flex justify-between">
@@ -195,7 +199,7 @@ export default function ThermalReceiptModal({ data, tables = [], onClose }) {
 
                 {discount > 0 && (
                   <div className="flex justify-between font-bold text-stone-800">
-                    <span>İndirim / İskonto:</span>
+                    <span>İndirim / İkram:</span>
                     <span>-{discount} TL</span>
                   </div>
                 )}
@@ -227,20 +231,30 @@ export default function ThermalReceiptModal({ data, tables = [], onClose }) {
         </div>
 
         {/* Aksiyon Butonları */}
-        <div className="flex space-x-2 pt-1 no-print">
+        <div className="space-y-2 no-print">
           <button
-            onClick={onClose}
-            className="flex-1 py-2.5 bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold rounded-xl text-xs transition-colors"
+            onClick={handleWhatsappGonder}
+            className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-2xl text-xs transition-all flex items-center justify-center space-x-2 shadow-lg shadow-emerald-600/30 active:scale-95 border border-emerald-400/40"
           >
-            Kapat
+            <MessageSquare className="w-4 h-4 fill-white" />
+            <span>WhatsApp ile Belge/Fiş Gönder (+90 551 065 79 07)</span>
           </button>
-          <button
-            onClick={handlePrint}
-            className="flex-2 py-2.5 bg-gold-500 hover:bg-gold-600 text-stone-950 font-black rounded-xl text-xs transition-transform active:scale-95 flex items-center justify-center space-x-1.5 shadow-lg shadow-gold-500/20"
-          >
-            <Printer className="w-4 h-4" />
-            <span>Yazıcıya Gönder (Fiş Yazdır)</span>
-          </button>
+
+          <div className="flex space-x-2">
+            <button
+              onClick={onClose}
+              className="flex-1 py-2 bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold rounded-xl text-xs transition-colors"
+            >
+              Kapat
+            </button>
+            <button
+              onClick={handlePrint}
+              className="flex-1 py-2 bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold rounded-xl text-xs transition-colors flex items-center justify-center space-x-1"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>Fiziksel Fiş Yazdır</span>
+            </button>
+          </div>
         </div>
 
       </div>
