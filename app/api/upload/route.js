@@ -17,22 +17,23 @@ export async function POST(istek) {
     const tampon = Buffer.from(bayt);
     const base64 = tampon.toString('base64');
 
-    // 1. Imgur'a Yükle (Birincil Hızlı Yükleme)
+    // 1. ImgBB'ye Yükle (Birincil Hızlı Yükleme)
     try {
-      const imgurForm = new FormData();
-      const nesne = new Blob([tampon], { type: dosya.type || 'image/jpeg' });
-      imgurForm.append('image', nesne);
+      const imgbbKey = process.env.IMGBB_API_KEY || '987fa1581bfa6d7ba4633ba450c7ab9c'; 
 
-      const cev = await fetch('https://api.imgur.com/3/image', {
+      const imgbbForm = new FormData();
+      imgbbForm.append('key', imgbbKey);
+      imgbbForm.append('image', base64);
+
+      const cev = await fetch('https://api.imgbb.com/1/upload', {
         method: 'POST',
-        headers: { Authorization: 'Client-ID 54477642c1b5780' },
-        body: imgurForm,
+        body: imgbbForm,
       });
 
       if (cev.ok) {
         const veri = await cev.json();
-        if (veri.success && veri.data?.link) {
-          return NextResponse.json({ basarili: true, url: veri.data.link, imgur: true });
+        if (veri.success && veri.data?.url) {
+          return NextResponse.json({ basarili: true, url: veri.data.url, imgbb: true });
         }
       }
     } catch (hata) {}
