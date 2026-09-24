@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, BookOpen, Coffee, Monitor, Smartphone, Settings, Info } from 'lucide-react';
+import { ArrowLeft, BookOpen, Coffee, Monitor, Smartphone, Settings, Info, Key } from 'lucide-react';
 
 export default function RehberSayfasi() {
   const yonlendir = useRouter();
@@ -165,6 +165,28 @@ export default function RehberSayfasi() {
                 <p>4. <strong>Gönderin:</strong> "Siparişi Gönder" butonuna bastığınızda, sipariş kasaya kırmızı (yeni) uyarı olarak düşer.</p>
               </div>
             </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
+          <div className="flex items-center space-x-3 mb-3">
+            <div className="p-2 bg-amber-50 rounded-xl">
+              <Key className="w-5 h-5 text-amber-600" />
+            </div>
+            <h3 className="text-md font-bold text-stone-900">5. Gmail Uygulama Şifresi (App Password) Nasıl Alınır?</h3>
+          </div>
+          <p className="text-xs text-stone-600 mb-4">
+            Gün sonu Z-Raporlarının otomatik e-postanıza düşmesi için Gmail hesabınızdan 16 haneli özel bir şifre almanız gerekmektedir. Adımları sırayla takip edin:
+          </p>
+          <div className="bg-amber-50/60 rounded-2xl p-4 border border-amber-200/80 space-y-2.5 text-xs text-stone-700">
+            <p className="font-bold text-amber-900">🔑 Adım Adım Gmail Şifresi Alma:</p>
+            <p>1. <strong>Google Hesabınıza Girin:</strong> Tarayıcıdan <a href="https://myaccount.google.com" target="_blank" rel="noreferrer" className="text-blue-600 font-bold underline">myaccount.google.com</a> adresine gidin.</p>
+            <p>2. <strong>Güvenlik Sekmesi:</strong> Sol menüden <strong>Güvenlik (Security)</strong> kısmına tıklayın.</p>
+            <p>3. <strong>2 Adımlı Doğrulama:</strong> Hesabınızda <strong>2 Adımlı Doğrulama</strong>'nın açık olduğundan emin olun (Açık değilse aktifleştirin).</p>
+            <p>4. <strong>Uygulama Şifreleri Arayın:</strong> Sayfanın en üstündeki arama kutusuna <strong>"Uygulama şifreleri"</strong> yazıp çıkan sayfaya girin.</p>
+            <p>5. <strong>Şifre Oluşturun:</strong> Uygulama adı kısmına <strong>"Cafe POS"</strong> yazıp <strong>Oluştur</strong> butonuna basın.</p>
+            <p>6. <strong>16 Haneli Kodu Kopyalayın:</strong> Ekranda beliren 16 haneli kodu (örn: <code className="bg-white px-1.5 py-0.5 rounded border border-amber-300 font-mono font-bold">abcd efgh ijkl mnop</code>) kopyalayın.</p>
+            <p>7. <strong>Admin Paneline Kaydedin:</strong> Admin Paneli (<code className="bg-white px-1 py-0.5 rounded">/admin</code>) &gt; Kafe Bilgileri altındaki <strong>"Gmail Uygulama Şifresi"</strong> alanına yapıştırıp kaydedin.</p>
           </div>
         </div>
 

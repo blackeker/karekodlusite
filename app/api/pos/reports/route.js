@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { posOku, posYaz } from '../../../../lib/posDb';
 import { menuOku } from '../../../../lib/db';
-import { zRaporuWhatsappMetni, ozelBotaOtomatikGonder } from '../../../../lib/whatsapp';
-import { arkaPlanEmailGonder } from '../../../../lib/email';
+import { epostaGonder } from '../../../../lib/email';
 
 export async function GET(istek) {
   try {
@@ -20,8 +19,6 @@ export async function GET(istek) {
 
     let nakitToplam = 0;
     let kartToplam = 0;
-    let yemekKartiToplam = 0;
-    let veresiyeToplam = 0;
     let toplamIndirim = 0;
     let urunSatisMiktari = {};
 
@@ -29,11 +26,11 @@ export async function GET(istek) {
       const paid = parseFloat(t.totalPaid || 0);
       toplamIndirim += parseFloat(t.discount || 0);
 
-      if (t.paymentType === 'nakit') nakitToplam += paid;
-      else if (t.paymentType === 'kredi_karti') kartToplam += paid;
-      else if (t.paymentType === 'yemek_karti') yemekKartiToplam += paid;
-      else if (t.paymentType === 'veresiye') veresiyeToplam += paid;
-      else nakitToplam += paid;
+      if (t.paymentType === 'kredi_karti') {
+        kartToplam += paid;
+      } else {
+        nakitToplam += paid;
+      }
 
       if (t.items && Array.isArray(t.items)) {
         t.items.forEach(item => {
@@ -51,7 +48,7 @@ export async function GET(istek) {
       }
     });
 
-    const toplamCiro = nakitToplam + kartToplam + yemekKartiToplam + veresiyeToplam;
+    const toplamCiro = nakitToplam + kartToplam;
 
     const urunDetaylari = Object.entries(urunSatisMiktari)
       .map(([name, data]) => ({ name, count: data.count, amount: data.amount }))
@@ -65,8 +62,6 @@ export async function GET(istek) {
         toplamCiro,
         nakitToplam,
         kartToplam,
-        yemekKartiToplam,
-        veresiyeToplam,
         toplamIndirim,
         urunDetaylari,
         cokSatanlar: urunDetaylari.slice(0, 5),
@@ -92,17 +87,17 @@ export async function POST(istek) {
       const transactions = pos.transactions || [];
       const bugunkuIslemler = transactions.filter(t => t.timestamp && t.timestamp.startsWith(bugunStr));
 
-      let nakit = 0, kart = 0, yemek = 0, veresiye = 0, indirim = 0;
+      let nakit = 0, kart = 0, indirim = 0;
       let urunSatisMiktari = {};
 
       bugunkuIslemler.forEach(t => {
         const paid = parseFloat(t.totalPaid || 0);
         indirim += parseFloat(t.discount || 0);
-        if (t.paymentType === 'nakit') nakit += paid;
-        else if (t.paymentType === 'kredi_karti') kart += paid;
-        else if (t.paymentType === 'yemek_karti') yemek += paid;
-        else if (t.paymentType === 'veresiye') veresiye += paid;
-        else nakit += paid;
+        if (t.paymentType === 'kredi_karti') {
+          kart += paid;
+        } else {
+          nakit += paid;
+        }
 
         if (t.items && Array.isArray(t.items)) {
           t.items.forEach(item => {
@@ -130,11 +125,9 @@ export async function POST(istek) {
         zNo,
         date: bugunStr,
         closedAt: simdi.toISOString(),
-        totalSales: nakit + kart + yemek + veresiye,
+        totalSales: nakit + kart,
         nakit,
         kart,
-        yemek,
-        veresiye,
         indirim,
         transactionCount: bugunkuIslemler.length,
         itemsBreakdown: urunDetaylari,
@@ -152,15 +145,29 @@ export async function POST(istek) {
 
       await posYaz(pos);
 
-      // Kendi WhatsApp Botunuza Otomatik Arka Plan Z-Raporu Bildirimi Gönder
+      // Otomatik Gmail Bildirimi Gönder
       try {
         const menu = await menuOku();
-        const botUrl = menu?.restaurant?.botUrl;
-        const botToken = menu?.restaurant?.botToken;
-        const targetNum = menu?.restaurant?.whatsapp || '905510657907';
-        if (botUrl) {
-          const metin = zRaporuWhatsappMetni(zRaporu);
-          ozelBotaOtomatikGonder({ botUrl, botToken, numara: targetNum, event: 'z_report', metin, payload: zRaporu }).catch(() => {});
+        const gmailAdresi = menu?.restaurant?.gmailAdresi;
+        const gmailSifre = menu?.restaurant?.gmailSifre;
+        const hedefEmail = menu?.restaurant?.aliciEmail || gmailAdresi;
+
+        if (gmailAdresi && gmailSifre && hedefEmail) {
+          let metin = `CAFE SIR - GÜN SONU Z-RAPORU (${zNo})\n`;
+          metin += `-----------------------------------\n`;
+          metin += `Tarih: ${bugunStr}\n`;
+          metin += `TOPLAM CİRO: ${nakit + kart} TL\n`;
+          metin += `Nakit Tahsilat: ${nakit} TL\n`;
+          metin += `Kredi Kartı: ${kart} TL\n`;
+          metin += `Toplam İndirim: ${indirim} TL\n`;
+          metin += `İşlem Sayısı: ${bugunkuIslemler.length} Fiş\n`;
+
+          epostaGonder({
+            aliciEmail: hedefEmail,
+            konu: `📊 CAFE SIR - Gün Sonu Z-Raporu (${zNo})`,
+            icerikMetni: metin,
+            smtpConfig: { gmailAdresi, gmailSifre }
+          }).catch(() => {});
         }
       } catch (err) {}
 
