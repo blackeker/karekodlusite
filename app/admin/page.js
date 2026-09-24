@@ -282,9 +282,8 @@ export default function YonetimSayfasi() {
         } else if (hedef === 'kategori') {
           setYeniKatIkon(veri.url);
         }
-        setGorseller((onceki) => [veri.url, ...onceki]);
+        setGorseller((onceki) => Array.from(new Set([veri.url, ...onceki])));
         bildirimGoster('Gorsel yuklendi');
-        gorselYukle();
       } else {
         alert(veri.mesaj || 'Hata');
       }
