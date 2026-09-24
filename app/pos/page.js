@@ -199,7 +199,6 @@ export default function PosSayfasi() {
       window.removeEventListener('beforeinstallprompt', pwaHandler);
     };
   }, []);
-  }, [girisYapildi]);
 
   const garsonlarıYukle = async () => {
     try {
