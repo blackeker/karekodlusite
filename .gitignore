@@ -29,3 +29,6 @@ Thumbs.db
 *.swp
 *.swo
 
+# Data files
+public/data/
+data/

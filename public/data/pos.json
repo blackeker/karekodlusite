@@ -1,8 +1,22 @@
 {
   "tables": [
     {
+      "id": "s1",
+      "name": "Masa 1",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
       "id": "s2",
       "name": "Masa 2",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s3",
+      "name": "Masa 3",
       "section": "salon",
       "status": "empty",
       "total": 0
@@ -22,15 +36,190 @@
       "total": 0
     },
     {
-      "id": "m_1790259383224",
+      "id": "s6",
       "name": "Masa 6",
       "section": "salon",
       "status": "empty",
       "total": 0
     },
     {
-      "id": "m_1790267291487",
-      "name": "Masa 1",
+      "id": "s7",
+      "name": "Masa 7",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s8",
+      "name": "Masa 8",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s9",
+      "name": "Masa 9",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s10",
+      "name": "Masa 10",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s11",
+      "name": "Masa 11",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s12",
+      "name": "Masa 12",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s13",
+      "name": "Masa 13",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s14",
+      "name": "Masa 14",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s15",
+      "name": "Masa 15",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s16",
+      "name": "Masa 16",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s17",
+      "name": "Masa 17",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s18",
+      "name": "Masa 18",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s19",
+      "name": "Masa 19",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s20",
+      "name": "Masa 20",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s21",
+      "name": "Masa 21",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s22",
+      "name": "Masa 22",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s23",
+      "name": "Masa 23",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s24",
+      "name": "Masa 24",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s25",
+      "name": "Masa 25",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s26",
+      "name": "Masa 26",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s27",
+      "name": "Masa 27",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s28",
+      "name": "Masa 28",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s29",
+      "name": "Masa 29",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s30",
+      "name": "Masa 30",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s31",
+      "name": "Masa 31",
+      "section": "salon",
+      "status": "empty",
+      "total": 0
+    },
+    {
+      "id": "s32",
+      "name": "Masa 32",
       "section": "salon",
       "status": "empty",
       "total": 0
