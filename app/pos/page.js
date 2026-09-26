@@ -47,6 +47,7 @@ export default function PosSayfasi() {
   const [odemeTuru, setOdemeTuru] = useState('nakit'); 
   const [verilenNakit, setVerilenNakit] = useState('');
   const [indirimTutar, setIndirimTutar] = useState(0);
+  const [indirimYuzde, setIndirimYuzde] = useState('');
   const [indirimNot, setIndirimNot] = useState('');
   const [musteriAdi, setMusteriAdi] = useState('');
   const [parcaliTutar, setParcaliTutar] = useState('');
@@ -491,6 +492,28 @@ export default function PosSayfasi() {
   const aktifOrder = seciliMasa ? orders[seciliMasa.id] : null;
   const araToplam = (aktifOrder?.subtotal || 0) + taslakKalemler.reduce((acc, i) => acc + (i.price * i.quantity), 0);
   const geneltoplam = Math.max(0, araToplam - (parseFloat(indirimTutar) || 0));
+
+  const handleYuzdeChange = (val) => {
+    setIndirimYuzde(val);
+    const yuzde = parseFloat(val);
+    if (!isNaN(yuzde) && yuzde >= 0 && araToplam > 0) {
+      const tutar = parseFloat(((araToplam * yuzde) / 100).toFixed(2));
+      setIndirimTutar(tutar);
+    } else if (val === '' || val === 0 || isNaN(yuzde)) {
+      setIndirimTutar(0);
+    }
+  };
+
+  const handleTLChange = (val) => {
+    setIndirimTutar(val);
+    const tutar = parseFloat(val);
+    if (!isNaN(tutar) && tutar >= 0 && araToplam > 0) {
+      const yuzde = ((tutar / araToplam) * 100).toFixed(1);
+      setIndirimYuzde(yuzde);
+    } else if (val === '' || val === 0 || isNaN(tutar)) {
+      setIndirimYuzde('');
+    }
+  };
 
   
   const suzulenUrunler = (menuVerisi?.items || []).filter(u => {
@@ -1169,18 +1192,79 @@ export default function PosSayfasi() {
                     ))}
                   </div>
 
-                  {}
-                  <div className="bg-stone-50 p-3 rounded-xl border border-stone-200 space-y-2 mb-4">
+                  {/* İndirim & İkram Bölümü */}
+                  <div className="bg-stone-100 p-3.5 rounded-2xl border border-stone-200 space-y-3 mb-4 shadow-inner">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-stone-700">İndirim / İkram Uygula (TL):</span>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={indirimTutar}
-                        onChange={(e) => setIndirimTutar(e.target.value)}
-                        placeholder="0.00"
-                        className="w-28 px-2.5 py-1.5 text-right bg-white border border-stone-300 rounded-lg text-xs font-black text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-900"
-                      />
+                      <span className="text-xs font-black text-stone-900 flex items-center space-x-1">
+                        <Gift className="w-3.5 h-3.5 text-amber-600" />
+                        <span>İndirim / İkram Uygula:</span>
+                      </span>
+                      {(indirimTutar > 0 || indirimYuzde !== '') && (
+                        <button
+                          type="button"
+                          onClick={() => { setIndirimTutar(0); setIndirimYuzde(''); }}
+                          className="text-[11px] font-extrabold text-rose-600 hover:text-rose-800 hover:underline"
+                        >
+                          Sıfırla
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Hızlı Yüzde Butonları */}
+                    <div className="flex items-center space-x-1.5 overflow-x-auto pb-0.5">
+                      {[
+                        { label: '%5', val: 5 },
+                        { label: '%10', val: 10 },
+                        { label: '%15', val: 15 },
+                        { label: '%20', val: 20 },
+                        { label: '%50', val: 50 },
+                        { label: 'İkram (%100)', val: 100 }
+                      ].map(b => (
+                        <button
+                          key={b.label}
+                          type="button"
+                          onClick={() => handleYuzdeChange(b.val)}
+                          className={`px-2.5 py-1 text-[11px] font-black rounded-lg transition-all border ${
+                            parseFloat(indirimYuzde) === b.val
+                              ? 'bg-stone-900 text-white border-stone-900 shadow-sm'
+                              : 'bg-white text-stone-900 border-stone-300 hover:bg-stone-200'
+                          }`}
+                        >
+                          {b.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Çift Girdi (Yüzde % ve TL Tutar) */}
+                    <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-stone-200/80">
+                      <div className="flex items-center space-x-1 bg-white p-1.5 rounded-xl border border-stone-300 shadow-sm focus-within:ring-2 focus-within:ring-stone-900">
+                        <span className="text-[11px] font-black text-stone-900 pl-1">%</span>
+                        <input
+                          type="number"
+                          step="0.1"
+                          min="0"
+                          max="100"
+                          value={indirimYuzde}
+                          onChange={(e) => handleYuzdeChange(e.target.value)}
+                          placeholder="0"
+                          className="w-full text-right bg-transparent text-xs font-black text-stone-900 placeholder:text-stone-400 focus:outline-none"
+                        />
+                        <span className="text-[10px] font-extrabold text-stone-600 pr-1">Yüzde</span>
+                      </div>
+
+                      <div className="flex items-center space-x-1 bg-white p-1.5 rounded-xl border border-stone-300 shadow-sm focus-within:ring-2 focus-within:ring-stone-900">
+                        <span className="text-[11px] font-black text-stone-900 pl-1">₺</span>
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={indirimTutar}
+                          onChange={(e) => handleTLChange(e.target.value)}
+                          placeholder="0.00"
+                          className="w-full text-right bg-transparent text-xs font-black text-stone-900 placeholder:text-stone-400 focus:outline-none"
+                        />
+                        <span className="text-[10px] font-extrabold text-stone-600 pr-1">TL</span>
+                      </div>
                     </div>
                   </div>
 
@@ -1207,25 +1291,50 @@ export default function PosSayfasi() {
                     </div>
                   </div>
 
-                  {}
+                  {/* Nakit Ödeme & Para Üstü Hesabı */}
                   {odemeTuru === 'nakit' && (
-                    <div className="mt-3 p-3 bg-amber-50/70 border border-amber-200 rounded-xl flex items-center justify-between text-xs">
-                      <div>
-                        <span className="font-bold text-amber-900">Müşteriden Alınan Nakit:</span>
-                        <input
-                          type="number"
-                          value={verilenNakit}
-                          onChange={(e) => setVerilenNakit(e.target.value)}
-                          placeholder={`${geneltoplam} TL`}
-                          className="ml-2 w-24 px-2 py-1 bg-white border border-amber-300 rounded-lg font-black text-amber-900"
-                        />
+                    <div className="mt-3 p-3.5 bg-stone-100 border border-stone-300 rounded-2xl space-y-2.5 shadow-inner">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black text-stone-900">Müşteriden Alınan Nakit:</span>
+                        <div className="flex items-center space-x-1">
+                          <input
+                            type="number"
+                            step="0.01"
+                            value={verilenNakit}
+                            onChange={(e) => setVerilenNakit(e.target.value)}
+                            placeholder={`${geneltoplam} TL`}
+                            className="w-28 px-3 py-1.5 bg-white border border-stone-400 rounded-xl font-black text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-900 shadow-sm text-right"
+                          />
+                          <span className="text-xs font-black text-stone-900">TL</span>
+                        </div>
                       </div>
-                      <div>
-                        <span className="font-bold text-amber-900">Para Üstü: </span>
-                        <span className="font-black text-sm text-emerald-700">
+
+                      {/* Hızlı Nakit Butonları */}
+                      <div className="flex items-center space-x-1 overflow-x-auto pt-0.5 pb-0.5">
+                        {[
+                          { label: 'Tam Tutar', val: geneltoplam },
+                          { label: '50 ₺', val: 50 },
+                          { label: '100 ₺', val: 100 },
+                          { label: '200 ₺', val: 200 },
+                          { label: '500 ₺', val: 500 }
+                        ].map(b => (
+                          <button
+                            key={b.label}
+                            type="button"
+                            onClick={() => setVerilenNakit(b.val)}
+                            className="px-2 py-1 text-[11px] font-black bg-white hover:bg-stone-200 text-stone-900 border border-stone-300 rounded-lg transition-colors shadow-sm"
+                          >
+                            {b.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2 border-t border-stone-200">
+                        <span className="text-xs font-black text-stone-900">Para Üstü:</span>
+                        <span className="font-black text-base text-emerald-800 bg-emerald-100 px-3 py-1 rounded-xl border border-emerald-300 shadow-sm">
                           {verilenNakit && parseFloat(verilenNakit) >= geneltoplam
                             ? (parseFloat(verilenNakit) - geneltoplam).toFixed(2) + ' TL'
-                            : '0 TL'}
+                            : '0.00 TL'}
                         </span>
                       </div>
                     </div>
