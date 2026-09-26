@@ -1527,19 +1527,19 @@ export default function PosSayfasi() {
                 {}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                    <span className="text-[11px] font-bold text-stone-400">Toplam Ciro</span>
+                    <span className="text-xs font-black text-stone-600">Toplam Ciro</span>
                     <p className="text-2xl font-black text-emerald-600 mt-1">
                       {raporVerisi?.rapor?.toplamCiro || 0} TL
                     </p>
                   </div>
                   <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                    <span className="text-[11px] font-bold text-stone-400">Nakit Tahsilat</span>
+                    <span className="text-xs font-black text-stone-600">Nakit Tahsilat</span>
                     <p className="text-2xl font-black text-stone-900 mt-1">
                       {raporVerisi?.rapor?.nakitToplam || 0} TL
                     </p>
                   </div>
                   <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
-                    <span className="text-[11px] font-bold text-stone-400">Kredi Kartı</span>
+                    <span className="text-xs font-black text-stone-600">Kredi Kartı</span>
                     <p className="text-2xl font-black text-blue-600 mt-1">
                       {(raporVerisi?.rapor?.kartToplam || 0) + (raporVerisi?.rapor?.yemekKartiToplam || 0) + (raporVerisi?.rapor?.veresiyeToplam || 0)} TL
                     </p>
