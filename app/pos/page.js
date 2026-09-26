@@ -1291,6 +1291,7 @@ export default function PosSayfasi() {
                     </div>
                   </div>
 
+                  {}
                   {/* Nakit Ödeme & Para Üstü Hesabı */}
                   {odemeTuru === 'nakit' && (
                     <div className="mt-3 p-3.5 bg-stone-100 border border-stone-300 rounded-2xl space-y-2.5 shadow-inner">
