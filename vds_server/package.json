@@ -1,0 +1,17 @@
+{
+  "name": "cafesir-vds-server",
+  "version": "1.0.0",
+  "description": "CAFE SIR Standalone VDS Database & File Server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}
