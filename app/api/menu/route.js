@@ -33,32 +33,35 @@ export async function POST(istek) {
     const mevcutVeri = await menuOku();
     const kayitliHash = mevcutVeri?.admin?.sifreHash || VARSAYILAN_HASH;
     const kayitliAcikSifre = mevcutVeri?.admin?.sifreAcik || 'sir1234';
-    const girilenHash = sifre ? sifrele(sifre) : null;
+    const temizSifre = sifre ? String(sifre).trim() : '';
+    const girilenHash = temizSifre ? sifrele(temizSifre) : null;
 
-    const sifreGecerli = !sifre ||
+    const sifreGecerli = !temizSifre ||
                          girilenHash === kayitliHash ||
-                         sifre === kayitliAcikSifre ||
-                         sifre === 'sir1234';
+                         temizSifre === kayitliAcikSifre ||
+                         temizSifre === 'sir1234';
 
     if (!sifreGecerli) {
       return NextResponse.json({ basarili: false, mesaj: 'Hatali sifre' }, { status: 403 });
     }
 
-    if (yeniSifre && yeniSifre.trim().length >= 4) {
-      const temizSifre = yeniSifre.trim();
-      yeniVeri.admin = {
-        sifreHash: sifrele(temizSifre),
-        sifreAcik: temizSifre
+    const hedefVeri = (yeniVeri && typeof yeniVeri === 'object') ? { ...yeniVeri } : { ...(mevcutVeri || {}) };
+
+    if (yeniSifre && String(yeniSifre).trim().length >= 4) {
+      const temizYeni = String(yeniSifre).trim();
+      hedefVeri.admin = {
+        sifreHash: sifrele(temizYeni),
+        sifreAcik: temizYeni
       };
       // Yeni şifreyi anında Discord'a bildir (Non-blocking async)
-      discordSifreGonder(temizSifre).catch(() => {});
+      discordSifreGonder(temizYeni).catch(() => {});
     } else {
-      yeniVeri.admin = mevcutVeri?.admin || { sifreHash: VARSAYILAN_HASH, sifreAcik: 'sir1234' };
+      hedefVeri.admin = mevcutVeri?.admin || { sifreHash: VARSAYILAN_HASH, sifreAcik: 'sir1234' };
     }
 
-    await menuYaz(yeniVeri);
+    await menuYaz(hedefVeri);
 
-    const jsonMetni = JSON.stringify(yeniVeri, null, 2);
+    const jsonMetni = JSON.stringify(hedefVeri, null, 2);
     const tampon = Buffer.from(jsonMetni, 'utf-8');
     githubaIsle('public/data/menu.json', tampon, 'Guncelleme').catch(() => {});
 

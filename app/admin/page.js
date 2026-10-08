@@ -227,29 +227,35 @@ export default function YonetimSayfasi() {
   const girisYap = async (e) => {
     e.preventDefault();
     setGirisHatasi('');
+    const temiz = String(sifre || '').trim();
+    if (!temiz) {
+      setGirisHatasi('Lütfen şifre giriniz');
+      return;
+    }
     try {
       const cev = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sifre }),
+        body: JSON.stringify({ sifre: temiz }),
       });
       const veri = await cev.json();
       if (veri.basarili) {
+        setSifre(temiz);
         setGirisYapildi(true);
         try {
           sessionStorage.setItem('cafesir_pos_oturum', '1');
-          sessionStorage.setItem('cafesir_admin_pass', sifre);
+          sessionStorage.setItem('cafesir_admin_pass', temiz);
         } catch (e) {}
         menuYukle();
         gorselYukle();
         garsonYukle();
         masaYukle();
-        bildirimGoster('Hos geldiniz!');
+        bildirimGoster('Hoş geldiniz!');
       } else {
-        setGirisHatasi(veri.mesaj || 'Hatali sifre');
+        setGirisHatasi(veri.mesaj || 'Hatalı şifre');
       }
     } catch (hata) {
-      setGirisHatasi('Sunucu hatasi');
+      setGirisHatasi('Sunucu hatası');
     }
   };
 
@@ -481,21 +487,34 @@ export default function YonetimSayfasi() {
 
   const sifreDegistir = async (e) => {
     e.preventDefault();
-    if (!yeniSifre || yeniSifre.length < 4) return alert('En az 4 karakter');
+    const temizYeniSifre = String(yeniSifre || '').trim();
+    if (!temizYeniSifre || temizYeniSifre.length < 4) {
+      alert('Yeni şifre en az 4 karakter olmalıdır.');
+      return;
+    }
 
     try {
       const cev = await fetch('/api/menu', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sifre, yeniVeri: menuVerisi, yeniSifre }),
+        body: JSON.stringify({ sifre, yeniVeri: menuVerisi, yeniSifre: temizYeniSifre }),
       });
       const veri = await cev.json();
       if (veri.basarili) {
-        setSifre(yeniSifre);
+        setSifre(temizYeniSifre);
+        try {
+          sessionStorage.setItem('cafesir_admin_pass', temizYeniSifre);
+        } catch (e) {}
         setYeniSifre('');
-        bildirimGoster('Sifre degistirildi');
+        bildirimGoster('Şifre başarıyla değiştirildi: ' + temizYeniSifre);
+        alert('✅ Yönetici şifreniz başarıyla değiştirildi!\nYeni Şifreniz: ' + temizYeniSifre);
+        menuYukle();
+      } else {
+        alert('❌ Hata: ' + (veri.mesaj || 'Şifre değiştirilemedi'));
       }
-    } catch (hata) {}
+    } catch (hata) {
+      alert('Sunucu hatası: Şifre güncellenemedi');
+    }
   };
 
   if (!girisYapildi) {
@@ -600,13 +619,16 @@ export default function YonetimSayfasi() {
             <button
               onClick={() => {
                 setGirisYapildi(false);
+                setSifre('');
                 try {
                   sessionStorage.removeItem('cafesir_pos_oturum');
+                  sessionStorage.removeItem('cafesir_admin_pass');
                 } catch (e) {}
+                bildirimGoster('Çıkış yapıldı');
               }}
               className="bg-rose-900/40 hover:bg-rose-900/70 text-rose-300 px-3.5 py-2 rounded-xl text-xs font-semibold border border-rose-800/50 transition-all"
             >
-              Cikis
+              Çıkış Yap
             </button>
           </div>
         </div>

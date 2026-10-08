@@ -32,3 +32,5 @@ Thumbs.db
 # Data files
 public/data/
 data/
+uploads/
+vds_server/uploads/
