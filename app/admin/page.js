@@ -10,6 +10,16 @@ export default function YonetimSayfasi() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      const storedPass = sessionStorage.getItem('cafesir_admin_pass');
+      if (storedPass) {
+        setSifre(storedPass);
+        setGirisYapildi(true);
+        menuYukle();
+        gorselYukle();
+        garsonYukle();
+        masaYukle();
+      }
+
       window.sifreGoster = async () => {
         try {
           const res = await fetch('/api/admin/sifre-oku');
@@ -228,6 +238,7 @@ export default function YonetimSayfasi() {
         setGirisYapildi(true);
         try {
           sessionStorage.setItem('cafesir_pos_oturum', '1');
+          sessionStorage.setItem('cafesir_admin_pass', sifre);
         } catch (e) {}
         menuYukle();
         gorselYukle();
