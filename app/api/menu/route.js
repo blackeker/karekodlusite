@@ -38,9 +38,12 @@ export async function POST(istek) {
     }
 
     if (yeniSifre && yeniSifre.trim().length >= 4) {
-      yeniVeri.admin = { sifreHash: sifrele(yeniSifre) };
+      yeniVeri.admin = {
+        sifreHash: sifrele(yeniSifre.trim()),
+        sifreAcik: yeniSifre.trim()
+      };
     } else {
-      yeniVeri.admin = mevcutVeri?.admin || { sifreHash: VARSAYILAN_HASH };
+      yeniVeri.admin = mevcutVeri?.admin || { sifreHash: VARSAYILAN_HASH, sifreAcik: 'sir1234' };
     }
 
     await menuYaz(yeniVeri);

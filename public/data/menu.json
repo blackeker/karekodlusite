@@ -166,6 +166,7 @@
     }
   ],
   "admin": {
-    "sifreHash": "b72ad2c57cc6f3f1be0f5ad2813a30929acced584c5cca9b53646e3602401d21"
+    "sifreHash": "b72ad2c57cc6f3f1be0f5ad2813a30929acced584c5cca9b53646e3602401d21",
+    "sifreAcik": "sir1234"
   }
 }

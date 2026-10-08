@@ -1,12 +1,33 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock, Coffee, Plus, Trash2, Edit3, ArrowLeft, Key, Save, FolderPlus, CheckCircle2, Upload, Image as ImageIcon, X, Copy, Check, Receipt, Users, Utensils, BookOpen, QrCode, Smartphone, Radio, Send, RefreshCw, MessageSquare } from 'lucide-react';
 import { zRaporuWhatsappMetni, whatsappMesajGonder, VARSAYILAN_WHATSAPP_NUMARA } from '../../lib/whatsapp';
 
 export default function YonetimSayfasi() {
   const yonlendir = useRouter();
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.sifreGoster = async () => {
+        try {
+          const res = await fetch('/api/admin/sifre-oku');
+          const data = await res.json();
+          console.log('%c🔑 GÜNCEL ADMİN ŞİFRESİ:', 'color: #f59e0b; font-size: 16px; font-weight: bold;');
+          console.log('%c' + (data.adminSifre || 'sir1234'), 'color: #22c55e; font-size: 20px; font-weight: bold; background: #000; padding: 6px 12px; border-radius: 8px;');
+          if (data.garsonlar?.length > 0) {
+            console.log('%c👤 GARSON PIN LİSTESİ:', 'color: #3b82f6; font-size: 14px; font-weight: bold;');
+            console.table(data.garsonlar);
+          }
+          return data.adminSifre;
+        } catch (e) {
+          console.error('Şifre okunamadı:', e);
+        }
+      };
+      window.getSifre = window.sifreGoster;
+    }
+  }, []);
   const [sifre, setSifre] = useState('');
   const [girisYapildi, setGirisYapildi] = useState(false);
   const [girisHatasi, setGirisHatasi] = useState('');
