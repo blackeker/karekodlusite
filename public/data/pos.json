@@ -228,6 +228,64 @@
   "orders": {},
   "transactions": [
     {
+      "id": "trx_1791557298611",
+      "orderId": "ord_1791557281751",
+      "tableId": "s23",
+      "tableName": "Masa 23",
+      "waiterName": "Yusuf kaymaz",
+      "paymentType": "nakit",
+      "subtotal": 95,
+      "discount": 9,
+      "discountNote": "",
+      "totalPaid": 86,
+      "changeGiven": 0,
+      "customerName": "",
+      "items": [
+        {
+          "uniqueId": "item_1791557281751_uhlm7",
+          "id": 2,
+          "name": "Köz Domates Çorbası",
+          "price": 95,
+          "quantity": 1,
+          "category": "corbalar",
+          "note": "",
+          "status": "ready",
+          "sentAt": "2026-10-09T14:48:01.751Z",
+          "isComplimentary": false
+        }
+      ],
+      "timestamp": "2026-10-09T14:48:18.611Z"
+    },
+    {
+      "id": "trx_1791557200877",
+      "orderId": "ord_1791557124588",
+      "tableId": "s23",
+      "tableName": "Masa 23",
+      "waiterName": "Yusuf kaymaz",
+      "paymentType": "nakit",
+      "subtotal": 90,
+      "discount": 9,
+      "discountNote": "",
+      "totalPaid": 81,
+      "changeGiven": 0,
+      "customerName": "",
+      "items": [
+        {
+          "uniqueId": "item_1791557124588_egbno",
+          "id": 1,
+          "name": "Geleneksel Mercimek Çorbası",
+          "price": 90,
+          "quantity": 1,
+          "category": "corbalar",
+          "note": "",
+          "status": "ready",
+          "sentAt": "2026-10-09T14:45:24.588Z",
+          "isComplimentary": false
+        }
+      ],
+      "timestamp": "2026-10-09T14:46:40.877Z"
+    },
+    {
       "id": "trx_1790267950231",
       "orderId": "ord_1790259876669",
       "tableId": "m_1790259383224",

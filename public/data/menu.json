@@ -304,10 +304,21 @@
       "tags": [
         "Köpüklü"
       ]
+    },
+    {
+      "id": 24,
+      "name": "çay",
+      "category": "corbalar",
+      "subcategory": "",
+      "price": 122,
+      "image": "a",
+      "tags": [
+        "Popüler"
+      ]
     }
   ],
   "admin": {
-    "sifreHash": "937e8d5fbb48bd4949536cd65b8d35c426b80d2f830c5c308e2cdec422ae2244",
-    "sifreAcik": "test1234"
+    "sifreHash": "8aaabbbde81715a68afd8471efb66234fcef56cae807d1171af624be41fb7ecc",
+    "sifreAcik": "arda23231"
   }
 }

@@ -4,6 +4,9 @@ import { menuOku, menuYaz } from '../../../lib/db';
 import { githubaIsle } from '../../../lib/github';
 import { discordSifreGonder } from '../../../lib/discord';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 function sifrele(metin) {
   return crypto.createHash('sha256').update(metin).digest('hex');
 }

@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { menuOku } from '../../../../lib/db';
 import { posOku } from '../../../../lib/posDb';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export async function GET() {
   try {
     const menu = await menuOku();

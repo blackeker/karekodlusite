@@ -2,18 +2,21 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, Coffee, Plus, Trash2, Edit3, ArrowLeft, Key, Save, FolderPlus, CheckCircle2, Upload, Image as ImageIcon, X, Copy, Check, Receipt, Users, Utensils, BookOpen, QrCode, Smartphone, Radio, Send, RefreshCw, MessageSquare } from 'lucide-react';
+import { Lock, Coffee, Plus, Trash2, Edit3, ArrowLeft, Key, Save, FolderPlus, CheckCircle2, Upload, Image as ImageIcon, X, Copy, Check, Receipt, Users, Utensils, BookOpen, QrCode, Smartphone, Radio, Send, RefreshCw, MessageSquare, Menu, Filter, Search, ChevronDown, LogOut, Layers } from 'lucide-react';
 import { zRaporuWhatsappMetni, whatsappMesajGonder, VARSAYILAN_WHATSAPP_NUMARA } from '../../lib/whatsapp';
+import { cerezAyarla, cerezOku, cerezSil } from '../../lib/cookies';
 
 export default function YonetimSayfasi() {
   const yonlendir = useRouter();
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const storedPass = sessionStorage.getItem('cafesir_admin_pass');
+      const storedPass = cerezOku('cafesir_admin_pass') || sessionStorage.getItem('cafesir_admin_pass');
       if (storedPass) {
         setSifre(storedPass);
         setGirisYapildi(true);
+        cerezAyarla('cafesir_admin_pass', storedPass, 30);
+        cerezAyarla('cafesir_pos_oturum', '1', 30);
         menuYukle();
         gorselYukle();
         garsonYukle();
@@ -89,6 +92,11 @@ export default function YonetimSayfasi() {
   const [masalar, setMasalar] = useState([]);
   const [yeniMasaAd, setYeniMasaAd] = useState('');
   const [yeniMasaBolum, setYeniMasaBolum] = useState('salon');
+
+  const [mobilMenuAcik, setMobilMenuAcik] = useState(false);
+  const [aktifAdminBolum, setAktifAdminBolum] = useState('tumu');
+  const [adminUrunArama, setAdminUrunArama] = useState('');
+  const [adminUrunKategoriFiltre, setAdminUrunKategoriFiltre] = useState('all');
 
   const bildirimGoster = (mesaj) => {
     setBildirim(mesaj);
@@ -245,6 +253,8 @@ export default function YonetimSayfasi() {
         setSifre(temiz);
         setGirisYapildi(true);
         try {
+          cerezAyarla('cafesir_pos_oturum', '1', 30);
+          cerezAyarla('cafesir_admin_pass', temiz, 30);
           sessionStorage.setItem('cafesir_pos_oturum', '1');
           sessionStorage.setItem('cafesir_admin_pass', temiz);
         } catch (e) {}
@@ -496,6 +506,7 @@ export default function YonetimSayfasi() {
     }
 
     try {
+      setIslemDurumu('Şifre güncelleniyor...');
       const cev = await fetch('/api/admin/sifre-degistir', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -505,9 +516,11 @@ export default function YonetimSayfasi() {
       if (veri.basarili) {
         setSifre(temizYeniSifre);
         try {
+          cerezAyarla('cafesir_admin_pass', temizYeniSifre, 30);
           sessionStorage.setItem('cafesir_admin_pass', temizYeniSifre);
         } catch (e) {}
         setYeniSifre('');
+        setSifreModalAcik(false);
         bildirimGoster('Şifre başarıyla değiştirildi: ' + temizYeniSifre);
         alert('✅ Yönetici şifreniz başarıyla değiştirildi!\nYeni Şifreniz: ' + temizYeniSifre);
         menuYukle();
@@ -516,6 +529,8 @@ export default function YonetimSayfasi() {
       }
     } catch (hata) {
       alert('Sunucu hatası: Şifre güncellenemedi');
+    } finally {
+      setIslemDurumu('');
     }
   };
 
@@ -551,16 +566,6 @@ export default function YonetimSayfasi() {
               Giris Yap
             </button>
           </form>
-
-          <button
-            type="button"
-            onClick={() => setSifreModalAcik(true)}
-            className="mt-3 text-xs font-bold text-amber-600 hover:text-amber-800 transition-colors flex items-center justify-center space-x-1 mx-auto"
-          >
-            <Key className="w-3.5 h-3.5" />
-            <span>🔑 Şifremi Değiştir / Sıfırla</span>
-          </button>
-
           <div className="mt-4 pt-4 border-t border-stone-100">
             <button
               onClick={() => yonlendir.push('/')}
@@ -645,6 +650,18 @@ export default function YonetimSayfasi() {
   const mevcutAltKategoriler = Array.from(new Set((menuVerisi?.items || []).map(u => u.subcategory).filter(Boolean)));
   const mevcutEtiketler = Array.from(new Set((menuVerisi?.items || []).flatMap(u => u.tags || []).filter(Boolean)));
 
+  const filtrelenmisAdminUrunler = (menuVerisi?.items || []).filter((u) => {
+    if (adminUrunKategoriFiltre !== 'all' && u.category !== adminUrunKategoriFiltre) return false;
+    if (adminUrunArama) {
+      const q = adminUrunArama.toLocaleLowerCase('tr-TR').trim();
+      const isimMatch = (u.name || '').toLocaleLowerCase('tr-TR').includes(q);
+      const tagMatch = (u.tags || []).some(t => t.toLocaleLowerCase('tr-TR').includes(q));
+      const subMatch = (u.subcategory || '').toLocaleLowerCase('tr-TR').includes(q);
+      return isimMatch || tagMatch || subMatch;
+    }
+    return true;
+  });
+
   return (
     <div className="min-h-screen bg-stone-100 pb-16">
       {islemDurumu && (
@@ -663,25 +680,40 @@ export default function YonetimSayfasi() {
         </div>
       )}
 
-      <header className="bg-stone-900 text-white py-5 px-4 shadow-lg border-b border-stone-800 sticky top-0 z-40  backdrop-blur-sm">
+      <header className="bg-stone-900 text-white py-3 sm:py-4 px-4 shadow-lg border-b border-stone-800 sticky top-0 z-40 backdrop-blur-sm">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="p-1.5 bg-stone-950 rounded-full border border-gold-500/80 overflow-hidden shadow-sm flex items-center justify-center">
-              <img src="/logo.png" alt="CAFE SIR Logo" className="w-8 h-8 object-contain" />
+          <div className="flex items-center space-x-2.5">
+            <div className="p-1 bg-stone-950 rounded-xl border border-gold-500/80 overflow-hidden shadow-sm flex items-center justify-center w-8 h-8 flex-shrink-0">
+              <img src="/logo.png" alt="CAFE SIR Logo" className="w-full h-full object-contain" />
             </div>
             <div>
-              <h1 className="text-lg font-bold">CAFE SIR</h1>
+              <h1 className="text-base sm:text-lg font-black tracking-wide">CAFE SIR</h1>
+              <p className="text-[10px] text-stone-400 font-bold hidden xs:block">Yönetim Paneli</p>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
+          {/* Mobil Butonlar (sm:hidden) */}
+          <div className="flex items-center space-x-1.5 sm:hidden">
             <button
-              onClick={() => setSifreModalAcik(true)}
-              className="flex items-center space-x-1.5 bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95"
+              onClick={() => yonlendir.push('/pos')}
+              className="flex items-center space-x-1 bg-cafe-600 hover:bg-cafe-700 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95"
+              title="Adisyon & Kasa"
             >
-              <Key className="w-4 h-4" />
-              <span>Şifre Değiştir</span>
+              <Receipt className="w-3.5 h-3.5" />
+              <span>Kasa</span>
             </button>
+
+            <button
+              onClick={() => setMobilMenuAcik(!mobilMenuAcik)}
+              className="p-2 bg-stone-800 hover:bg-stone-700 text-stone-200 rounded-xl transition-all border border-stone-700 active:scale-95"
+              title="Menü"
+            >
+              {mobilMenuAcik ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
+
+          {/* Masaüstü Butonlar (hidden sm:flex) */}
+          <div className="hidden sm:flex items-center space-x-2">
             <button
               onClick={() => yonlendir.push('/rehber')}
               className="flex items-center space-x-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95"
@@ -708,8 +740,11 @@ export default function YonetimSayfasi() {
                 setGirisYapildi(false);
                 setSifre('');
                 try {
+                  cerezSil('cafesir_pos_oturum');
+                  cerezSil('cafesir_admin_pass');
                   sessionStorage.removeItem('cafesir_pos_oturum');
                   sessionStorage.removeItem('cafesir_admin_pass');
+                  fetch('/api/logout', { method: 'POST' }).catch(() => {});
                 } catch (e) {}
                 bildirimGoster('Çıkış yapıldı');
               }}
@@ -719,10 +754,131 @@ export default function YonetimSayfasi() {
             </button>
           </div>
         </div>
+
+        {/* Mobil Açılır Menü */}
+        {mobilMenuAcik && (
+          <div className="sm:hidden mt-3 pt-3 border-t border-stone-800 space-y-2 animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => {
+                  setMobilMenuAcik(false);
+                  yonlendir.push('/');
+                }}
+                className="flex items-center justify-center space-x-2 bg-stone-800 hover:bg-stone-700 text-stone-200 py-2.5 px-3 rounded-xl text-xs font-bold border border-stone-700"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Menüye Dön</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setMobilMenuAcik(false);
+                  yonlendir.push('/rehber');
+                }}
+                className="flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white py-2.5 px-3 rounded-xl text-xs font-bold"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Kılavuz</span>
+              </button>
+            </div>
+
+            <button
+              onClick={() => {
+                setMobilMenuAcik(false);
+                setGirisYapildi(false);
+                setSifre('');
+                try {
+                  cerezSil('cafesir_pos_oturum');
+                  cerezSil('cafesir_admin_pass');
+                  sessionStorage.removeItem('cafesir_pos_oturum');
+                  sessionStorage.removeItem('cafesir_admin_pass');
+                  fetch('/api/logout', { method: 'POST' }).catch(() => {});
+                } catch (e) {}
+                bildirimGoster('Çıkış yapıldı');
+              }}
+              className="w-full flex items-center justify-center space-x-1.5 bg-rose-950/60 hover:bg-rose-900 text-rose-300 py-2.5 px-3 rounded-xl text-xs font-bold border border-rose-800/80"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Yönetimden Çıkış Yap</span>
+            </button>
+          </div>
+        )}
       </header>
+
+      {/* Mobil ve Masaüstü Bölüm Seçim Sekmeleri */}
+      <div className="bg-white border-b border-stone-200 sticky top-14 sm:top-16 z-30 shadow-xs backdrop-blur-md bg-white/95">
+        <div className="max-w-4xl mx-auto px-3 py-2 flex items-center space-x-1.5 overflow-x-auto no-scrollbar">
+          <button
+            onClick={() => setAktifAdminBolum('tumu')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+              aktifAdminBolum === 'tumu'
+                ? 'bg-stone-900 text-white shadow-sm font-black'
+                : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+            }`}
+          >
+            Tüm Paneller
+          </button>
+          <button
+            onClick={() => setAktifAdminBolum('urunler')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center space-x-1.5 ${
+              aktifAdminBolum === 'urunler'
+                ? 'bg-cafe-600 text-white font-black shadow-sm'
+                : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+            }`}
+          >
+            <Utensils className="w-3.5 h-3.5" />
+            <span>Ürünler ({menuVerisi?.items?.length || 0})</span>
+          </button>
+          <button
+            onClick={() => setAktifAdminBolum('kategoriler')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center space-x-1.5 ${
+              aktifAdminBolum === 'kategoriler'
+                ? 'bg-cafe-600 text-white font-black shadow-sm'
+                : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+            }`}
+          >
+            <FolderPlus className="w-3.5 h-3.5" />
+            <span>Kategoriler ({menuVerisi?.categories?.length || 0})</span>
+          </button>
+          <button
+            onClick={() => setAktifAdminBolum('personel_masa')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center space-x-1.5 ${
+              aktifAdminBolum === 'personel_masa'
+                ? 'bg-cafe-600 text-white font-black shadow-sm'
+                : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+            }`}
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>Garson & Masa</span>
+          </button>
+          <button
+            onClick={() => setAktifAdminBolum('galeri')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center space-x-1.5 ${
+              aktifAdminBolum === 'galeri'
+                ? 'bg-cafe-600 text-white font-black shadow-sm'
+                : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+            }`}
+          >
+            <ImageIcon className="w-3.5 h-3.5" />
+            <span>Galeri ({gorseller.length})</span>
+          </button>
+          <button
+            onClick={() => setAktifAdminBolum('kafe')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center space-x-1.5 ${
+              aktifAdminBolum === 'kafe'
+                ? 'bg-cafe-600 text-white font-black shadow-sm'
+                : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+            }`}
+          >
+            <Coffee className="w-3.5 h-3.5" />
+            <span>Mekan Bilgileri</span>
+          </button>
+        </div>
+      </div>
 
       <main className="max-w-4xl mx-auto px-4 mt-8 space-y-6">
 
+        {(aktifAdminBolum === 'tumu' || aktifAdminBolum === 'galeri') && (
         <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
             <div className="flex items-center space-x-2">
@@ -803,7 +959,9 @@ export default function YonetimSayfasi() {
             )}
           </div>
         </section>
+        )}
 
+        {(aktifAdminBolum === 'tumu' || aktifAdminBolum === 'kafe') && (
         <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
           <div className="flex items-center space-x-2 mb-4 pb-3 border-b border-stone-100">
             <Coffee className="w-5 h-5 text-cafe-500" />
@@ -915,7 +1073,9 @@ export default function YonetimSayfasi() {
             </button>
           </form>
         </section>
+        )}
 
+        {(aktifAdminBolum === 'tumu' || aktifAdminBolum === 'kategoriler') && (
         <section id="kat-form-section" className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
             <div className="flex items-center space-x-2">
@@ -1010,7 +1170,9 @@ export default function YonetimSayfasi() {
             ))}
           </div>
         </section>
+        )}
 
+        {(aktifAdminBolum === 'tumu' || aktifAdminBolum === 'urunler') && (
         <section id="urun-form-section" className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
             <div className="flex items-center space-x-2">
@@ -1189,13 +1351,124 @@ export default function YonetimSayfasi() {
             </button>
           </form>
         </section>
+        )}
 
-        <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
-            <h2 className="text-base font-bold text-stone-900">Tum Urunler ({menuVerisi?.items?.length || 0})</h2>
+        {(aktifAdminBolum === 'tumu' || aktifAdminBolum === 'urunler') && (
+        <section className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-stone-200/80">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-stone-100">
+            <div className="flex items-center space-x-2">
+              <Utensils className="w-5 h-5 text-cafe-500" />
+              <h2 className="text-base font-bold text-stone-900">
+                Tüm Ürünler ({filtrelenmisAdminUrunler.length})
+              </h2>
+            </div>
+
+            {/* Arama ve Filtreleme Kontrolleri */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <div className="relative flex-1 sm:w-48">
+                <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={adminUrunArama}
+                  onChange={(e) => setAdminUrunArama(e.target.value)}
+                  placeholder="Ürün veya etiket ara..."
+                  className="pl-8 pr-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-cafe-500/30 w-full"
+                />
+              </div>
+
+              <select
+                value={adminUrunKategoriFiltre}
+                onChange={(e) => setAdminUrunKategoriFiltre(e.target.value)}
+                className="px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium text-stone-800 focus:outline-none"
+              >
+                <option value="all">Tüm Kategoriler ({menuVerisi?.items?.length || 0})</option>
+                {(menuVerisi?.categories || []).map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* MOBİL ÜRÜN KARTLARI (sm:hidden - Telefondan kullanım için) */}
+          <div className="sm:hidden space-y-2.5">
+            {filtrelenmisAdminUrunler.length === 0 ? (
+              <p className="text-xs text-stone-400 text-center py-6 bg-stone-50 rounded-2xl border border-dashed border-stone-200">
+                Aramanıza uygun ürün bulunamadı.
+              </p>
+            ) : (
+              filtrelenmisAdminUrunler.map((u) => (
+                <div 
+                  key={u.id}
+                  className="bg-stone-50 rounded-2xl p-3 border border-stone-200/90 shadow-xs space-y-2.5"
+                >
+                  <div className="flex items-start space-x-3">
+                    <img
+                      src={u.image}
+                      alt={u.name}
+                      className="w-14 h-14 rounded-xl object-cover border border-stone-200 flex-shrink-0 bg-stone-200"
+                      onError={(e) => {
+                        e.target.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=100&q=80';
+                      }}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-1">
+                        <h4 className="font-extrabold text-sm text-stone-900 leading-tight truncate">{u.name}</h4>
+                        <span className="font-black text-sm text-amber-600 flex-shrink-0">{u.price} TL</span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                        <span className="text-[10px] bg-stone-200 text-stone-700 px-2 py-0.5 rounded-md font-bold">
+                          {menuVerisi?.categories?.find(c => c.id === u.category)?.name || u.category}
+                        </span>
+                        {u.subcategory && (
+                          <span className="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-bold">
+                            {u.subcategory}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-stone-200/70">
+                    <div className="flex items-center space-x-1 flex-1 mr-2">
+                      <span className="text-[10px] text-stone-400 font-bold">Kat:</span>
+                      <select
+                        value={u.category}
+                        onChange={(e) => urunKategoriTasima(u.id, e.target.value)}
+                        className="bg-white border border-stone-200 text-stone-700 px-2 py-1.5 rounded-lg text-xs font-semibold focus:outline-none max-w-[130px] truncate"
+                      >
+                        {(menuVerisi?.categories || []).map((c) => (
+                          <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="flex items-center space-x-1.5">
+                      <button
+                        onClick={() => urunDuzenle(u)}
+                        className="p-2 bg-stone-200 hover:bg-stone-300 active:scale-95 text-stone-800 rounded-xl transition-all inline-flex items-center space-x-1 text-xs font-bold"
+                        title="Düzenle"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Düzenle</span>
+                      </button>
+                      <button
+                        onClick={() => urunSil(u.id)}
+                        className="p-2 bg-rose-100 hover:bg-rose-200 active:scale-95 text-rose-700 rounded-xl transition-all inline-flex items-center space-x-1 text-xs font-bold"
+                        title="Sil"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Sil</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* MASAÜSTÜ TABLOSU (hidden sm:block) */}
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="bg-stone-50 text-stone-600 border-b border-stone-200">
@@ -1209,7 +1482,7 @@ export default function YonetimSayfasi() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {(menuVerisi?.items || []).map((u) => (
+                {filtrelenmisAdminUrunler.map((u) => (
                   <tr key={u.id} className="hover:bg-stone-50/80 transition-colors">
                     <td className="p-3">
                       <img
@@ -1270,7 +1543,9 @@ export default function YonetimSayfasi() {
             </table>
           </div>
         </section>
+        )}
 
+        {(aktifAdminBolum === 'tumu' || aktifAdminBolum === 'personel_masa') && (
         <section id="garson-form-section" className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
             <div className="flex items-center space-x-2">
@@ -1357,7 +1632,9 @@ export default function YonetimSayfasi() {
             ))}
           </div>
         </section>
+        )}
 
+        {(aktifAdminBolum === 'tumu' || aktifAdminBolum === 'personel_masa') && (
         <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
             <div className="flex items-center space-x-2">
@@ -1416,31 +1693,43 @@ export default function YonetimSayfasi() {
             ))}
           </div>
         </section>
+        )}
 
+        {(aktifAdminBolum === 'tumu' || aktifAdminBolum === 'kafe') && (
         <section className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
           <div className="flex items-center space-x-2 mb-4 pb-3 border-b border-stone-100">
             <Key className="w-5 h-5 text-cafe-500" />
             <h2 className="text-base font-bold text-stone-900">Sifre Degistir</h2>
           </div>
 
-          <form onSubmit={sifreDegistir} className="flex space-x-3 max-w-sm">
-            <input
-              type="password"
-              value={yeniSifre}
-              onChange={(e) => setYeniSifre(e.target.value)}
-              placeholder="Yeni Sifre"
-              minLength={4}
-              required
-              className="flex-1 px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
-            />
+          <form onSubmit={sifreDegistir} className="flex items-center space-x-3 max-w-sm">
+            <div className="relative flex-1">
+              <input
+                type={sifreGosterAcik ? "text" : "password"}
+                value={yeniSifre}
+                onChange={(e) => setYeniSifre(e.target.value)}
+                placeholder="Yeni Şifre (En az 4 karakter)"
+                minLength={4}
+                required
+                className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30 pr-12"
+              />
+              <button
+                type="button"
+                onClick={() => setSifreGosterAcik(!sifreGosterAcik)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-[10px] font-bold"
+              >
+                {sifreGosterAcik ? 'Gizle' : 'Göster'}
+              </button>
+            </div>
             <button
               type="submit"
-              className="bg-stone-900 hover:bg-stone-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm"
+              className="bg-stone-900 hover:bg-stone-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm shrink-0"
             >
-              Guncelle
+              Güncelle
             </button>
           </form>
         </section>
+        )}
       </main>
 
       <footer className="py-6 text-center text-xs text-stone-400 border-t border-stone-200 mt-8">

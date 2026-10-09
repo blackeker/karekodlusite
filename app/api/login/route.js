@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { menuOku } from '../../../lib/db';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 function sifrele(metin) {
   return crypto.createHash('sha256').update(metin).digest('hex');
 }
@@ -30,10 +33,28 @@ export async function POST(istek) {
                          (temizSifre === kayitliAdminAcik) ||
                          (temizSifre === 'sir1234');
 
+    const maxAge = 7 * 24 * 60 * 60; // 7 gün boyunca hatırla
+    const isProd = process.env.NODE_ENV === 'production';
+
     if (tip === 'pos') {
       if (adminGecerli || (kayitliPosHash && girilenHash === kayitliPosHash)) {
         const jeton = crypto.randomBytes(16).toString('hex');
-        return NextResponse.json({ basarili: true, jeton, mesaj: 'Giriş başarılı' });
+        const yanit = NextResponse.json({ basarili: true, jeton, mesaj: 'Giriş başarılı' });
+        yanit.cookies.set('cafesir_pos_oturum', '1', {
+          path: '/',
+          maxAge,
+          sameSite: 'lax',
+          secure: isProd,
+        });
+        if (adminGecerli) {
+          yanit.cookies.set('cafesir_admin_pass', temizSifre, {
+            path: '/',
+            maxAge,
+            sameSite: 'lax',
+            secure: isProd,
+          });
+        }
+        return yanit;
       } else {
         return NextResponse.json({ basarili: false, mesaj: 'Hatalı şifre' }, { status: 401 });
       }
@@ -41,7 +62,20 @@ export async function POST(istek) {
 
     if (adminGecerli) {
       const jeton = crypto.randomBytes(16).toString('hex');
-      return NextResponse.json({ basarili: true, jeton, mesaj: 'Giriş başarılı' });
+      const yanit = NextResponse.json({ basarili: true, jeton, mesaj: 'Giriş başarılı' });
+      yanit.cookies.set('cafesir_admin_pass', temizSifre, {
+        path: '/',
+        maxAge,
+        sameSite: 'lax',
+        secure: isProd,
+      });
+      yanit.cookies.set('cafesir_pos_oturum', '1', {
+        path: '/',
+        maxAge,
+        sameSite: 'lax',
+        secure: isProd,
+      });
+      return yanit;
     } else {
       return NextResponse.json({ basarili: false, mesaj: 'Hatalı şifre' }, { status: 401 });
     }

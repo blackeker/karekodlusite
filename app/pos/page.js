@@ -12,6 +12,7 @@ import {
 import ThermalReceiptModal from '../../components/ThermalReceiptModal';
 import ItemCancelModal from '../../components/ItemCancelModal';
 import LoadingScreen from '../../components/LoadingScreen';
+import { cerezAyarla, cerezOku, cerezSil } from '../../lib/cookies';
 
 const HAZIR_NOTLAR = ['Az Şekerli', 'Şekersiz', 'Buzlu', 'Buzsuz', 'Sütlü', 'Acısız', 'Tuzsuz', 'Ekstra Sos', 'Paket Olsun'];
 
@@ -132,10 +133,11 @@ export default function PosSayfasi() {
 
   useEffect(() => {
     try {
-      const kayitliOturum = sessionStorage.getItem('cafesir_pos_oturum');
+      const kayitliOturum = cerezOku('cafesir_pos_oturum') || sessionStorage.getItem('cafesir_pos_oturum');
       if (kayitliOturum === '1') {
         setGirisYapildi(true);
         setAdminOnayli(true);
+        cerezAyarla('cafesir_pos_oturum', '1', 30);
       }
     } catch (e) {}
     setOturumKontrolEdildi(true);
@@ -176,6 +178,7 @@ export default function PosSayfasi() {
         setGirisYapildi(true);
         setAdminOnayli(true);
         try {
+          cerezAyarla('cafesir_pos_oturum', '1', 30);
           sessionStorage.setItem('cafesir_pos_oturum', '1');
         } catch (err) {}
         bildirimGoster('POS Terminaline hoş geldiniz!');
@@ -191,7 +194,9 @@ export default function PosSayfasi() {
 
   const posCikisYap = () => {
     try {
+      cerezSil('cafesir_pos_oturum');
       sessionStorage.removeItem('cafesir_pos_oturum');
+      fetch('/api/logout', { method: 'POST' }).catch(() => {});
     } catch (e) {}
     setGirisYapildi(false);
     setAdminOnayli(false);
@@ -1030,10 +1035,12 @@ export default function PosSayfasi() {
                   </div>
                 )}
 
-                {}
                 <div className="mt-4">
-                  <h4 className="text-[11px] font-extrabold text-cafe-600 uppercase tracking-wider mb-2">
-                    Yeni Eklenecek Kalemler ({taslakKalemler.length})
+                  <h4 className="text-xs font-black text-amber-900 uppercase tracking-wider mb-2.5 flex items-center justify-between bg-amber-100/70 border border-amber-200/80 px-3 py-1.5 rounded-xl">
+                    <span>Yeni Eklenecek Kalemler ({taslakKalemler.length})</span>
+                    <span className="text-[10px] font-bold text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-lg">
+                      Henüz Gönderilmedi
+                    </span>
                   </h4>
 
                   {taslakKalemler.length === 0 ? (
@@ -1041,38 +1048,60 @@ export default function PosSayfasi() {
                       Soldaki menüden ürün seçiniz.
                     </p>
                   ) : (
-                    <div className="space-y-2 max-h-52 overflow-y-auto">
+                    <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
                       {taslakKalemler.map(item => (
-                        <div key={item.uniqueId} className="bg-cafe-50/60 border border-cafe-200/80 p-2.5 rounded-xl text-xs space-y-1">
-                          <div className="flex items-center justify-between">
-                            <span className="font-extrabold text-stone-900">{item.name}</span>
-                            <span className="font-black text-cafe-700">{item.price * item.quantity} TL</span>
+                        <div 
+                          key={item.uniqueId} 
+                          className="bg-stone-50 hover:bg-stone-100/90 border-2 border-amber-300/80 p-3 rounded-2xl text-xs space-y-2 shadow-xs transition-all"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="font-extrabold text-stone-900 text-sm leading-snug">{item.name}</span>
+                            <span className="font-black text-amber-700 text-sm tracking-tight flex-shrink-0">
+                              {item.price * item.quantity} TL
+                            </span>
                           </div>
 
-                          <div className="flex items-center justify-between pt-1">
-                            {}
-                            <div className="flex items-center space-x-1.5 bg-white rounded-lg border border-stone-200 px-1 py-0.5">
+                          {item.note && (
+                            <div className="text-[11px] font-bold text-amber-900 bg-amber-100/90 border border-amber-300 px-2.5 py-1 rounded-lg">
+                              📝 Not: {item.note}
+                            </div>
+                          )}
+
+                          <div className="flex items-center justify-between pt-1 border-t border-stone-200/70">
+                            {/* Miktar Arttır / Azalt (Dokunmatik ve Yüksek Kontrastlı) */}
+                            <div className="flex items-center space-x-1 bg-white rounded-xl border border-stone-300 shadow-xs p-0.5">
                               <button
+                                type="button"
                                 onClick={() => sepettedenMiktarDegistir(item.uniqueId, -1)}
-                                className="w-5 h-5 flex items-center justify-center text-stone-600 font-bold hover:bg-stone-100 rounded"
+                                className="w-7 h-7 flex items-center justify-center text-stone-800 hover:text-black font-black hover:bg-stone-100 active:bg-stone-200 rounded-lg active:scale-90 transition-all text-sm select-none"
+                                title="1 Azalt"
                               >
                                 -
                               </button>
-                              <span className="font-extrabold px-1">{item.quantity}</span>
+                              <span className="font-black text-stone-900 px-2.5 text-sm min-w-[28px] text-center select-none">
+                                {item.quantity}
+                              </span>
                               <button
+                                type="button"
                                 onClick={() => sepettedenMiktarDegistir(item.uniqueId, 1)}
-                                className="w-5 h-5 flex items-center justify-center text-stone-600 font-bold hover:bg-stone-100 rounded"
+                                className="w-7 h-7 flex items-center justify-center text-stone-800 hover:text-black font-black hover:bg-stone-100 active:bg-stone-200 rounded-lg active:scale-90 transition-all text-sm select-none"
+                                title="1 Artır"
                               >
                                 +
                               </button>
                             </div>
 
-                            {}
+                            {/* Hızlı Not Ekle Butonu */}
                             <button
+                              type="button"
                               onClick={() => setGosterNotModal(item.uniqueId)}
-                              className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-1 rounded-lg border border-amber-200"
+                              className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all active:scale-95 flex items-center space-x-1 shadow-xs ${
+                                item.note
+                                  ? 'bg-amber-500 hover:bg-amber-600 text-stone-950 border-amber-600 font-extrabold'
+                                  : 'bg-white hover:bg-amber-50 text-amber-800 border-amber-300'
+                              }`}
                             >
-                              {item.note ? `Not: ${item.note}` : '+ Hızlı Not'}
+                              <span>{item.note ? 'Notu Düzenle' : '+ Hızlı Not'}</span>
                             </button>
                           </div>
                         </div>

@@ -12,6 +12,7 @@ import {
 import ThermalReceiptModal from '../../components/ThermalReceiptModal';
 import ItemCancelModal from '../../components/ItemCancelModal';
 import LoadingScreen from '../../components/LoadingScreen';
+import { cerezAyarla, cerezOku, cerezSil } from '../../lib/cookies';
 
 const HAZIR_NOTLAR = ['Az Şekerli', 'Şekersiz', 'Buzlu', 'Buzsuz', 'Sütlü', 'Acısız', 'Tuzsuz', 'Ekstra Sos', 'Paket Olsun'];
 
@@ -61,12 +62,13 @@ export default function GarsonSayfasi() {
     posVerileriYukle();
     raporYukle();
 
-    const kayitli = sessionStorage.getItem('cafesir_aktif_garson');
+    const kayitli = cerezOku('cafesir_aktif_garson') || sessionStorage.getItem('cafesir_aktif_garson');
     if (kayitli) {
       try {
-        const parsed = JSON.parse(kayitli);
+        const parsed = typeof kayitli === 'object' ? kayitli : JSON.parse(kayitli);
         setAktifGarson(parsed);
         setProfilEmail(parsed.email || '');
+        cerezAyarla('cafesir_aktif_garson', parsed, 30);
       } catch (e) {}
     }
 
@@ -126,6 +128,7 @@ export default function GarsonSayfasi() {
       if (veri.basarili) {
         setAktifGarson(veri.waiter);
         setProfilEmail(veri.waiter.email || '');
+        cerezAyarla('cafesir_aktif_garson', veri.waiter, 30);
         sessionStorage.setItem('cafesir_aktif_garson', JSON.stringify(veri.waiter));
         setGirisPin('');
         bildirimGoster(`Hoş geldiniz ${veri.waiter.name}!`);
@@ -139,6 +142,7 @@ export default function GarsonSayfasi() {
 
   const garsonCikisYap = () => {
     setAktifGarson(null);
+    cerezSil('cafesir_aktif_garson');
     sessionStorage.removeItem('cafesir_aktif_garson');
     bildirimGoster('Oturum kapatıldı');
   };
@@ -162,6 +166,7 @@ export default function GarsonSayfasi() {
       const veri = await cev.json();
       if (veri.basarili) {
         setAktifGarson(veri.waiter);
+        cerezAyarla('cafesir_aktif_garson', veri.waiter, 30);
         sessionStorage.setItem('cafesir_aktif_garson', JSON.stringify(veri.waiter));
         setEskiPin('');
         setYeniPin('');
@@ -812,41 +817,53 @@ export default function GarsonSayfasi() {
                     {taslakKalemler.map((item) => (
                       <div
                         key={item.uniqueId}
-                        className="p-2.5 bg-stone-900 rounded-xl text-xs border border-gold-500/30 space-y-1.5"
+                        className="p-3 bg-stone-900 rounded-2xl text-xs border border-gold-500/40 space-y-2 shadow-sm"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-white">{item.name}</span>
-                          <span className="font-black text-gold-400">{item.price * item.quantity} TL</span>
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-extrabold text-white text-sm leading-snug">{item.name}</span>
+                          <span className="font-black text-gold-400 text-sm tracking-tight flex-shrink-0">{item.price * item.quantity} TL</span>
                         </div>
 
                         {item.note && (
-                          <p className="text-[10px] text-gold-400 font-bold bg-black/40 px-2 py-0.5 rounded border border-gold-500/20">
-                            Not: {item.note}
-                          </p>
+                          <div className="text-[11px] text-gold-300 font-bold bg-black/60 px-2.5 py-1 rounded-xl border border-gold-500/30">
+                            📝 Not: {item.note}
+                          </div>
                         )}
 
                         <div className="flex items-center justify-between pt-1 border-t border-zinc-800">
-                          <div className="flex items-center space-x-1 bg-black rounded-lg p-0.5 border border-zinc-800">
+                          {/* Mobil Uyumlu Parmak Boyutunda Miktar Seçici */}
+                          <div className="flex items-center space-x-1 bg-black rounded-xl p-1 border border-zinc-700 shadow-inner">
                             <button
+                              type="button"
                               onClick={() => sepettedenMiktarDegistir(item.uniqueId, -1)}
-                              className="w-5 h-5 flex items-center justify-center bg-zinc-800 text-white rounded font-black hover:bg-zinc-700"
+                              className="w-7 h-7 flex items-center justify-center bg-zinc-800 active:bg-zinc-700 text-white rounded-lg font-black hover:bg-zinc-700 active:scale-90 transition-all text-sm select-none"
+                              title="1 Azalt"
                             >
                               -
                             </button>
-                            <span className="px-2 font-black text-white text-xs">{item.quantity}</span>
+                            <span className="px-2.5 font-black text-white text-sm min-w-[28px] text-center select-none">
+                              {item.quantity}
+                            </span>
                             <button
+                              type="button"
                               onClick={() => sepettedenMiktarDegistir(item.uniqueId, 1)}
-                              className="w-5 h-5 flex items-center justify-center bg-zinc-800 text-white rounded font-black hover:bg-zinc-700"
+                              className="w-7 h-7 flex items-center justify-center bg-zinc-800 active:bg-zinc-700 text-white rounded-lg font-black hover:bg-zinc-700 active:scale-90 transition-all text-sm select-none"
+                              title="1 Artır"
                             >
                               +
                             </button>
                           </div>
 
                           <button
+                            type="button"
                             onClick={() => setGosterNotModal(item.uniqueId)}
-                            className="text-[10px] font-bold text-amber-400 hover:underline"
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 border ${
+                              item.note
+                                ? 'bg-gold-500 text-stone-950 border-gold-500 font-black'
+                                : 'bg-zinc-800 hover:bg-zinc-700 text-gold-400 border-zinc-700'
+                            }`}
                           >
-                            + Not Ekle
+                            {item.note ? 'Notu Düzenle' : '+ Not Ekle'}
                           </button>
                         </div>
                       </div>
