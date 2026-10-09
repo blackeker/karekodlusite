@@ -494,10 +494,10 @@ export default function YonetimSayfasi() {
     }
 
     try {
-      const cev = await fetch('/api/menu', {
+      const cev = await fetch('/api/admin/sifre-degistir', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sifre, yeniVeri: menuVerisi, yeniSifre: temizYeniSifre }),
+        body: JSON.stringify({ yeniSifre: temizYeniSifre }),
       });
       const veri = await cev.json();
       if (veri.basarili) {
