@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, Coffee, Plus, Trash2, Edit3, ArrowLeft, Key, Save, FolderPlus, CheckCircle2, Upload, Image as ImageIcon, X, Copy, Check, Receipt, Users, Utensils, BookOpen, QrCode, Smartphone, Radio, Send, RefreshCw, MessageSquare, Menu, Filter, Search, ChevronDown, LogOut, Layers } from 'lucide-react';
+import { Lock, Coffee, Plus, Trash2, Edit3, ArrowLeft, Key, Save, FolderPlus, CheckCircle2, Upload, Image as ImageIcon, X, Copy, Check, Receipt, Users, Utensils, BookOpen, QrCode, Smartphone, Radio, Send, RefreshCw, MessageSquare, Menu, Filter, Search, ChevronDown, LogOut, Layers, ArrowUp, ArrowDown, Sparkles } from 'lucide-react';
 import { zRaporuWhatsappMetni, whatsappMesajGonder, VARSAYILAN_WHATSAPP_NUMARA } from '../../lib/whatsapp';
 import { cerezAyarla, cerezOku, cerezSil } from '../../lib/cookies';
 
@@ -399,23 +399,36 @@ export default function YonetimSayfasi() {
     sunucuyaKaydet(guncel, 'Kafe ve Gmail bilgileri güncellendi');
   };
 
+  const turkceSlugify = (metin) => {
+    const trMap = { 'ç': 'c', 'Ç': 'c', 'ğ': 'g', 'Ğ': 'g', 'ş': 's', 'Ş': 's', 'ü': 'u', 'Ü': 'u', 'ı': 'i', 'İ': 'i', 'ö': 'o', 'Ö': 'o' };
+    return String(metin || '')
+      .split('')
+      .map(char => trMap[char] || char)
+      .join('')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim()
+      .replace(/\s+/g, '-');
+  };
+
   const katKaydet = (e) => {
     e.preventDefault();
-    if (!yeniKatId || !yeniKatAd) return;
-    const katId = yeniKatId.trim().toLowerCase().replace(/\s+/g, '-');
+    if (!yeniKatAd) return;
+    const katId = (yeniKatId || turkceSlugify(yeniKatAd)).trim().toLowerCase().replace(/\s+/g, '-');
+    if (!katId) return alert('Lütfen geçerli bir Kategori ID veya adı giriniz');
 
     let liste = [...(menuVerisi?.categories || [])];
 
     if (duzenlenenKatId) {
       liste = liste.map((c) => (c.id === duzenlenenKatId ? { id: katId, name: yeniKatAd, icon: yeniKatIkon } : c));
     } else {
-      if (liste.some((c) => c.id === katId)) return alert('Bu ID zaten var');
+      if (liste.some((c) => c.id === katId)) return alert('Bu ID zaten mevcut, lütfen farklı bir ad veya ID belirleyin');
       liste.push({ id: katId, name: yeniKatAd, icon: yeniKatIkon || '☕' });
     }
 
     const guncel = { ...menuVerisi, categories: liste };
     katFormSifirla();
-    sunucuyaKaydet(guncel, duzenlenenKatId ? 'Kategori guncellendi' : 'Kategori eklendi');
+    sunucuyaKaydet(guncel, duzenlenenKatId ? 'Kategori güncellendi' : 'Kategori eklendi');
   };
 
   const katDuzenle = (kat) => {
@@ -436,8 +449,24 @@ export default function YonetimSayfasi() {
     setYeniKatIkon('☕');
   };
 
+  const katSirala = (index, yon) => {
+    const categories = [...(menuVerisi?.categories || [])];
+    const hedefIndex = index + yon;
+    if (hedefIndex < 0 || hedefIndex >= categories.length) return;
+    const temp = categories[index];
+    categories[index] = categories[hedefIndex];
+    categories[hedefIndex] = temp;
+    const guncel = { ...menuVerisi, categories };
+    sunucuyaKaydet(guncel, 'Kategori sıralaması güncellendi');
+  };
+
   const katSil = (id) => {
-    if (!confirm('Kategori silinsin mi?')) return;
+    const urunSayisi = (menuVerisi?.items || []).filter((u) => u.category === id).length;
+    let uyari = 'Kategori silinsin mi?';
+    if (urunSayisi > 0) {
+      uyari = `DİKKAT: Bu kategoride ${urunSayisi} adet ürün bulunmaktadır!\n\nKategoriyi silmek istediğinizden emin misiniz?`;
+    }
+    if (!confirm(uyari)) return;
     const guncel = { ...menuVerisi, categories: menuVerisi.categories.filter((c) => c.id !== id) };
     sunucuyaKaydet(guncel, 'Kategori silindi');
   };
@@ -890,11 +919,11 @@ export default function YonetimSayfasi() {
             </span>
           </div>
 
-          <div className="mb-6 p-6 border-2 border-dashed border-cafe-300/70 bg-cafe-50/50 rounded-2xl text-center hover:bg-cafe-50 transition-colors">
-            <Upload className="w-8 h-8 text-cafe-500 mx-auto mb-2" />
+          <div className="mb-6 p-6 border-2 border-dashed border-amber-300/80 bg-amber-50/40 rounded-2xl text-center hover:bg-amber-50/80 transition-colors">
+            <Upload className="w-8 h-8 text-amber-600 mx-auto mb-2" />
             <h3 className="text-xs font-bold text-stone-800 mb-1">Resim Yükle</h3>
   
-            <label className="inline-flex items-center space-x-2 bg-cafe-500 hover:bg-cafe-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all shadow-sm active:scale-95">
+            <label className="inline-flex items-center space-x-2 bg-amber-500 hover:bg-amber-600 text-stone-950 px-4 py-2.5 rounded-xl text-xs font-black cursor-pointer transition-all shadow-sm active:scale-95">
               <Upload className="w-4 h-4" />
               <span>{yukleniyor ? 'Yukleniyor...' : 'Bilgisayardan Fotograf Sec'}</span>
               <input
@@ -1077,97 +1106,229 @@ export default function YonetimSayfasi() {
 
         {(aktifAdminBolum === 'tumu' || aktifAdminBolum === 'kategoriler') && (
         <section id="kat-form-section" className="bg-white rounded-3xl p-6 shadow-sm border border-stone-200/80">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
+          <div className="flex items-center justify-between mb-5 pb-3 border-b border-stone-100">
             <div className="flex items-center space-x-2">
-              <FolderPlus className="w-5 h-5 text-cafe-500" />
+              <FolderPlus className="w-5 h-5 text-amber-600" />
               <h2 className="text-base font-bold text-stone-900">
-                {duzenlenenKatId ? 'Kategori Duzenle' : 'Kategori Ekle & Yonet'}
+                {duzenlenenKatId ? 'Kategori Düzenle' : 'Kategori Ekle & Yönet'}
               </h2>
             </div>
             {duzenlenenKatId && (
-              <button onClick={katFormSifirla} className="text-xs text-stone-500 hover:text-stone-800 font-semibold">
-                Iptal Et
+              <button 
+                type="button"
+                onClick={katFormSifirla} 
+                className="text-xs text-rose-600 hover:text-rose-800 font-bold bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors"
+              >
+                Vazgeç / İptal Et
               </button>
             )}
           </div>
 
-          <form onSubmit={katKaydet} className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-            <input
-              type="text"
-              value={yeniKatId}
-              onChange={(e) => setYeniKatId(e.target.value)}
-              placeholder="ID (orn: kahveler)"
-              required
-              disabled={!!duzenlenenKatId}
-              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30 disabled:opacity-60"
-            />
-            <input
-              type="text"
-              value={yeniKatAd}
-              onChange={(e) => setYeniKatAd(e.target.value)}
-              placeholder="Kategori Adi"
-              required
-              className="px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cafe-500/30"
-            />
-            <div className="flex space-x-2">
-              <input
-                type="text"
-                value={yeniKatIkon}
-                onChange={(e) => setYeniKatIkon(e.target.value)}
-                placeholder="Ikon/URL"
-                className="flex-1 px-3 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 placeholder:font-normal rounded-xl text-xs font-medium"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  setGaleriHedefi('kategori');
-                  setGaleriAcik(true);
-                }}
-                className="p-2.5 bg-stone-100 hover:bg-stone-200 rounded-xl text-stone-700 border border-stone-200"
-              >
-                <ImageIcon className="w-4 h-4" />
-              </button>
+          <form onSubmit={katKaydet} className="space-y-4 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+              {/* Kategori Adı */}
+              <div className="md:col-span-5">
+                <label className="block text-[11px] font-bold text-stone-700 mb-1">
+                  Kategori Adı <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={yeniKatAd}
+                  onChange={(e) => {
+                    const ad = e.target.value;
+                    setYeniKatAd(ad);
+                    if (!duzenlenenKatId) {
+                      setYeniKatId(turkceSlugify(ad));
+                    }
+                  }}
+                  placeholder="Örn: Sıcak Çorbalar, Burgerler"
+                  required
+                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                />
+              </div>
+
+              {/* Kategori ID */}
+              <div className="md:col-span-4">
+                <label className="block text-[11px] font-bold text-stone-700 mb-1">
+                  Kategori ID <span className="text-stone-400 font-normal">(otomatik)</span>
+                </label>
+                <input
+                  type="text"
+                  value={yeniKatId}
+                  onChange={(e) => setYeniKatId(e.target.value)}
+                  placeholder="orn: corbalar"
+                  required
+                  disabled={!!duzenlenenKatId}
+                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30 disabled:opacity-60"
+                />
+              </div>
+
+              {/* İkon / Görsel Önizleme & Giriş */}
+              <div className="md:col-span-3">
+                <label className="block text-[11px] font-bold text-stone-700 mb-1">
+                  İkon veya Görsel
+                </label>
+                <div className="flex items-center space-x-2">
+                  <div className="w-10 h-10 rounded-xl bg-amber-50 border-2 border-amber-300 flex items-center justify-center flex-shrink-0 shadow-xs">
+                    {yeniKatIkon?.includes('/') ? (
+                      <img src={yeniKatIkon} alt="Önizleme" className="w-8 h-8 object-cover rounded-lg" />
+                    ) : (
+                      <span className="text-xl leading-none">{yeniKatIkon || '☕'}</span>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    value={yeniKatIkon}
+                    onChange={(e) => setYeniKatIkon(e.target.value)}
+                    placeholder="Emoji veya URL"
+                    className="flex-1 min-w-0 px-3 py-2 bg-stone-50 border border-stone-200 text-stone-900 placeholder:text-stone-400 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGaleriHedefi('kategori');
+                      setGaleriAcik(true);
+                    }}
+                    title="Galeriden Seç"
+                    className="p-2.5 bg-stone-100 hover:bg-amber-100 text-stone-700 hover:text-amber-800 rounded-xl border border-stone-200 transition-colors flex-shrink-0"
+                  >
+                    <ImageIcon className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Hızlı Emoji Seçici Şeridi */}
+            <div className="bg-stone-50/80 p-3 rounded-2xl border border-stone-200/80">
+              <span className="text-[11px] font-bold text-stone-600 block mb-2">
+                Hızlı İkon Seçin (Tek Tıkla Belirleyin):
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { icon: '🥣', label: 'Çorba' },
+                  { icon: '🥩', label: 'Kebap/Et' },
+                  { icon: '🥙', label: 'Pide/Dürüm' },
+                  { icon: '🍔', label: 'Burger' },
+                  { icon: '🍕', label: 'Pizza' },
+                  { icon: '🥗', label: 'Salata' },
+                  { icon: '🍟', label: 'Atıştırmalık' },
+                  { icon: '🍰', label: 'Tatlı' },
+                  { icon: '🍦', label: 'Dondurma' },
+                  { icon: '☕', label: 'Kahve' },
+                  { icon: '🍵', label: 'Çay' },
+                  { icon: '🥤', label: 'Soğuk İçecek' },
+                  { icon: '🥪', label: 'Tost' },
+                  { icon: '🥞', label: 'Kahvaltı' },
+                  { icon: '🍳', label: 'Yumurta' },
+                  { icon: '🍝', label: 'Makarna' },
+                  { icon: '🍹', label: 'Kokteyl' },
+                  { icon: '🥐', label: 'Pastane' },
+                  { icon: '🧇', label: 'Waffle' },
+                  { icon: '🥟', label: 'Mantı' }
+                ].map((item) => (
+                  <button
+                    key={item.icon}
+                    type="button"
+                    onClick={() => setYeniKatIkon(item.icon)}
+                    className={`inline-flex items-center space-x-1 px-2.5 py-1 rounded-xl text-xs font-bold transition-all border ${
+                      yeniKatIkon === item.icon
+                        ? 'bg-amber-500 text-stone-950 border-amber-600 shadow-xs ring-2 ring-amber-300/60'
+                        : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100 hover:border-stone-300'
+                    }`}
+                  >
+                    <span className="text-sm leading-none">{item.icon}</span>
+                    <span className="text-[10px]">{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Kaydet / Ekle Butonu */}
+            <div className="flex justify-end pt-1">
               <button
                 type="submit"
-                className="bg-cafe-500 hover:bg-cafe-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center justify-center space-x-1"
+                className="bg-amber-500 hover:bg-amber-600 text-stone-950 font-black px-6 py-2.5 rounded-xl text-xs transition-all shadow-md active:scale-95 flex items-center space-x-1.5"
               >
                 <Save className="w-4 h-4" />
-                <span>{duzenlenenKatId ? 'Kaydet' : 'Ekle'}</span>
+                <span>{duzenlenenKatId ? 'Değişiklikleri Kaydet' : '+ Yeni Kategori Ekle'}</span>
               </button>
             </div>
           </form>
 
+          {/* Kategori Listesi (Sıralama Butonları ve Ürün Sayıları ile) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {(menuVerisi?.categories || []).map((kat) => (
-              <div
-                key={kat.id}
-                className="flex items-center justify-between p-3 bg-stone-50 rounded-2xl border border-stone-200/70 text-xs"
-              >
-                <div className="flex items-center space-x-2 font-bold text-stone-800">
-                  {kat.icon?.includes('/') ? (
-                    <img src={kat.icon} alt={kat.name} className="w-6 h-6 object-cover rounded-md" />
-                  ) : (
-                    <span className="text-base">{kat.icon}</span>
-                  )}
-                  <span>{kat.name}</span>
-                  <span className="text-[10px] text-stone-400 font-normal">({kat.id})</span>
+            {(menuVerisi?.categories || []).map((kat, index) => {
+              const urunSayisi = (menuVerisi?.items || []).filter((u) => u.category === kat.id).length;
+              return (
+                <div
+                  key={kat.id}
+                  className="flex items-center justify-between p-3.5 bg-stone-50 hover:bg-white rounded-2xl border border-stone-200/80 hover:border-amber-300 text-xs shadow-2xs transition-all"
+                >
+                  <div className="flex items-center space-x-3 min-w-0">
+                    <div className="w-8 h-8 rounded-xl bg-amber-100/70 border border-amber-200 flex items-center justify-center flex-shrink-0">
+                      {kat.icon?.includes('/') ? (
+                        <img src={kat.icon} alt={kat.name} className="w-6 h-6 object-cover rounded-md" />
+                      ) : (
+                        <span className="text-lg leading-none">{kat.icon}</span>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center space-x-1.5">
+                        <span className="font-extrabold text-stone-900 truncate">{kat.name}</span>
+                        <span className="text-[10px] text-amber-800 bg-amber-100/80 font-bold px-1.5 py-0.5 rounded-md flex-shrink-0">
+                          {urunSayisi} ürün
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-stone-400 font-mono block truncate">
+                        ID: {kat.id}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center space-x-1 flex-shrink-0 pl-2">
+                    {/* Yukarı / Aşağı Sıralama */}
+                    <button
+                      type="button"
+                      disabled={index === 0}
+                      onClick={() => katSirala(index, -1)}
+                      title="Yukarı Taşı"
+                      className="p-1.5 text-stone-500 hover:text-stone-900 hover:bg-stone-200 disabled:opacity-20 rounded-lg transition-colors"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={index === (menuVerisi?.categories || []).length - 1}
+                      onClick={() => katSirala(index, 1)}
+                      title="Aşağı Taşı"
+                      className="p-1.5 text-stone-500 hover:text-stone-900 hover:bg-stone-200 disabled:opacity-20 rounded-lg transition-colors"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+
+                    <div className="w-px h-4 bg-stone-200 mx-0.5"></div>
+
+                    {/* Düzenle & Sil */}
+                    <button
+                      type="button"
+                      onClick={() => katDuzenle(kat)}
+                      title="Düzenle"
+                      className="p-1.5 text-stone-600 hover:bg-stone-200 rounded-lg transition-colors"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => katSil(kat.id)}
+                      title="Sil"
+                      className="p-1.5 text-rose-600 hover:bg-rose-100 rounded-lg transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
-                <div className="flex space-x-1">
-                  <button
-                    onClick={() => katDuzenle(kat)}
-                    className="p-1.5 text-stone-600 hover:bg-stone-200 rounded-lg transition-colors"
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={() => katSil(kat.id)}
-                    className="p-1.5 text-rose-600 hover:bg-rose-100 rounded-lg transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
         )}

@@ -181,7 +181,7 @@ export default function PosSayfasi() {
           cerezAyarla('cafesir_pos_oturum', '1', 30);
           sessionStorage.setItem('cafesir_pos_oturum', '1');
         } catch (err) {}
-        bildirimGoster('POS Terminaline hoş geldiniz!');
+        bildirimGoster('POS Sistemine hoş geldiniz!');
       } else {
         setGirisHatasi(veri.mesaj || 'Hatalı şifre');
       }
@@ -568,7 +568,7 @@ export default function PosSayfasi() {
             <img src="/logo.png" alt="CAFE SIR Logo" className="w-full h-full object-contain rounded-xl" />
           </div>
           <h2 className="text-xl font-bold text-white mb-1">CAFE SIR Kasa & POS</h2>
-          <p className="text-xs text-stone-400 mb-6">Adisyon ve kasa terminaline erişmek için şifrenizi girin.</p>
+          <p className="text-xs text-stone-400 mb-6">Adisyon ve kasa sistemine erişmek için şifrenizi girin.</p>
 
           <form onSubmit={posGirisYap} className="space-y-4">
             <div>
@@ -734,7 +734,7 @@ export default function PosSayfasi() {
             onClick={() => setAktifSekme('masalar')}
             className={`flex items-center space-x-2 px-5 py-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors ${
               aktifSekme === 'masalar'
-                ? 'border-cafe-600 text-cafe-600 bg-cafe-50/40'
+                ? 'border-amber-600 text-amber-900 bg-amber-50 font-black'
                 : 'border-transparent text-stone-600 hover:text-stone-900'
             }`}
           >
@@ -749,7 +749,7 @@ export default function PosSayfasi() {
             }}
             className={`flex items-center space-x-2 px-5 py-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors ${
               aktifSekme === 'adisyon'
-                ? 'border-cafe-600 text-cafe-600 bg-cafe-50/40'
+                ? 'border-amber-600 text-amber-900 bg-amber-50 font-black'
                 : 'border-transparent text-stone-600 hover:text-stone-900'
             }`}
           >
@@ -761,7 +761,7 @@ export default function PosSayfasi() {
             onClick={() => setAktifSekme('kasa')}
             className={`flex items-center space-x-2 px-5 py-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors ${
               aktifSekme === 'kasa'
-                ? 'border-cafe-600 text-cafe-600 bg-cafe-50/40'
+                ? 'border-amber-600 text-amber-900 bg-amber-50 font-black'
                 : 'border-transparent text-stone-600 hover:text-stone-900'
             }`}
           >
@@ -773,7 +773,7 @@ export default function PosSayfasi() {
             onClick={() => setAktifSekme('mutfak')}
             className={`flex items-center space-x-2 px-5 py-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors ${
               aktifSekme === 'mutfak'
-                ? 'border-cafe-600 text-cafe-600 bg-cafe-50/40'
+                ? 'border-amber-600 text-amber-900 bg-amber-50 font-black'
                 : 'border-transparent text-stone-600 hover:text-stone-900'
             }`}
           >
@@ -785,7 +785,7 @@ export default function PosSayfasi() {
             onClick={() => adminIstekKontrol('raporlar')}
             className={`flex items-center space-x-2 px-5 py-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors ${
               aktifSekme === 'raporlar'
-                ? 'border-cafe-600 text-cafe-600 bg-cafe-50/40'
+                ? 'border-amber-600 text-amber-900 bg-amber-50 font-black'
                 : 'border-transparent text-stone-600 hover:text-stone-900'
             }`}
           >
@@ -951,7 +951,7 @@ export default function PosSayfasi() {
                     </div>
                     <div className="flex items-center justify-between border-t border-stone-100 pt-2 mt-auto">
                       <span className="font-black text-sm text-cafe-600">{u.price} TL</span>
-                      <span className="w-6 h-6 rounded-lg bg-cafe-50 text-cafe-600 flex items-center justify-center font-bold text-xs">
+                      <span className="w-6 h-6 rounded-lg bg-amber-100 text-amber-900 group-hover:bg-amber-500 group-hover:text-stone-950 flex items-center justify-center font-black text-xs transition-colors">
                         +
                       </span>
                     </div>
@@ -1189,20 +1189,28 @@ export default function PosSayfasi() {
                         onClick={() => {
                           if (masa) setSeciliMasa(masa);
                         }}
-                        className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
+                        className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between ${
                           isSecili
-                            ? 'bg-cafe-50 border-cafe-500 shadow-sm'
-                            : 'bg-stone-50 border-stone-200 hover:border-stone-300'
+                            ? 'bg-amber-500 border-amber-600 shadow-md ring-2 ring-amber-300/60'
+                            : 'bg-stone-50 hover:bg-stone-100 border-stone-200 hover:border-amber-300'
                         }`}
                       >
                         <div>
-                          <h4 className="font-extrabold text-stone-900 text-xs">{masa?.name || mId}</h4>
-                          <p className="text-[10px] text-stone-500">{ord.waiterName || 'Garson'} • {ord.items?.length || 0} Kalem</p>
+                          <h4 className={`font-black text-xs ${isSecili ? 'text-stone-950 font-black' : 'text-stone-900 font-extrabold'}`}>
+                            {masa?.name || mId}
+                          </h4>
+                          <p className={`text-[10px] font-bold ${isSecili ? 'text-stone-900/80' : 'text-stone-500'}`}>
+                            {ord.waiterName || 'Garson'} • {ord.items?.length || 0} Kalem
+                          </p>
                         </div>
 
                         <div className="text-right">
-                          <span className="font-black text-sm text-stone-900">{ord.total} TL</span>
-                          <span className="block text-[10px] font-bold text-cafe-600">Ödeme Al →</span>
+                          <span className={`font-black text-sm block ${isSecili ? 'text-stone-950' : 'text-stone-900'}`}>
+                            {ord.total} TL
+                          </span>
+                          <span className={`block text-[10px] font-black ${isSecili ? 'text-stone-950 underline' : 'text-amber-700'}`}>
+                            Ödeme Al →
+                          </span>
                         </div>
                       </div>
                     );

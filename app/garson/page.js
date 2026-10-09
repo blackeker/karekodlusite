@@ -390,7 +390,7 @@ export default function GarsonSayfasi() {
     return (
       <LoadingScreen
         karanlikMod={true}
-        mesaj="Garson Terminali Yükleniyor"
+        mesaj="Garson Ekranı Yükleniyor"
         altMesaj="Mobil Sipariş Sistemi Hazırlanıyor..."
       />
     );
@@ -405,7 +405,7 @@ export default function GarsonSayfasi() {
               <img src="/logo.png" alt="CAFE SIR Logo" className="w-full h-full object-contain" />
             </div>
             <h1 className="text-xl font-black uppercase text-white tracking-wide">CAFE SIR GARSON</h1>
-            <p className="text-xs font-bold text-gold-500">Mobil Sipariş Terminali Girişi</p>
+            <p className="text-xs font-bold text-gold-500">Mobil Sipariş Ekranı Girişi</p>
           </div>
 
           {garsonlarListesi.length === 0 ? (
@@ -453,7 +453,7 @@ export default function GarsonSayfasi() {
                 type="submit"
                 className="w-full py-3.5 bg-gold-500 hover:bg-gold-600 text-stone-950 font-black rounded-2xl text-xs transition-all shadow-lg active:scale-95"
               >
-                Terminali Aç & Giriş Yap
+                Sistemi Aç & Giriş Yap
               </button>
             </form>
           )}
@@ -503,7 +503,7 @@ export default function GarsonSayfasi() {
               <h1 className="text-sm sm:text-base font-black tracking-wider text-white uppercase">
                 {aktifGarson.name}
               </h1>
-              <p className="text-[10px] text-gold-500 font-bold">Garson Mobil Terminali</p>
+              <p className="text-[10px] text-gold-500 font-bold">Garson Sistemi</p>
             </div>
           </div>
 
